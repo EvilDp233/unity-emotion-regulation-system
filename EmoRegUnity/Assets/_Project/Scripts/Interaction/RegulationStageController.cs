@@ -1,0 +1,379 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace EmoReg
+{
+    /// <summary>
+    /// Scene-level coordinator placed inside each of the 4 regulation scenes (01..04).
+    /// Instantiates the Blender/fallback landmark, stylized environment backdrop, player rig,
+    /// Flower Fairy companion, AtmosphereBlender, and the matching IRegulationKernel.
+    /// </summary>
+    public sealed class RegulationStageController : MonoBehaviour
+    {
+        public RegulationPathId defaultScenePath = RegulationPathId.Happy_Maintain;
+
+        public IRegulationKernel ActiveKernel { get; private set; }
+        public FlowerFairyController FlowerFairy { get; private set; }
+        public AtmosphereBlender Atmosphere { get; private set; }
+        public ThirdPersonMotor PlayerMotor { get; private set; }
+        public float TargetDurationSeconds { get; private set; }
+        public float ElapsedSeconds { get; private set; }
+        public bool IsRunning { get; private set; }
+        public bool IsPaused { get; set; }
+
+        private SessionContext session;
+        private RegulationRouteConfig routeConfig;
+        private ArtCatalog artCatalog;
+        private Camera mainCam;
+        private OrbitCameraController orbitCam;
+        private AudioSource sfxSource;
+        private AudioClip chimeClip;
+        private readonly List<Material> ownedMaterials = new List<Material>();
+        private Action onStageFinished;
+        private Action<string> onFairyMessage;
+        private Action<string, string[], Action<int>> onReflectionRequested;
+
+        public void StartStage(
+            SessionContext activeSession,
+            RegulationRouteConfig route,
+            AppConfigRegistry registry,
+            Action<string> fairyMessageCallback,
+            Action<string, string[], Action<int>> reflectionCallback,
+            Action finishedCallback)
+        {
+            session = activeSession;
+            routeConfig = route;
+            artCatalog = registry != null ? registry.artCatalog : null;
+            onFairyMessage = fairyMessageCallback;
+            onReflectionRequested = reflectionCallback;
+            onStageFinished = finishedCallback;
+
+            ElapsedSeconds = 0f;
+            TargetDurationSeconds = routeConfig != null ? routeConfig.GetDuration(session.runMode) : 180f;
+            session.startUtc = DateTime.UtcNow.ToString("o");
+            session.experienceElapsedSeconds = 0f;
+
+            mainCam = Camera.main;
+            if (mainCam == null)
+            {
+                var camGo = new GameObject("Main Camera");
+                camGo.tag = "MainCamera";
+                mainCam = camGo.AddComponent<Camera>();
+                camGo.AddComponent<AudioListener>();
+            }
+            orbitCam = mainCam.GetComponent<OrbitCameraController>();
+            if (orbitCam == null) orbitCam = mainCam.gameObject.AddComponent<OrbitCameraController>();
+
+            BuildAudio();
+            BuildBackdropAndLandmark();
+            Transform playerTransform = SpawnPlayerAndFairy();
+
+            Atmosphere = gameObject.AddComponent<AtmosphereBlender>();
+            Atmosphere.Initialize(routeConfig != null ? routeConfig.atmosphere : null, mainCam, null);
+
+            bool isControl = session.studyGroup == StudyGroup.Control ||
+                             (routeConfig != null && routeConfig.pathId == RegulationPathId.Control_FreeRoam);
+
+            ActiveKernel = CreateKernel(isControl ? RegulationKernelType.FreeRoam : routeConfig.kernelType);
+            var context = new RegulationContext
+            {
+                session = session,
+                route = routeConfig,
+                artCatalog = artCatalog,
+                stageRoot = transform,
+                playerTransform = playerTransform,
+                playerMotor = PlayerMotor,
+                cameraController = orbitCam,
+                mainCamera = mainCam,
+                flowerFairy = FlowerFairy,
+                atmosphere = Atmosphere,
+                scenicMusic = registry != null ? registry.scenicMusic : null,
+                ShowFairyMessage = msg => onFairyMessage?.Invoke(msg),
+                ShowReflectionModal = (prompt, opts, cb) => onReflectionRequested?.Invoke(prompt, opts, cb),
+                LogInteraction = (evType, targetId, detail) => session.LogEvent(evType, targetId, detail, true),
+                PlaySoftChime = PlaySoftChime
+            };
+
+            ActiveKernel.Initialize(context);
+            session.tasksTotal = ActiveKernel.TotalCount;
+            session.tasksCompleted = ActiveKernel.CompletedCount;
+            session.LogEvent("scene_enter", routeConfig != null ? routeConfig.sceneName : defaultScenePath.ToString(),
+                session.selectedPathId.ToString(), false);
+
+            IsRunning = true;
+        }
+
+        private void Update()
+        {
+            if (!IsRunning || IsPaused || ActiveKernel == null) return;
+
+            float dt = Time.deltaTime;
+            ElapsedSeconds += dt;
+            session.experienceElapsedSeconds = ElapsedSeconds;
+
+            bool blocked = ActiveKernel.IsBlockingMovement;
+            if (PlayerMotor != null) PlayerMotor.InputBlocked = blocked;
+            if (orbitCam != null) orbitCam.InputBlocked = blocked;
+
+            bool interactPressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+            GameObject clicked = DetectMouseClickTarget();
+
+            ActiveKernel.Tick(dt, interactPressed, clicked);
+            session.tasksCompleted = ActiveKernel.CompletedCount;
+            session.tasksTotal = ActiveKernel.TotalCount;
+
+            if (ElapsedSeconds >= TargetDurationSeconds)
+            {
+                CompleteStage("timer_reached");
+            }
+        }
+
+        public void CompleteStage(string reason = "user_finished")
+        {
+            if (!IsRunning) return;
+            IsRunning = false;
+            session.endUtc = DateTime.UtcNow.ToString("o");
+            session.experienceElapsedSeconds = ElapsedSeconds;
+            if (ActiveKernel != null)
+            {
+                session.tasksCompleted = ActiveKernel.CompletedCount;
+                session.tasksTotal = ActiveKernel.TotalCount;
+            }
+            session.LogEvent("scene_exit", routeConfig != null ? routeConfig.sceneName : "", reason, false);
+            ActiveKernel?.Cleanup();
+            onStageFinished?.Invoke();
+        }
+
+        private GameObject DetectMouseClickTarget()
+        {
+            if (mainCam == null || Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                return null;
+            }
+
+            Ray ray = mainCam.ScreenPointToRay(Mouse.current.position.ReadValue());
+            if (Physics.Raycast(ray, out RaycastHit hit, 45f, ~0, QueryTriggerInteraction.Collide))
+            {
+                return hit.collider != null ? hit.collider.gameObject : null;
+            }
+            return null;
+        }
+
+        private IRegulationKernel CreateKernel(RegulationKernelType kind) => kind switch
+        {
+            RegulationKernelType.CollectibleMote => gameObject.AddComponent<CollectibleMoteKernel>(),
+            RegulationKernelType.FairyBreath => gameObject.AddComponent<FairyBreathKernel>(),
+            RegulationKernelType.FogClear => gameObject.AddComponent<FogClearKernel>(),
+            RegulationKernelType.LightAwaken => gameObject.AddComponent<LightAwakenKernel>(),
+            _ => gameObject.AddComponent<FreeRoamControlKernel>()
+        };
+
+        private Transform SpawnPlayerAndFairy()
+        {
+            var playerGo = new GameObject("PlayerRig");
+            playerGo.transform.position = new Vector3(0f, 0.1f, 0f);
+            var cc = playerGo.AddComponent<CharacterController>();
+            cc.height = 1.65f;
+            cc.radius = 0.34f;
+            cc.center = new Vector3(0f, 0.84f, 0f);
+
+            ArtSlotResolver.InstantiateSlot(
+                artCatalog,
+                ArtSlotIds.CharacterPlayer,
+                playerGo.transform,
+                Vector3.zero,
+                Quaternion.identity,
+                BuildMinimalTravelerFallback,
+                out _);
+
+            PlayerMotor = playerGo.AddComponent<ThirdPersonMotor>();
+            PlayerMotor.BindCamera(orbitCam);
+            orbitCam.SetTarget(playerGo.transform, 0f);
+
+            var fairyGo = new GameObject("FlowerFairyCompanion");
+            FlowerFairy = fairyGo.AddComponent<FlowerFairyController>();
+            FlowerFairy.Initialize(artCatalog, playerGo.transform.position + new Vector3(1.1f, 1.75f, 0.8f), FairyBehaviorMode.FollowPlayer);
+            FlowerFairy.SetFollowTarget(playerGo.transform);
+
+            return playerGo.transform;
+        }
+
+        private void BuildBackdropAndLandmark()
+        {
+            AtmosphereProfile atmo = routeConfig != null ? routeConfig.atmosphere : null;
+            Color groundCol = atmo != null ? atmo.groundColor : new Color(0.28f, 0.45f, 0.30f);
+            Color pathCol = atmo != null ? atmo.pathColor : new Color(0.65f, 0.60f, 0.48f);
+            Color treeA = atmo != null ? atmo.foliagePrimaryColor : new Color(0.22f, 0.48f, 0.32f);
+            Color treeB = atmo != null ? atmo.foliageSecondaryColor : new Color(0.32f, 0.56f, 0.34f);
+
+            Material groundMat = OwnMat(groundCol, 0.08f);
+            Material pathMat = OwnMat(pathCol, 0.12f);
+            Material trunkMat = OwnMat(new Color(0.32f, 0.24f, 0.17f), 0.1f);
+            Material leafMatA = OwnMat(treeA, 0.12f);
+            Material leafMatB = OwnMat(treeB, 0.12f);
+
+            var envRoot = new GameObject("StylizedEnvironmentBackdrop");
+            envRoot.transform.SetParent(transform, false);
+
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ground.name = "GroundSurface";
+            ground.transform.SetParent(envRoot.transform, false);
+            ground.transform.localPosition = new Vector3(0f, -0.5f, 10f);
+            ground.transform.localScale = new Vector3(90f, 1f, 90f);
+            ground.GetComponent<Renderer>().sharedMaterial = groundMat;
+
+            var walkway = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            walkway.name = "CentralWalkway";
+            walkway.transform.SetParent(envRoot.transform, false);
+            walkway.transform.localPosition = new Vector3(0f, 0.02f, 10f);
+            walkway.transform.localScale = new Vector3(3.2f, 0.04f, 26f);
+            Destroy(walkway.GetComponent<Collider>());
+            walkway.GetComponent<Renderer>().sharedMaterial = pathMat;
+
+            if (atmo != null && atmo.includeWaterPlane)
+            {
+                var water = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                water.name = "QuietLakeWater";
+                water.transform.SetParent(envRoot.transform, false);
+                water.transform.localPosition = new Vector3(0f, -0.05f, 26f);
+                water.transform.localScale = new Vector3(9f, 1f, 5.5f);
+                Destroy(water.GetComponent<Collider>());
+                Shader waterShader = Shader.Find("UniEmoReg/QuietWater");
+                Material waterMat = waterShader != null ? new Material(waterShader) : ArtSlotResolver.CreateUrpLitMaterial(atmo.waterShallowColor, 0.7f);
+                if (waterMat.HasProperty("_Shallow")) waterMat.SetColor("_Shallow", atmo.waterShallowColor);
+                if (waterMat.HasProperty("_Deep")) waterMat.SetColor("_Deep", atmo.waterDeepColor);
+                ownedMaterials.Add(waterMat);
+                water.GetComponent<Renderer>().sharedMaterial = waterMat;
+            }
+
+            var rng = new System.Random((int)(routeConfig != null ? routeConfig.pathId : defaultScenePath) * 313 + 77);
+            for (int i = 0; i < 42; i++)
+            {
+                float angle = i * 2.39996f;
+                float radius = 14f + (float)rng.NextDouble() * 20f;
+                float x = Mathf.Cos(angle) * radius;
+                float z = Mathf.Sin(angle) * radius + 10f;
+                if (Mathf.Abs(x) < 4.5f && z > -2f && z < 22f) continue;
+                if (atmo != null && atmo.includeWaterPlane && z > 15f) continue;
+
+                float h = 3.2f + (float)rng.NextDouble() * 3.0f;
+                var tree = new GameObject("StylizedTree_" + i);
+                tree.transform.SetParent(envRoot.transform, false);
+                tree.transform.localPosition = new Vector3(x, 0f, z);
+
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.transform.SetParent(tree.transform, false);
+                trunk.transform.localPosition = new Vector3(0f, h * 0.45f, 0f);
+                trunk.transform.localScale = new Vector3(0.42f, h * 0.45f, 0.42f);
+                trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
+
+                var canopy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                canopy.transform.SetParent(tree.transform, false);
+                canopy.transform.localPosition = new Vector3(0f, h * 0.95f, 0f);
+                canopy.transform.localScale = new Vector3(2.8f, 2.4f, 2.8f);
+                Destroy(canopy.GetComponent<Collider>());
+                canopy.GetComponent<Renderer>().sharedMaterial = i % 2 == 0 ? leafMatA : leafMatB;
+            }
+
+            string landmarkSlot = routeConfig != null ? routeConfig.landmarkSlotId : ArtSlotIds.LandmarkDawnValley;
+            ArtSlotResolver.InstantiateSlot(
+                artCatalog,
+                landmarkSlot,
+                envRoot.transform,
+                new Vector3(0f, 0f, 20.5f),
+                Quaternion.identity,
+                parent => BuildFallbackLandmark(parent, routeConfig != null ? routeConfig.accentColor : Color.white),
+                out _);
+        }
+
+        private GameObject BuildFallbackLandmark(Transform parent, Color accent)
+        {
+            var root = new GameObject("HeroLandmark_ProceduralFallback");
+            root.transform.SetParent(parent, false);
+            Material stone = OwnMat(new Color(0.45f, 0.47f, 0.46f), 0.14f);
+            Material glow = ArtSlotResolver.CreateUrpLitMaterial(accent, 0.2f, accent * 1.4f);
+            ownedMaterials.Add(glow);
+
+            var left = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            left.transform.SetParent(root.transform, false);
+            left.transform.localPosition = new Vector3(-2.4f, 2.1f, 0f);
+            left.transform.localScale = new Vector3(0.65f, 4.2f, 0.65f);
+            left.GetComponent<Renderer>().sharedMaterial = stone;
+
+            var right = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            right.transform.SetParent(root.transform, false);
+            right.transform.localPosition = new Vector3(2.4f, 2.1f, 0f);
+            right.transform.localScale = new Vector3(0.65f, 4.2f, 0.65f);
+            right.GetComponent<Renderer>().sharedMaterial = stone;
+
+            var arch = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            arch.transform.SetParent(root.transform, false);
+            arch.transform.localPosition = new Vector3(0f, 4.35f, 0f);
+            arch.transform.localScale = new Vector3(5.8f, 0.55f, 0.85f);
+            arch.GetComponent<Renderer>().sharedMaterial = glow;
+            return root;
+        }
+
+        private GameObject BuildMinimalTravelerFallback(Transform parent)
+        {
+            var root = new GameObject("Traveler_ProceduralFallback");
+            root.transform.SetParent(parent, false);
+            Material cloak = OwnMat(new Color(0.18f, 0.40f, 0.36f), 0.15f);
+            Material skin = OwnMat(new Color(0.96f, 0.86f, 0.77f), 0.12f);
+
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.68f, 0f);
+            body.transform.localScale = new Vector3(0.48f, 0.52f, 0.42f);
+            Destroy(body.GetComponent<Collider>());
+            body.GetComponent<Renderer>().sharedMaterial = cloak;
+
+            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            head.transform.SetParent(root.transform, false);
+            head.transform.localPosition = new Vector3(0f, 1.38f, 0f);
+            head.transform.localScale = Vector3.one * 0.34f;
+            Destroy(head.GetComponent<Collider>());
+            head.GetComponent<Renderer>().sharedMaterial = skin;
+            return root;
+        }
+
+        private void BuildAudio()
+        {
+            sfxSource = gameObject.AddComponent<AudioSource>();
+            sfxSource.spatialBlend = 0f;
+            sfxSource.volume = 0.22f;
+
+            const int samples = 11025;
+            float[] wave = new float[samples];
+            for (int i = 0; i < samples; i++)
+            {
+                float t = i / 44100f;
+                wave[i] = (Mathf.Sin(2f * Mathf.PI * 660f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * 990f * t))
+                          * 0.25f * Mathf.Exp(-t * 9f) * Mathf.Min(1f, t * 80f);
+            }
+            chimeClip = AudioClip.Create("SoftChime", samples, 1, 44100, false);
+            chimeClip.SetData(wave, 0);
+        }
+
+        private void PlaySoftChime()
+        {
+            if (sfxSource != null && chimeClip != null) sfxSource.PlayOneShot(chimeClip);
+        }
+
+        private Material OwnMat(Color color, float smoothness)
+        {
+            Material m = ArtSlotResolver.CreateUrpLitMaterial(color, smoothness);
+            ownedMaterials.Add(m);
+            return m;
+        }
+
+        private void OnDestroy()
+        {
+            if (chimeClip != null) Destroy(chimeClip);
+            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
+            ownedMaterials.Clear();
+        }
+    }
+}

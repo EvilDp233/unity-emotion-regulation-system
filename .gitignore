@@ -1,0 +1,65 @@
+# === Unrelated Local Tools & Local-Only Archives ===
+/dsh-desktop/
+/archive/
+/unity_prompt/
+
+# === Office / Word Temporary Lock Files ===
+~$*.doc
+~$*.docx
+~$*.pptx
+~$*.xlsx
+
+# === Participant & Runtime Study Data (Never commit research records) ===
+StudyRecords/
+*forest_sessions.csv
+*forest_events.csv
+
+# === Unity Build, Cache, Logs & IDE Generated Files ===
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+MemoryCaptures/
+Recordings/
+EmoRegUnity/BuildLogs/*.log
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# === Blender Backup & Temp Files ===
+*.blend1
+*.blend2
+*.blend@
+
+# === OS & IDE Junk ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vs/
+.idea/
