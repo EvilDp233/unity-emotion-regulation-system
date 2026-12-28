@@ -32,6 +32,11 @@ namespace EmoReg
         public float waterLevel = 12.6f;
         public float waterClearance = 0.35f;
 
+        [Header("Velocity-Adaptive Framing")]
+        public float lateralLagSeconds = 0.085f;
+        public float lateralLagMaxOffset = 0.65f;
+        public float lateralLagSmoothSpeed = 4.5f;
+
         public bool InputBlocked { get; set; }
         public float Yaw { get; private set; }
 
@@ -43,8 +48,13 @@ namespace EmoReg
         private float defaultFov = 60f;
         private float targetDynamicFovBoost;
         private float currentDynamicFovBoost;
+        private float targetDynamicDistanceOffset;
+        private float currentDynamicDistanceOffset;
         private float targetDistance;
         private float smoothedArmDistance;
+        private Vector3 prevTargetPos;
+        private bool hasPrevTargetPos;
+        private float currentLateralLag;
         private Camera cam;
 
         private readonly RaycastHit[] sphereHitBuffer = new RaycastHit[16];
@@ -79,6 +89,8 @@ namespace EmoReg
         public void ClearCameraOverride()
         {
             overrideActive = false;
+            hasPrevTargetPos = false;
+            currentLateralLag = 0f;
             if (cam != null) cam.fieldOfView = defaultFov + currentDynamicFovBoost;
         }
 
@@ -87,16 +99,26 @@ namespace EmoReg
             targetDynamicFovBoost = Mathf.Clamp(extraFov, -6f, 14f);
         }
 
+        public void SetDynamicDistanceOffset(float extraDistance)
+        {
+            targetDynamicDistanceOffset = Mathf.Clamp(extraDistance, -1.0f, 3.0f);
+        }
+
         public void SnapToTarget()
         {
             if (target == null) return;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             targetDistance = Mathf.Clamp(distance, minDistance, maxDistance);
             distance = targetDistance;
-            smoothedArmDistance = targetDistance;
+            currentDynamicDistanceOffset = targetDynamicDistanceOffset;
+            float effectiveDist = Mathf.Clamp(distance + currentDynamicDistanceOffset, Mathf.Max(1.8f, minDistance - 1.0f), maxDistance + 3.0f);
+            smoothedArmDistance = effectiveDist;
+            currentLateralLag = 0f;
+            prevTargetPos = target.position;
+            hasPrevTargetPos = true;
 
             Vector3 focus = GetFocusPoint();
-            Vector3 desired = ComputeDesiredPosition(focus, targetDistance);
+            Vector3 desired = ComputeDesiredPosition(focus, effectiveDist);
             desired = ResolveCollisionsAndSurfaceClamps(focus, desired, out float resolvedDist);
             smoothedArmDistance = resolvedDist;
 
@@ -142,9 +164,39 @@ namespace EmoReg
             }
 
             distance = Mathf.Lerp(distance, targetDistance, 1f - Mathf.Exp(-10f * dt));
+            currentDynamicDistanceOffset = Mathf.Lerp(
+                currentDynamicDistanceOffset,
+                targetDynamicDistanceOffset,
+                1f - Mathf.Exp(-4.8f * dt));
+            float effectiveDistance = Mathf.Clamp(
+                distance + currentDynamicDistanceOffset,
+                Mathf.Max(1.8f, minDistance - 1.0f),
+                maxDistance + 3.0f);
+
+            // Gentle lateral chase lag when carving turns or gliding (reset cleanly on teleports)
+            Vector3 camRight = Quaternion.Euler(0f, Yaw, 0f) * Vector3.right;
+            float desiredLateralLag = 0f;
+            if (hasPrevTargetPos && dt > 0.0001f)
+            {
+                Vector3 targetDelta = target.position - prevTargetPos;
+                if (targetDelta.sqrMagnitude <= 25f)
+                {
+                    Vector3 horizVel = new Vector3(targetDelta.x / dt, 0f, targetDelta.z / dt);
+                    float lateralSpeed = Vector3.Dot(horizVel, camRight);
+                    desiredLateralLag = Mathf.Clamp(-lateralSpeed * lateralLagSeconds, -lateralLagMaxOffset, lateralLagMaxOffset);
+                }
+                else
+                {
+                    currentLateralLag = 0f;
+                }
+            }
+            prevTargetPos = target.position;
+            hasPrevTargetPos = true;
+            currentLateralLag = Mathf.Lerp(currentLateralLag, desiredLateralLag, 1f - Mathf.Exp(-lateralLagSmoothSpeed * dt));
 
             Vector3 focus = GetFocusPoint();
-            Vector3 idealPos = ComputeDesiredPosition(focus, distance);
+            Vector3 framedFocus = focus + camRight * (currentLateralLag * 0.35f);
+            Vector3 idealPos = ComputeDesiredPosition(focus, effectiveDistance) + camRight * currentLateralLag;
             Vector3 clampedIdeal = ResolveCollisionsAndSurfaceClamps(focus, idealPos, out float hitDist);
 
             // Fast retract when blocked, gentle extend back when unobstructed
@@ -159,7 +211,7 @@ namespace EmoReg
             finalDesired = ClampAboveTerrainAndWater(finalDesired);
 
             transform.position = Vector3.Lerp(transform.position, finalDesired, 1f - Mathf.Exp(-12f * dt));
-            transform.LookAt(focus);
+            transform.LookAt(framedFocus);
 
             if (cam != null)
             {

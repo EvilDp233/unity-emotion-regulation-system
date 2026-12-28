@@ -13,10 +13,20 @@ namespace EmoReg
     {
         public static FoliageInteractionBridge Instance { get; private set; }
 
+        public const int MaxWakePoints = 12;
+
         [Header("Player Parting")]
         public Transform playerTransform;
         public float playerPushRadius = 1.55f;
         public float maxReferenceSpeed = 7.5f;
+
+        [Header("Petalwake Decaying Trail")]
+        public float defaultWakeRadius = 2.2f;
+        public float wakeDecayDuration = 1.8f;
+        public float wakeBendScale = 0.85f;
+        public float autoWakeInterval = 0.12f;
+        public float autoWakeMinSpeed = 3.4f;
+        public float autoWakeMinDistance = 0.45f;
 
         [Header("Magic Shockwave Ripple")]
         public float pulseRingWidth = 2.8f;
@@ -28,6 +38,8 @@ namespace EmoReg
         public float aerialHazeStartDist = 65f;
         public float aerialHazeEndDist = 340f;
         public float aerialHazeHeightFalloff = 0.015f;
+
+        public int ActiveWakeCount { get; private set; }
 
         private struct PulseSlot
         {
@@ -41,6 +53,17 @@ namespace EmoReg
             public float CurrentIntensity;
         }
 
+        private struct WakeSlot
+        {
+            public bool Active;
+            public Vector3 WorldPos;
+            public float Radius;
+            public float InitialStrength;
+            public float Elapsed;
+            public float Duration;
+            public float CurrentStrength;
+        }
+
         private static readonly int PlayerPosId = Shader.PropertyToID("_EmoPlayerPos");
         private static readonly int PlayerVelId = Shader.PropertyToID("_EmoPlayerVel");
         private static readonly int Pulse0Id = Shader.PropertyToID("_EmoPulse0");
@@ -48,12 +71,22 @@ namespace EmoReg
         private static readonly int PulseParamsId = Shader.PropertyToID("_EmoPulseParams");
         private static readonly int AerialHazeColorId = Shader.PropertyToID("_EmoAerialHazeColor");
         private static readonly int AerialHazeParamsId = Shader.PropertyToID("_EmoAerialHazeParams");
+        private static readonly int WakePointsId = Shader.PropertyToID("_EmoWakePoints");
+        private static readonly int WakeParamsId = Shader.PropertyToID("_EmoWakeParams");
 
         private readonly PulseSlot[] pulses = new PulseSlot[2];
+        private readonly WakeSlot[] wakeSlots = new WakeSlot[MaxWakePoints];
+        private readonly Vector4[] wakeShaderBuffer = new Vector4[MaxWakePoints];
 
         private Vector3 lastPlayerPos;
         private Vector3 smoothedHorizontalVel;
         private bool hasLastPlayerPos;
+        private Transform cachedMotorOwner;
+        private ThirdPersonMotor cachedPlayerMotor;
+
+        private float autoWakeTimer;
+        private Vector3 lastWakeSamplePos;
+        private bool hasLastWakeSamplePos;
 
         private Color currentHazeColor;
         private float currentHazeStrength;
@@ -101,6 +134,17 @@ namespace EmoReg
 
             for (int i = 0; i < pulses.Length; i++)
                 pulses[i] = default;
+
+            for (int i = 0; i < wakeSlots.Length; i++)
+            {
+                wakeSlots[i] = default;
+                wakeShaderBuffer[i] = Vector4.zero;
+            }
+            ActiveWakeCount = 0;
+            autoWakeTimer = autoWakeInterval;
+            hasLastWakeSamplePos = false;
+            cachedMotorOwner = null;
+            cachedPlayerMotor = null;
 
             previewOverrideActive = false;
         }
@@ -163,6 +207,38 @@ namespace EmoReg
         }
 
         /// <summary>
+        /// Writes a decaying wake sample to the 12-slot GPU wake trail buffer (_EmoWakePoints[12]).
+        /// Safe in both live PlayMode and deterministic EditMode/PlayMode preview captures.
+        /// </summary>
+        public void RecordWakeSample(Vector3 worldPos, float radius = 2.2f, float strength = 1.0f)
+        {
+            float safeStrength = Mathf.Clamp01(strength);
+            if (safeStrength <= 0.001f)
+                return;
+
+            float safeRadius = Mathf.Clamp(radius, 0.4f, 6.5f);
+            float safeDuration = Mathf.Max(0.25f, wakeDecayDuration);
+
+            int slotIndex = SelectWakeSlot();
+            wakeSlots[slotIndex] = new WakeSlot
+            {
+                Active = true,
+                WorldPos = worldPos,
+                Radius = safeRadius,
+                InitialStrength = safeStrength,
+                Elapsed = 0f,
+                Duration = safeDuration,
+                CurrentStrength = safeStrength
+            };
+
+            autoWakeTimer = 0f;
+            lastWakeSamplePos = worldPos;
+            hasLastWakeSamplePos = true;
+
+            PushWakeGlobals();
+        }
+
+        /// <summary>
         /// Deterministically applies player parting and magic shockwave state for EditMode/PlayMode showcase captures.
         /// </summary>
         public void ApplyPreviewState(Vector3 playerPos, Vector3 playerVel, Vector3 pulseOrigin, float pulseRadius, float pulseStrength)
@@ -211,6 +287,7 @@ namespace EmoReg
             float dt = Application.isPlaying ? Time.deltaTime : 0f;
             UpdatePlayerMotion(dt);
             UpdatePulses(dt);
+            UpdateWakeTrail(dt);
             PushLiveGlobals();
         }
 
@@ -289,6 +366,104 @@ namespace EmoReg
             return progress0 >= progress1 ? 0 : 1;
         }
 
+        private int SelectWakeSlot()
+        {
+            for (int i = 0; i < wakeSlots.Length; i++)
+            {
+                if (!wakeSlots[i].Active)
+                    return i;
+            }
+
+            int oldestIndex = 0;
+            float highestProgress = -1f;
+            for (int i = 0; i < wakeSlots.Length; i++)
+            {
+                float progress = wakeSlots[i].Elapsed / Mathf.Max(0.05f, wakeSlots[i].Duration);
+                if (progress > highestProgress)
+                {
+                    highestProgress = progress;
+                    oldestIndex = i;
+                }
+            }
+            return oldestIndex;
+        }
+
+        private void UpdateWakeTrail(float dt)
+        {
+            for (int i = 0; i < wakeSlots.Length; i++)
+            {
+                if (!wakeSlots[i].Active)
+                    continue;
+
+                WakeSlot slot = wakeSlots[i];
+                slot.Elapsed += dt;
+                if (slot.Elapsed >= slot.Duration)
+                {
+                    wakeSlots[i] = default;
+                    continue;
+                }
+
+                float remain = 1f - Mathf.Clamp01(slot.Elapsed / Mathf.Max(0.05f, slot.Duration));
+                slot.CurrentStrength = slot.InitialStrength * remain * remain;
+                wakeSlots[i] = slot;
+            }
+
+            if (!Application.isPlaying || playerTransform == null || dt <= 0.0001f)
+                return;
+
+            if (cachedMotorOwner != playerTransform)
+            {
+                cachedMotorOwner = playerTransform;
+                cachedPlayerMotor = playerTransform.GetComponent<ThirdPersonMotor>();
+            }
+
+            bool isLowSkimming = cachedPlayerMotor != null && cachedPlayerMotor.IsLowSkimming;
+            float speed = cachedPlayerMotor != null
+                ? cachedPlayerMotor.HorizontalVelocity.magnitude
+                : smoothedHorizontalVel.magnitude;
+            bool movingFast = speed >= autoWakeMinSpeed;
+
+            if (movingFast || isLowSkimming)
+            {
+                autoWakeTimer += dt;
+                if (autoWakeTimer >= Mathf.Max(0.04f, autoWakeInterval))
+                {
+                    Vector3 samplePos = playerTransform.position;
+                    float radius = defaultWakeRadius;
+                    float strength;
+
+                    if (isLowSkimming)
+                    {
+                        float clearance = cachedPlayerMotor.GroundClearance;
+                        samplePos.y -= Mathf.Clamp(clearance, 0f, 4.2f);
+                        float proximity01 = 1f - Mathf.Clamp01((clearance - 0.45f) / 3.75f);
+                        radius = Mathf.Lerp(2.1f, 2.95f, proximity01);
+                        strength = Mathf.Lerp(0.68f, 1.0f, proximity01);
+                    }
+                    else
+                    {
+                        float speedT = Mathf.Clamp01(Mathf.InverseLerp(autoWakeMinSpeed * 0.75f, Mathf.Max(autoWakeMinSpeed + 0.5f, maxReferenceSpeed), speed));
+                        radius = Mathf.Lerp(defaultWakeRadius * 0.9f, defaultWakeRadius * 1.1f, speedT);
+                        strength = Mathf.Lerp(0.58f, 0.95f, speedT);
+                    }
+
+                    float minDistSq = autoWakeMinDistance * autoWakeMinDistance;
+                    if (!hasLastWakeSamplePos || (samplePos - lastWakeSamplePos).sqrMagnitude >= minDistSq)
+                    {
+                        RecordWakeSample(samplePos, radius, strength);
+                    }
+                    else
+                    {
+                        autoWakeTimer = 0f;
+                    }
+                }
+            }
+            else
+            {
+                autoWakeTimer = Mathf.Min(autoWakeTimer + dt, Mathf.Max(0.04f, autoWakeInterval));
+            }
+        }
+
         private void PushLiveGlobals()
         {
             if (playerTransform != null)
@@ -322,6 +497,7 @@ namespace EmoReg
                 i1,
                 Mathf.Clamp01(pulseGlowStrength)));
 
+            PushWakeGlobals();
             PushHazeGlobals();
         }
 
@@ -332,7 +508,45 @@ namespace EmoReg
             Shader.SetGlobalVector(Pulse0Id, previewPulse0);
             Shader.SetGlobalVector(Pulse1Id, Vector4.zero);
             Shader.SetGlobalVector(PulseParamsId, previewPulseParams);
+            PushWakeGlobals();
             PushHazeGlobals();
+        }
+
+        private void PushWakeGlobals()
+        {
+            int activeCount = 0;
+            float radiusAccum = 0f;
+            float weightAccum = 0f;
+
+            for (int i = 0; i < wakeSlots.Length; i++)
+            {
+                if (!wakeSlots[i].Active || wakeSlots[i].CurrentStrength <= 0.001f)
+                    continue;
+
+                Vector3 p = wakeSlots[i].WorldPos;
+                float s = Mathf.Clamp01(wakeSlots[i].CurrentStrength);
+                wakeShaderBuffer[activeCount] = new Vector4(p.x, p.y, p.z, s);
+                radiusAccum += wakeSlots[i].Radius * s;
+                weightAccum += s;
+                activeCount++;
+            }
+
+            for (int i = activeCount; i < wakeShaderBuffer.Length; i++)
+            {
+                wakeShaderBuffer[i] = Vector4.zero;
+            }
+
+            ActiveWakeCount = activeCount;
+            float effectiveRadius = weightAccum > 0.0001f
+                ? (radiusAccum / weightAccum)
+                : Mathf.Max(0.4f, defaultWakeRadius);
+
+            Shader.SetGlobalVectorArray(WakePointsId, wakeShaderBuffer);
+            Shader.SetGlobalVector(WakeParamsId, new Vector4(
+                activeCount,
+                effectiveRadius,
+                Mathf.Max(0f, wakeBendScale),
+                0f));
         }
 
         private void PushHazeGlobals()

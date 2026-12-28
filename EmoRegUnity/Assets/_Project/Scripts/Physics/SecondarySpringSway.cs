@@ -24,13 +24,17 @@ namespace EmoReg
         public float glideFlutterBonus = 18f;
         public float ambientBreezeStrength = 3.2f;
 
+        public float MaxActiveSpringAngleDeg { get; private set; }
+        public bool HasRestPoseCached { get; private set; }
+
         private ThirdPersonMotor motor;
         private Transform referenceRoot;
         private bool initialized;
 
         private Vector3 prevWorldPos;
         private float prevYaw;
-        private Vector2[] springAnglesDeg;   // x = pitch back/forward in root space, y = roll side sway in root space
+        private Quaternion[] restLocalRotations;
+        private Vector2[] springAnglesDeg;   // x = pitch backward/forward in root space, y = roll side sway in root space
         private Vector2[] springVelocities;
 
         private static readonly string[] AutoBoneKeywords =
@@ -49,8 +53,10 @@ namespace EmoReg
 
         public void ConfigureChain(Transform[] bones)
         {
+            RestoreRestPose();
             boneChain = bones;
             initialized = false;
+            HasRestPoseCached = false;
             InitializeChains();
         }
 
@@ -61,7 +67,10 @@ namespace EmoReg
 
         private void OnEnable()
         {
-            InitializeChains();
+            if (!initialized || !HasRestPoseCached)
+            {
+                InitializeChains();
+            }
             if (referenceRoot != null)
             {
                 prevWorldPos = referenceRoot.position;
@@ -69,14 +78,32 @@ namespace EmoReg
             }
         }
 
+        private void OnDisable()
+        {
+            RestoreRestPose();
+            MaxActiveSpringAngleDeg = 0f;
+        }
+
         private void LateUpdate()
         {
             if (!Application.isPlaying) return;
             if (!initialized) InitializeChains();
-            if (boneChain == null || boneChain.Length == 0 || referenceRoot == null) return;
+            if (boneChain == null || boneChain.Length == 0 || referenceRoot == null)
+            {
+                MaxActiveSpringAngleDeg = 0f;
+                return;
+            }
+
+            // Reset every bone to its cached bind/rest localRotation BEFORE computing/applying damped spring rotation
+            // so rotations NEVER accumulate frame-over-frame into sideways crumpling.
+            RestoreRestPose();
 
             float dt = Mathf.Min(Time.deltaTime, 0.04f);
-            if (dt <= 0.0001f) return;
+            if (dt <= 0.0001f)
+            {
+                ApplyCurrentSpringRotations();
+                return;
+            }
 
             // 1. Sample linear & angular motion (uses ThirdPersonMotor if available, with transform delta fallback)
             Vector3 worldPos = referenceRoot.position;
@@ -101,55 +128,124 @@ namespace EmoReg
             float sideSpeed = localVel.x;
             float vertSpeed = localVel.y;
 
-            float baseBackLift = Mathf.Clamp(forwardSpeed * velocityInfluence, -10f, maxAngleDegrees * 0.85f);
-            // Falling lifts the cape/hair upward; jumping pulls it slightly down
-            baseBackLift += Mathf.Clamp(-vertSpeed * verticalInfluence, -10f, 16f);
+            float baseBackLift = Mathf.Clamp(forwardSpeed * velocityInfluence, -4f, maxAngleDegrees * 0.85f);
+            // Falling lifts the cape/hair gently backward-upward; jumping pulls it lightly toward rest without leg-clipping
+            baseBackLift += Mathf.Clamp(-vertSpeed * verticalInfluence, -4f, 16f);
             if (isGliding)
             {
                 baseBackLift = Mathf.Max(baseBackLift, glideFlutterBonus);
             }
 
-            float baseSideSwing = Mathf.Clamp(-sideSpeed * velocityInfluence * 0.7f - yawRate * turnInfluence, -maxAngleDegrees * 0.75f, maxAngleDegrees * 0.75f);
+            float maxRollDeg = maxAngleDegrees * 0.55f;
+            float baseSideSwing = Mathf.Clamp(-sideSpeed * velocityInfluence * 0.55f - yawRate * turnInfluence, -maxRollDeg, maxRollDeg);
 
             float t = Time.time;
             float flutterFreq = isGliding ? 8.5f : (forwardSpeed > 2.5f ? 6.2f : 2.1f);
-            float flutterAmp = isGliding ? 5.5f : (forwardSpeed > 2.5f ? 3.5f : ambientBreezeStrength);
+            float flutterAmp = isGliding ? 5.2f : (forwardSpeed > 2.5f ? 3.2f : ambientBreezeStrength);
 
             Quaternion rootRot = referenceRoot.rotation;
             Quaternion invRootRot = Quaternion.Inverse(rootRot);
+            float maxActiveAngle = 0f;
 
             for (int i = 0; i < boneChain.Length; i++)
             {
                 Transform bone = boneChain[i];
                 if (bone == null) continue;
 
-                // Bones further down the chain sway with progressively richer phase lag & amplitude
+                // Cascading parent-child bones use balanced progressive weights so tip curves smoothly without over-curling
                 float chainWeight = boneChain.Length > 1
-                    ? Mathf.Lerp(0.55f, 1.15f, i / (float)(boneChain.Length - 1))
+                    ? Mathf.Lerp(0.45f, 0.72f, i / (float)(boneChain.Length - 1))
                     : 1.0f;
                 float phase = t * flutterFreq - i * 0.72f;
 
                 float targetPitch = (baseBackLift + Mathf.Sin(phase) * flutterAmp) * chainWeight;
-                float targetRoll = (baseSideSwing + Mathf.Cos(phase * 0.82f) * flutterAmp * 0.55f) * chainWeight;
+                float targetRoll = (baseSideSwing + Mathf.Cos(phase * 0.82f) * flutterAmp * 0.45f) * chainWeight;
 
+                // Strictly clamp pitch backward-only ([-4, maxAngleDegrees]) so cloak never clips forward into torso/legs
                 Vector2 targetAngle = new Vector2(
-                    Mathf.Clamp(targetPitch, -maxAngleDegrees, maxAngleDegrees),
-                    Mathf.Clamp(targetRoll, -maxAngleDegrees, maxAngleDegrees));
+                    Mathf.Clamp(targetPitch, -4f, maxAngleDegrees),
+                    Mathf.Clamp(targetRoll, -maxRollDeg, maxRollDeg));
 
                 Vector2 accel = (targetAngle - springAnglesDeg[i]) * stiffness - springVelocities[i] * damping;
                 springVelocities[i] += accel * dt;
                 springAnglesDeg[i] += springVelocities[i] * dt;
 
-                if (springAnglesDeg[i].magnitude > maxAngleDegrees)
+                // Enforce backward-only pitch bounds and gentle roll bounds
+                if (springAnglesDeg[i].x < -4f)
                 {
-                    springAnglesDeg[i] = springAnglesDeg[i].normalized * maxAngleDegrees;
-                    springVelocities[i] *= 0.5f;
+                    springAnglesDeg[i].x = -4f;
+                    if (springVelocities[i].x < 0f) springVelocities[i].x = 0f;
+                }
+                else if (springAnglesDeg[i].x > maxAngleDegrees)
+                {
+                    springAnglesDeg[i].x = maxAngleDegrees;
+                    if (springVelocities[i].x > 0f) springVelocities[i].x = 0f;
                 }
 
-                // Apply additive character-space rotation AFTER Animator/pose driver (rig-axis independent!)
-                Quaternion deltaWorld = rootRot * Quaternion.Euler(-springAnglesDeg[i].x, 0f, springAnglesDeg[i].y) * invRootRot;
+                if (springAnglesDeg[i].y < -maxRollDeg)
+                {
+                    springAnglesDeg[i].y = -maxRollDeg;
+                    if (springVelocities[i].y < 0f) springVelocities[i].y = 0f;
+                }
+                else if (springAnglesDeg[i].y > maxRollDeg)
+                {
+                    springAnglesDeg[i].y = maxRollDeg;
+                    if (springVelocities[i].y > 0f) springVelocities[i].y = 0f;
+                }
+
+                float mag = springAnglesDeg[i].magnitude;
+                if (mag > maxAngleDegrees)
+                {
+                    springAnglesDeg[i] = springAnglesDeg[i].normalized * maxAngleDegrees;
+                    springAnglesDeg[i].x = Mathf.Clamp(springAnglesDeg[i].x, -4f, maxAngleDegrees);
+                    springVelocities[i] *= 0.5f;
+                    mag = springAnglesDeg[i].magnitude;
+                }
+
+                if (mag > maxActiveAngle)
+                {
+                    maxActiveAngle = mag;
+                }
+
+                // Positive +X in character space swings a downward-hanging (-Y) cloak cleanly BACKWARD (-Z)
+                Quaternion deltaWorld = rootRot * Quaternion.Euler(springAnglesDeg[i].x, 0f, springAnglesDeg[i].y) * invRootRot;
                 bone.rotation = deltaWorld * bone.rotation;
             }
+
+            MaxActiveSpringAngleDeg = maxActiveAngle;
+        }
+
+        private void RestoreRestPose()
+        {
+            if (boneChain == null || restLocalRotations == null) return;
+            int n = Mathf.Min(boneChain.Length, restLocalRotations.Length);
+            for (int i = 0; i < n; i++)
+            {
+                if (boneChain[i] != null)
+                {
+                    boneChain[i].localRotation = restLocalRotations[i];
+                }
+            }
+        }
+
+        private void ApplyCurrentSpringRotations()
+        {
+            if (boneChain == null || springAnglesDeg == null || referenceRoot == null) return;
+            Quaternion rootRot = referenceRoot.rotation;
+            Quaternion invRootRot = Quaternion.Inverse(rootRot);
+            float maxActiveAngle = 0f;
+
+            for (int i = 0; i < boneChain.Length; i++)
+            {
+                Transform bone = boneChain[i];
+                if (bone == null || i >= springAnglesDeg.Length) continue;
+                float mag = springAnglesDeg[i].magnitude;
+                if (mag > maxActiveAngle) maxActiveAngle = mag;
+                Quaternion deltaWorld = rootRot * Quaternion.Euler(springAnglesDeg[i].x, 0f, springAnglesDeg[i].y) * invRootRot;
+                bone.rotation = deltaWorld * bone.rotation;
+            }
+
+            MaxActiveSpringAngleDeg = maxActiveAngle;
         }
 
         private void InitializeChains()
@@ -168,6 +264,24 @@ namespace EmoReg
             int count = boneChain != null ? boneChain.Length : 0;
             springAnglesDeg = new Vector2[count];
             springVelocities = new Vector2[count];
+            restLocalRotations = new Quaternion[count];
+
+            int validCount = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (boneChain[i] != null)
+                {
+                    restLocalRotations[i] = boneChain[i].localRotation;
+                    validCount++;
+                }
+                else
+                {
+                    restLocalRotations[i] = Quaternion.identity;
+                }
+            }
+
+            HasRestPoseCached = validCount > 0;
+            MaxActiveSpringAngleDeg = 0f;
 
             prevWorldPos = referenceRoot.position;
             prevYaw = referenceRoot.eulerAngles.y;

@@ -65,6 +65,8 @@ Shader "EmoReg/StylizedFoliageURP"
             float4 _EmoPulseParams;      // x = ring width (2.8), y = pulse0 intensity, z = pulse1 intensity, w = glow tint strength
             float4 _EmoAerialHazeColor;  // rgb = #B4CEF0 default, a = strength 0..1
             float4 _EmoAerialHazeParams; // x = start dist (65), y = end dist (340), z = height falloff (0.015), w = 0
+            float4 _EmoWakePoints[12];   // xyz = wake sample WS, w = decaying strength 0..1
+            float4 _EmoWakeParams;       // x = active count (0..12), y = radius, z = bendScale, w = reserved
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
@@ -109,13 +111,108 @@ Shader "EmoReg/StylizedFoliageURP"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            void EvaluatePulseRing(float3 posWS, float4 pulse, float intensity, float ringWidth, float bendMask,
-                                   inout float3 dispWS, inout float glowAccum)
+            float2 ComputePlayerFallbackDir()
+            {
+                float2 velXZ = _EmoPlayerVel.xz;
+                float velLen = length(velXZ);
+                if (velLen > 0.05)
+                {
+                    float2 velDir = velXZ / velLen;
+                    float2 lateralDir = float2(-velDir.y, velDir.x);
+                    return normalize(velDir * 0.55 + lateralDir * 0.835);
+                }
+                return float2(1.0, 0.0);
+            }
+
+            float2 ComputeSafePushDir(float2 horiz, float dist, float2 fallbackDir)
+            {
+                float2 radialDir = (dist > 1e-4) ? (horiz / dist) : fallbackDir;
+                float disambigT = smoothstep(0.0, 0.08, dist);
+                float2 perpFallback = float2(-fallbackDir.y, fallbackDir.x);
+                float antiBias = 1.0 - saturate(dot(radialDir, fallbackDir) * 0.5 + 0.5);
+                float midWeight = 4.0 * disambigT * (1.0 - disambigT);
+                float2 blended = fallbackDir * (1.0 - disambigT)
+                               + radialDir * disambigT
+                               + perpFallback * (antiBias * midWeight * 0.35);
+                float lenSq = dot(blended, blended);
+                return (lenSq > 1e-6) ? (blended * rsqrt(lenSq)) : fallbackDir;
+            }
+
+            float3 ApplyInstancePivotRigidBend(float3 posWS, float3 pivotWS, float2 bendXZ, float bendMask)
+            {
+                float3 relPos = posWS - pivotWS;
+                float origLen = length(relPos);
+                float rawAngle = length(bendXZ);
+                if (origLen <= 1e-5 || rawAngle <= 1e-5 || bendMask <= 1e-5)
+                    return posWS;
+
+                // Cap rigid rotation at <= 1.08 rad (~62 deg) so petals stay intact and never pancake
+                float angle = min(rawAngle, 1.08) * saturate(bendMask);
+                float2 pushDirXZ = bendXZ / rawAngle;
+                float3 pushDir = float3(pushDirXZ.x, 0.0, pushDirXZ.y);
+                float3 axisRaw = cross(float3(0.0, 1.0, 0.0), pushDir);
+                float axisLenSq = dot(axisRaw, axisRaw);
+                if (axisLenSq <= 1e-6)
+                    return posWS;
+                float3 axis = axisRaw * rsqrt(axisLenSq);
+
+                float s, c;
+                sincos(angle, s, c);
+
+                float3 rotRel = relPos * c
+                              + cross(axis, relPos) * s
+                              + axis * (dot(axis, relPos) * (1.0 - c));
+
+                // Guard non-uniform scale / numerical drift by preserving exact original length(relPos)
+                float rotLen = length(rotRel);
+                if (rotLen > 1e-5)
+                    rotRel *= (origLen / rotLen);
+
+                return pivotWS + rotRel;
+            }
+
+            void EvaluateWakeTrailBend(float3 pivotWS, float2 fallbackDir, inout float2 netBendXZ)
+            {
+                int wakeCount = (int)clamp(_EmoWakeParams.x + 0.5, 0.0, 12.0);
+                float wakeRadius = max(0.001, _EmoWakeParams.y);
+                float wakeBendScale = _EmoWakeParams.z;
+                if (wakeCount <= 0 || wakeBendScale <= 0.001)
+                    return;
+
+                for (int wi = 0; wi < 12; wi++)
+                {
+                    if (wi >= wakeCount)
+                        break;
+
+                    float4 wp = _EmoWakePoints[wi];
+                    float wStrength = saturate(wp.w);
+                    if (wStrength <= 0.001)
+                        continue;
+
+                    float3 toWake = pivotWS - wp.xyz;
+                    float wVertMask = 1.0 - smoothstep(1.8, 4.8, abs(toWake.y));
+                    if (wVertMask <= 0.001)
+                        continue;
+
+                    float2 wHoriz = toWake.xz;
+                    float wDist = length(wHoriz);
+                    if (wDist < wakeRadius)
+                    {
+                        float wt = saturate(1.0 - wDist / wakeRadius);
+                        float wFalloff = wt * wt * (3.0 - 2.0 * wt) * wStrength * wVertMask;
+                        float2 wPushDir = ComputeSafePushDir(wHoriz, wDist, fallbackDir);
+                        netBendXZ += wPushDir * (wFalloff * wakeBendScale * _PlayerBendStrength * 0.82);
+                    }
+                }
+            }
+
+            void EvaluatePulseRingBend(float3 pivotWS, float4 pulse, float intensity, float ringWidth, float2 fallbackDir,
+                                       inout float2 netBendXZ, inout float glowAccum)
             {
                 if (intensity <= 0.001 || pulse.w <= 0.001)
                     return;
 
-                float3 delta = posWS - pulse.xyz;
+                float3 delta = pivotWS - pulse.xyz;
                 float verticalMask = 1.0 - smoothstep(4.0, 10.0, abs(delta.y));
                 float dist = length(delta.xz);
                 float halfWidth = max(0.35, ringWidth * 0.5);
@@ -125,72 +222,76 @@ Shader "EmoReg/StylizedFoliageURP"
                 {
                     float norm = 1.0 - saturate(ringDist / halfWidth);
                     float crest = norm * norm * (3.0 - 2.0 * norm) * intensity * verticalMask;
-                    float2 outwardDir = (dist > 0.001) ? (delta.xz / dist) : float2(0.0, 1.0);
+                    float2 outwardDir = ComputeSafePushDir(delta.xz, dist, fallbackDir);
 
-                    float bend = crest * bendMask * _PulseBendStrength;
-                    dispWS.xz += outwardDir * (bend * 0.78);
-                    float waveSign = saturate((dist - pulse.w) / halfWidth + 0.35);
-                    dispWS.y += (waveSign * 0.22 - 0.16) * bend;
-
+                    float bendAngle = crest * _PulseBendStrength * 0.85;
+                    netBendXZ += outwardDir * bendAngle;
                     glowAccum += crest * saturate(_EmoPulseParams.w);
                 }
             }
 
-            float3 ApplyFoliageDynamicsWS(float3 posWS, float localY, float4 vColor, out float gustWave, out float pulseGlow)
+            float3 ApplyFoliageDynamicsWS(float3 posWS, float3 pivotWS, float localY, float4 vColor, out float gustWave, out float pulseGlow)
             {
                 // Works seamlessly on both Blender painted grass (G = 0..1) and legacy white-vertex-color meshes (G = 1)
                 float heightMask = saturate(localY / max(0.05, _WindHeight));
                 float rawMask = min(heightMask, saturate(vColor.g));
                 float bendMask = rawMask * (0.35 + 0.65 * rawMask);
 
-                // 1. Large-scale rolling wind gust bands + local breeze wave
+                // 1. Large-scale rolling wind gust bands (for sunlit albedo highlight) + cohesive pivot wind sway
                 float gustPhase = _Time.y * (_WindSpeed * 0.52) + (posWS.x * 0.085 + posWS.z * 0.062);
                 float gustBand = sin(gustPhase) * 0.5 + 0.5;
                 float gustDetail = sin(_Time.y * (_WindSpeed * 0.31) + (posWS.x * 0.041 - posWS.z * 0.053)) * 0.5 + 0.5;
                 gustWave = smoothstep(0.26, 0.86, gustBand * 0.68 + gustDetail * 0.32);
 
-                float wave = sin(_Time.y * _WindSpeed + posWS.x * _WindScale + posWS.z * _WindScale * 0.7);
-                float sway = (wave * 0.60 + (gustWave * 2.0 - 1.0) * 0.40) * _WindStrength * bendMask;
-                float3 dispWS = float3(sway, -abs(sway) * 0.16 * bendMask, sway * 0.55);
+                float pivotGustPhase = _Time.y * (_WindSpeed * 0.52) + (pivotWS.x * 0.085 + pivotWS.z * 0.062);
+                float pivotGustBand = sin(pivotGustPhase) * 0.5 + 0.5;
+                float pivotGustDetail = sin(_Time.y * (_WindSpeed * 0.31) + (pivotWS.x * 0.041 - pivotWS.z * 0.053)) * 0.5 + 0.5;
+                float pivotGustWave = smoothstep(0.26, 0.86, pivotGustBand * 0.68 + pivotGustDetail * 0.32);
 
-                // 2. Real-time GPU player parting + velocity-aligned trail sway
+                float wave = sin(_Time.y * _WindSpeed + pivotWS.x * _WindScale + pivotWS.z * _WindScale * 0.7);
+                float windAngle = (wave * 0.60 + (pivotGustWave * 2.0 - 1.0) * 0.40) * _WindStrength * 1.45;
+                float2 netBendXZ = float2(windAngle, windAngle * 0.55);
+
+                // 2. Real-time GPU player parting around instance pivot (zero per-vertex petal tearing!)
+                float2 fallbackDir = ComputePlayerFallbackDir();
                 float playerRadius = _EmoPlayerPos.w;
                 if (playerRadius > 0.001)
                 {
-                    float3 toBlade = posWS - _EmoPlayerPos.xyz;
-                    float verticalMask = 1.0 - smoothstep(1.2, 3.0, abs(toBlade.y));
-                    float2 horiz = toBlade.xz;
+                    float3 toPivot = pivotWS - _EmoPlayerPos.xyz;
+                    float verticalMask = 1.0 - smoothstep(1.5, 4.2, abs(toPivot.y));
+                    float2 horiz = toPivot.xz;
                     float dist = length(horiz);
                     if (dist < playerRadius && verticalMask > 0.001)
                     {
                         float t = saturate(1.0 - dist / max(0.001, playerRadius));
-                        float falloff = t * t * bendMask * verticalMask;
-                        float2 pushDir = (dist > 0.001) ? (horiz / dist) : float2(0.7071, 0.7071);
+                        float falloff = t * t * (3.0 - 2.0 * t) * verticalMask;
+                        float2 pushDir = ComputeSafePushDir(horiz, dist, fallbackDir);
 
                         float speedNorm = saturate(_EmoPlayerVel.w);
                         float2 velXZ = _EmoPlayerVel.xz;
                         float velLen = length(velXZ);
                         float2 velDir = (velLen > 0.05) ? (velXZ / velLen) : float2(0.0, 0.0);
 
-                        float2 combinedDir = pushDir + velDir * (speedNorm * 0.55);
-                        float combinedLen = length(combinedDir);
-                        if (combinedLen > 0.001)
-                            combinedDir /= combinedLen;
+                        float2 combinedDir = pushDir + velDir * (speedNorm * 0.45);
+                        float combinedLenSq = dot(combinedDir, combinedDir);
+                        combinedDir = (combinedLenSq > 1e-6) ? (combinedDir * rsqrt(combinedLenSq)) : pushDir;
 
-                        float pushAmt = falloff * _PlayerBendStrength * (0.85 + 0.35 * speedNorm);
-                        dispWS.xz += combinedDir * pushAmt;
-                        dispWS.y -= falloff * _PlayerBendStrength * 0.42;
+                        float pushAngle = falloff * _PlayerBendStrength * (0.76 + 0.28 * speedNorm);
+                        netBendXZ += combinedDir * pushAngle;
                     }
                 }
 
-                // 3. 360-degree magic shockwave ripples (up to 2 concurrent pulses)
+                // 3. Decaying Petalwake / sprint wake trail bending (12-sample ring buffer)
+                EvaluateWakeTrailBend(pivotWS, fallbackDir, netBendXZ);
+
+                // 4. 360-degree magic shockwave ripples (up to 2 concurrent pulses)
                 pulseGlow = 0.0;
                 float ringWidth = max(0.5, _EmoPulseParams.x);
-                EvaluatePulseRing(posWS, _EmoPulse0, _EmoPulseParams.y, ringWidth, bendMask, dispWS, pulseGlow);
-                EvaluatePulseRing(posWS, _EmoPulse1, _EmoPulseParams.z, ringWidth, bendMask, dispWS, pulseGlow);
+                EvaluatePulseRingBend(pivotWS, _EmoPulse0, _EmoPulseParams.y, ringWidth, fallbackDir, netBendXZ, pulseGlow);
+                EvaluatePulseRingBend(pivotWS, _EmoPulse1, _EmoPulseParams.z, ringWidth, fallbackDir, netBendXZ, pulseGlow);
                 pulseGlow = saturate(pulseGlow);
 
-                return posWS + dispWS;
+                return ApplyInstancePivotRigidBend(posWS, pivotWS, netBendXZ, bendMask);
             }
 
             half3 ApplyAerialHaze(half3 color, float3 posWS)
@@ -220,10 +321,11 @@ Shader "EmoReg/StylizedFoliageURP"
                 UNITY_SETUP_INSTANCE_ID(IN);
                 UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
 
+                float3 pivotWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
                 float3 posWS = TransformObjectToWorld(IN.positionOS.xyz);
                 float gustWave = 0.0;
                 float pulseGlow = 0.0;
-                posWS = ApplyFoliageDynamicsWS(posWS, IN.positionOS.y, IN.color, gustWave, pulseGlow);
+                posWS = ApplyFoliageDynamicsWS(posWS, pivotWS, IN.positionOS.y, IN.color, gustWave, pulseGlow);
 
                 OUT.positionWS = posWS;
                 OUT.positionCS = TransformWorldToHClip(posWS);
@@ -326,6 +428,8 @@ Shader "EmoReg/StylizedFoliageURP"
             float4 _EmoPulse0;
             float4 _EmoPulse1;
             float4 _EmoPulseParams;
+            float4 _EmoWakePoints[12];
+            float4 _EmoWakeParams;
 
             // Identical UnityPerMaterial CBUFFER for SRP Batcher compatibility
             CBUFFER_START(UnityPerMaterial)
@@ -367,13 +471,106 @@ Shader "EmoReg/StylizedFoliageURP"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            void EvaluatePulseRingShadow(float3 posWS, float4 pulse, float intensity, float ringWidth, float bendMask,
-                                         inout float3 dispWS)
+            float2 ComputePlayerFallbackDirShadow()
+            {
+                float2 velXZ = _EmoPlayerVel.xz;
+                float velLen = length(velXZ);
+                if (velLen > 0.05)
+                {
+                    float2 velDir = velXZ / velLen;
+                    float2 lateralDir = float2(-velDir.y, velDir.x);
+                    return normalize(velDir * 0.55 + lateralDir * 0.835);
+                }
+                return float2(1.0, 0.0);
+            }
+
+            float2 ComputeSafePushDirShadow(float2 horiz, float dist, float2 fallbackDir)
+            {
+                float2 radialDir = (dist > 1e-4) ? (horiz / dist) : fallbackDir;
+                float disambigT = smoothstep(0.0, 0.08, dist);
+                float2 perpFallback = float2(-fallbackDir.y, fallbackDir.x);
+                float antiBias = 1.0 - saturate(dot(radialDir, fallbackDir) * 0.5 + 0.5);
+                float midWeight = 4.0 * disambigT * (1.0 - disambigT);
+                float2 blended = fallbackDir * (1.0 - disambigT)
+                               + radialDir * disambigT
+                               + perpFallback * (antiBias * midWeight * 0.35);
+                float lenSq = dot(blended, blended);
+                return (lenSq > 1e-6) ? (blended * rsqrt(lenSq)) : fallbackDir;
+            }
+
+            float3 ApplyInstancePivotRigidBendShadow(float3 posWS, float3 pivotWS, float2 bendXZ, float bendMask)
+            {
+                float3 relPos = posWS - pivotWS;
+                float origLen = length(relPos);
+                float rawAngle = length(bendXZ);
+                if (origLen <= 1e-5 || rawAngle <= 1e-5 || bendMask <= 1e-5)
+                    return posWS;
+
+                float angle = min(rawAngle, 1.08) * saturate(bendMask);
+                float2 pushDirXZ = bendXZ / rawAngle;
+                float3 pushDir = float3(pushDirXZ.x, 0.0, pushDirXZ.y);
+                float3 axisRaw = cross(float3(0.0, 1.0, 0.0), pushDir);
+                float axisLenSq = dot(axisRaw, axisRaw);
+                if (axisLenSq <= 1e-6)
+                    return posWS;
+                float3 axis = axisRaw * rsqrt(axisLenSq);
+
+                float s, c;
+                sincos(angle, s, c);
+
+                float3 rotRel = relPos * c
+                              + cross(axis, relPos) * s
+                              + axis * (dot(axis, relPos) * (1.0 - c));
+
+                float rotLen = length(rotRel);
+                if (rotLen > 1e-5)
+                    rotRel *= (origLen / rotLen);
+
+                return pivotWS + rotRel;
+            }
+
+            void EvaluateWakeTrailBendShadow(float3 pivotWS, float2 fallbackDir, inout float2 netBendXZ)
+            {
+                int wakeCount = (int)clamp(_EmoWakeParams.x + 0.5, 0.0, 12.0);
+                float wakeRadius = max(0.001, _EmoWakeParams.y);
+                float wakeBendScale = _EmoWakeParams.z;
+                if (wakeCount <= 0 || wakeBendScale <= 0.001)
+                    return;
+
+                for (int wi = 0; wi < 12; wi++)
+                {
+                    if (wi >= wakeCount)
+                        break;
+
+                    float4 wp = _EmoWakePoints[wi];
+                    float wStrength = saturate(wp.w);
+                    if (wStrength <= 0.001)
+                        continue;
+
+                    float3 toWake = pivotWS - wp.xyz;
+                    float wVertMask = 1.0 - smoothstep(1.8, 4.8, abs(toWake.y));
+                    if (wVertMask <= 0.001)
+                        continue;
+
+                    float2 wHoriz = toWake.xz;
+                    float wDist = length(wHoriz);
+                    if (wDist < wakeRadius)
+                    {
+                        float wt = saturate(1.0 - wDist / wakeRadius);
+                        float wFalloff = wt * wt * (3.0 - 2.0 * wt) * wStrength * wVertMask;
+                        float2 wPushDir = ComputeSafePushDirShadow(wHoriz, wDist, fallbackDir);
+                        netBendXZ += wPushDir * (wFalloff * wakeBendScale * _PlayerBendStrength * 0.82);
+                    }
+                }
+            }
+
+            void EvaluatePulseRingShadow(float3 pivotWS, float4 pulse, float intensity, float ringWidth, float2 fallbackDir,
+                                         inout float2 netBendXZ)
             {
                 if (intensity <= 0.001 || pulse.w <= 0.001)
                     return;
 
-                float3 delta = posWS - pulse.xyz;
+                float3 delta = pivotWS - pulse.xyz;
                 float verticalMask = 1.0 - smoothstep(4.0, 10.0, abs(delta.y));
                 float dist = length(delta.xz);
                 float halfWidth = max(0.35, ringWidth * 0.5);
@@ -383,11 +580,9 @@ Shader "EmoReg/StylizedFoliageURP"
                 {
                     float norm = 1.0 - saturate(ringDist / halfWidth);
                     float crest = norm * norm * (3.0 - 2.0 * norm) * intensity * verticalMask;
-                    float2 outwardDir = (dist > 0.001) ? (delta.xz / dist) : float2(0.0, 1.0);
-                    float bend = crest * bendMask * _PulseBendStrength;
-                    dispWS.xz += outwardDir * (bend * 0.78);
-                    float waveSign = saturate((dist - pulse.w) / halfWidth + 0.35);
-                    dispWS.y += (waveSign * 0.22 - 0.16) * bend;
+                    float2 outwardDir = ComputeSafePushDirShadow(delta.xz, dist, fallbackDir);
+                    float bendAngle = crest * _PulseBendStrength * 0.85;
+                    netBendXZ += outwardDir * bendAngle;
                 }
             }
 
@@ -397,56 +592,58 @@ Shader "EmoReg/StylizedFoliageURP"
                 UNITY_SETUP_INSTANCE_ID(IN);
                 UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
 
+                float3 pivotWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
                 float3 posWS = TransformObjectToWorld(IN.positionOS.xyz);
 
-                // Keep ShadowCaster wind + player parting + magic pulse in sync with ForwardLit
+                // Keep ShadowCaster wind + player parting + wake trail + magic pulse strictly in sync with ForwardLit
                 float heightMask = saturate(IN.positionOS.y / max(0.05, _WindHeight));
                 float rawMask = min(heightMask, saturate(IN.color.g));
                 float bendMask = rawMask * (0.35 + 0.65 * rawMask);
 
-                float gustPhase = _Time.y * (_WindSpeed * 0.52) + (posWS.x * 0.085 + posWS.z * 0.062);
-                float gustBand = sin(gustPhase) * 0.5 + 0.5;
-                float gustDetail = sin(_Time.y * (_WindSpeed * 0.31) + (posWS.x * 0.041 - posWS.z * 0.053)) * 0.5 + 0.5;
-                float gustWave = smoothstep(0.26, 0.86, gustBand * 0.68 + gustDetail * 0.32);
+                float pivotGustPhase = _Time.y * (_WindSpeed * 0.52) + (pivotWS.x * 0.085 + pivotWS.z * 0.062);
+                float pivotGustBand = sin(pivotGustPhase) * 0.5 + 0.5;
+                float pivotGustDetail = sin(_Time.y * (_WindSpeed * 0.31) + (pivotWS.x * 0.041 - pivotWS.z * 0.053)) * 0.5 + 0.5;
+                float pivotGustWave = smoothstep(0.26, 0.86, pivotGustBand * 0.68 + pivotGustDetail * 0.32);
 
-                float wave = sin(_Time.y * _WindSpeed + posWS.x * _WindScale + posWS.z * _WindScale * 0.7);
-                float sway = (wave * 0.60 + (gustWave * 2.0 - 1.0) * 0.40) * _WindStrength * bendMask;
-                float3 dispWS = float3(sway, -abs(sway) * 0.16 * bendMask, sway * 0.55);
+                float wave = sin(_Time.y * _WindSpeed + pivotWS.x * _WindScale + pivotWS.z * _WindScale * 0.7);
+                float windAngle = (wave * 0.60 + (pivotGustWave * 2.0 - 1.0) * 0.40) * _WindStrength * 1.45;
+                float2 netBendXZ = float2(windAngle, windAngle * 0.55);
 
+                float2 fallbackDir = ComputePlayerFallbackDirShadow();
                 float playerRadius = _EmoPlayerPos.w;
                 if (playerRadius > 0.001)
                 {
-                    float3 toBlade = posWS - _EmoPlayerPos.xyz;
-                    float verticalMask = 1.0 - smoothstep(1.2, 3.0, abs(toBlade.y));
-                    float2 horiz = toBlade.xz;
+                    float3 toPivot = pivotWS - _EmoPlayerPos.xyz;
+                    float verticalMask = 1.0 - smoothstep(1.5, 4.2, abs(toPivot.y));
+                    float2 horiz = toPivot.xz;
                     float dist = length(horiz);
                     if (dist < playerRadius && verticalMask > 0.001)
                     {
                         float t = saturate(1.0 - dist / max(0.001, playerRadius));
-                        float falloff = t * t * bendMask * verticalMask;
-                        float2 pushDir = (dist > 0.001) ? (horiz / dist) : float2(0.7071, 0.7071);
+                        float falloff = t * t * (3.0 - 2.0 * t) * verticalMask;
+                        float2 pushDir = ComputeSafePushDirShadow(horiz, dist, fallbackDir);
 
                         float speedNorm = saturate(_EmoPlayerVel.w);
                         float2 velXZ = _EmoPlayerVel.xz;
                         float velLen = length(velXZ);
                         float2 velDir = (velLen > 0.05) ? (velXZ / velLen) : float2(0.0, 0.0);
 
-                        float2 combinedDir = pushDir + velDir * (speedNorm * 0.55);
-                        float combinedLen = length(combinedDir);
-                        if (combinedLen > 0.001)
-                            combinedDir /= combinedLen;
+                        float2 combinedDir = pushDir + velDir * (speedNorm * 0.45);
+                        float combinedLenSq = dot(combinedDir, combinedDir);
+                        combinedDir = (combinedLenSq > 1e-6) ? (combinedDir * rsqrt(combinedLenSq)) : pushDir;
 
-                        float pushAmt = falloff * _PlayerBendStrength * (0.85 + 0.35 * speedNorm);
-                        dispWS.xz += combinedDir * pushAmt;
-                        dispWS.y -= falloff * _PlayerBendStrength * 0.42;
+                        float pushAngle = falloff * _PlayerBendStrength * (0.76 + 0.28 * speedNorm);
+                        netBendXZ += combinedDir * pushAngle;
                     }
                 }
 
-                float ringWidth = max(0.5, _EmoPulseParams.x);
-                EvaluatePulseRingShadow(posWS, _EmoPulse0, _EmoPulseParams.y, ringWidth, bendMask, dispWS);
-                EvaluatePulseRingShadow(posWS, _EmoPulse1, _EmoPulseParams.z, ringWidth, bendMask, dispWS);
+                EvaluateWakeTrailBendShadow(pivotWS, fallbackDir, netBendXZ);
 
-                posWS += dispWS;
+                float ringWidth = max(0.5, _EmoPulseParams.x);
+                EvaluatePulseRingShadow(pivotWS, _EmoPulse0, _EmoPulseParams.y, ringWidth, fallbackDir, netBendXZ);
+                EvaluatePulseRingShadow(pivotWS, _EmoPulse1, _EmoPulseParams.z, ringWidth, fallbackDir, netBendXZ);
+
+                posWS = ApplyInstancePivotRigidBendShadow(posWS, pivotWS, netBendXZ, bendMask);
 
                 float3 normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 float4 positionCS = TransformWorldToHClip(ApplyShadowBias(posWS, normalWS, _LightDirection));

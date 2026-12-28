@@ -47,13 +47,22 @@ namespace EmoReg
 
         public float glideGravity = -2.8f;
         public float glideSpeed = 6.8f;
+        public float lowSkimGlideSpeed = 10.2f;
+        public float lowSkimMinHeight = 0.6f;
+        public float lowSkimMaxHeight = 3.8f;
+        public float glideDiveSpeedBonus = 2.4f;
         public float glideMaxFallSpeed = -2.6f;
+        public float lowSkimMaxFallSpeed = -0.85f;
         public float glideAirDrag = 1.8f;
         public float maxUpdraftRiseSpeed = 4.8f;
 
-        [Header("Dynamic Camera Feedback")]
+        [Header("Banking & Dynamic Camera Feedback")]
+        public float maxRunBankAngle = 12f;
+        public float maxGlideBankAngle = 22f;
         public float sprintFovBoost = 3.5f;
-        public float glideFovBoost = 6.0f;
+        public float glideFovBoost = 9.0f;
+        public float sprintCameraDistanceOffset = 0.55f;
+        public float glideCameraDistanceOffset = 1.6f;
 
         public bool InputBlocked { get; set; }
         public bool GlideEnabled { get; set; } = true;
@@ -63,6 +72,9 @@ namespace EmoReg
         public float WaterDepth { get; private set; }
         public float NormalizedSpeed { get; private set; }
         public Vector3 HorizontalVelocity { get; private set; }
+        public float CurrentBankAngle { get; private set; }
+        public float GroundClearance { get; private set; }
+        public bool IsLowSkimming { get; private set; }
 
         public event Action<float> OnLanded;
         public event Action<Vector3> OnWadeStep;
@@ -81,6 +93,18 @@ namespace EmoReg
         private bool externalGlideRequested;
         private bool hasGlidedSinceExternalRequest;
         private float pendingUpdraftLift;
+
+        // Petalwake flight, temporary updraft, wind-ring boost & banking state
+        private float tempUpdraftTimer;
+        private float tempUpdraftDuration;
+        private float tempUpdraftSpeed;
+        private float windRingBoostTimer;
+        private float windRingBoostTargetSpeed;
+        private float glideEnergySpeed;
+        private float prevFacingYaw;
+        private bool hasPrevFacingYaw;
+        private float skimRippleTimer = 0.16f;
+        private float wakeSampleTimer = 0.12f;
 
         private Vector3 groundNormal = Vector3.up;
         private float groundSlopeAngle;
@@ -123,6 +147,7 @@ namespace EmoReg
             {
                 hasGlidedSinceExternalRequest = false;
                 IsGliding = false;
+                IsLowSkimming = false;
             }
         }
 
@@ -130,6 +155,65 @@ namespace EmoReg
         {
             if (liftAcceleration <= 0f) return;
             pendingUpdraftLift = Mathf.Min(24f, Mathf.Max(pendingUpdraftLift, liftAcceleration));
+        }
+
+        /// <summary>
+        /// Triggers a gentle temporary rising updraft and enables Sylva Glide readiness.
+        /// </summary>
+        public void TriggerTemporaryUpdraft(float upwardSpeed, float durationSeconds)
+        {
+            float safeSpeed = Mathf.Clamp(upwardSpeed, 0.5f, 12f);
+            float safeDuration = Mathf.Clamp(durationSeconds, 0.05f, 12f);
+
+            tempUpdraftSpeed = Mathf.Max(tempUpdraftSpeed, safeSpeed);
+            tempUpdraftDuration = Mathf.Max(tempUpdraftDuration, safeDuration);
+            tempUpdraftTimer = Mathf.Max(tempUpdraftTimer, safeDuration);
+
+            GlideEnabled = true;
+            externalGlideRequested = true;
+            hasGlidedSinceExternalRequest = false;
+            coyoteTimer = 0f;
+
+            if (verticalVelocity < safeSpeed * 0.65f)
+            {
+                verticalVelocity = safeSpeed * 0.65f;
+            }
+        }
+
+        /// <summary>
+        /// Applies a gentle forward and upward glide impulse when soaring through sky wind rings.
+        /// </summary>
+        public void ApplyWindRingBoost(Vector3 forwardDir, float boostSpeed, float liftSpeed = 2.2f)
+        {
+            Vector3 flatDir = new Vector3(forwardDir.x, 0f, forwardDir.z);
+            if (flatDir.sqrMagnitude < 0.0001f)
+            {
+                flatDir = new Vector3(transform.forward.x, 0f, transform.forward.z);
+            }
+            flatDir = flatDir.sqrMagnitude > 0.0001f ? flatDir.normalized : Vector3.forward;
+
+            float safeBoost = Mathf.Clamp(boostSpeed, 1.0f, 18.0f);
+            float safeLift = Mathf.Clamp(liftSpeed, 0f, 9.0f);
+
+            float boostedSpeed = Mathf.Min(15.5f, Mathf.Max(horizontalVelocity.magnitude + safeBoost * 0.45f, safeBoost));
+            horizontalVelocity = flatDir * boostedSpeed;
+            HorizontalVelocity = horizontalVelocity;
+
+            if (safeLift > 0f)
+            {
+                verticalVelocity = Mathf.Max(verticalVelocity + safeLift * 0.55f, safeLift);
+                verticalVelocity = Mathf.Min(verticalVelocity, Mathf.Max(maxUpdraftRiseSpeed + 2.5f, safeLift + 1.5f));
+            }
+
+            windRingBoostTimer = Mathf.Max(windRingBoostTimer, 1.35f);
+            windRingBoostTargetSpeed = Mathf.Max(windRingBoostTargetSpeed, boostedSpeed);
+
+            GlideEnabled = true;
+            if (!IsGrounded || verticalVelocity > 0.2f)
+            {
+                externalGlideRequested = true;
+                hasGlidedSinceExternalRequest = true;
+            }
         }
 
         private void Update()
@@ -172,19 +256,20 @@ namespace EmoReg
 
             float dt = Mathf.Min(delta, 0.05f);
 
-            // 1. Ground & slope probe
+            // 1. Ground, slope & clearance probe
             ProbeGroundSurface();
-            bool rawGrounded = controller.isGrounded && verticalVelocity <= 0.1f;
+            bool rawGrounded = controller.isGrounded && verticalVelocity <= 0.1f && tempUpdraftTimer <= 0f;
             bool onSteepSlope = enableOpenWorldPhysics && rawGrounded && hasValidGroundHit && groundSlopeAngle > maxWalkableSlope;
             bool walkableGrounded = rawGrounded && !onSteepSlope;
 
-            // 2. Dusk Lake water depth check (strictly skipped on legacy flat scenes!)
+            // 2. Dusk Lake water depth & surface clearance check (strictly skipped on legacy flat scenes!)
             bool inOpenWorldLake = HasActiveOpenWorldLake(transform.position);
             float rawDepth = inOpenWorldLake ? Mathf.Max(0f, waterLevel - transform.position.y) : 0f;
             WaterDepth = rawDepth;
             bool shallowOrDeeper = inOpenWorldLake && rawDepth >= shallowWaterMinDepth;
             bool inDeepBoundary = inOpenWorldLake && rawDepth > deepWaterPushbackDepth;
             IsWading = shallowOrDeeper;
+            GroundClearance = ComputeGroundClearance(transform.position, inOpenWorldLake, walkableGrounded);
 
             if (walkableGrounded && !shallowOrDeeper)
             {
@@ -218,6 +303,8 @@ namespace EmoReg
                 if (verticalVelocity < -2f) verticalVelocity = -2f;
                 coyoteTimer = coyoteTime;
                 IsGliding = false;
+                IsLowSkimming = false;
+                glideEnergySpeed = Mathf.MoveTowards(glideEnergySpeed, 0f, 6f * dt);
             }
             else
             {
@@ -247,17 +334,23 @@ namespace EmoReg
                 coyoteTimer = 0f;
                 walkableGrounded = false;
                 IsGliding = false;
+                IsLowSkimming = false;
             }
 
-            // 5. Sylva Glide state evaluation
-            bool glideInputActive = !InputBlocked && (spaceHeldForGlide || externalGlideRequested);
+            // 5. Sylva Glide & Petalwake low-skimming state evaluation
+            bool glideInputActive = !InputBlocked && (spaceHeldForGlide || externalGlideRequested || tempUpdraftTimer > 0f);
             bool airborne = !walkableGrounded && !rawGrounded;
             bool canEngageGlide = enableOpenWorldPhysics
                 && GlideEnabled
                 && glideInputActive
                 && airborne
                 && !IsWading
-                && (IsGliding || verticalVelocity < -0.25f || (externalGlideRequested && verticalVelocity <= 0.6f) || pendingUpdraftLift > 0.1f);
+                && (IsGliding
+                    || verticalVelocity < -0.25f
+                    || (externalGlideRequested && verticalVelocity <= 0.6f)
+                    || pendingUpdraftLift > 0.1f
+                    || tempUpdraftTimer > 0f
+                    || windRingBoostTimer > 0f);
 
             IsGliding = canEngageGlide;
             if (IsGliding && externalGlideRequested)
@@ -265,14 +358,60 @@ namespace EmoReg
                 hasGlidedSinceExternalRequest = true;
             }
 
-            // 6. Desired horizontal direction & inertia
+            IsLowSkimming = IsGliding && GroundClearance >= 0.45f && GroundClearance <= 4.2f;
+
+            // Ground-effect bell curve across ~0.6m..3.8m above meadow or Dusk Lake
+            float lowIn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, Mathf.Max(0.55f, lowSkimMinHeight + 0.25f), GroundClearance));
+            float lowOut = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Mathf.Min(3.5f, lowSkimMaxHeight - 0.55f), 4.2f, GroundClearance));
+            float groundEffect01 = IsLowSkimming ? (lowIn * lowOut) : 0f;
+
+            // 6. Desired horizontal direction, Petalwake ground-effect boost & inertia
             float yaw = orbitCamera != null ? orbitCamera.Yaw : transform.eulerAngles.y;
             Vector3 moveDir = InputBlocked
                 ? Vector3.zero
                 : Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y);
             if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
 
-            float targetSpeed = IsGliding ? glideSpeed : (sprint ? sprintSpeed : walkSpeed);
+            // Gentle energy-preserving dive/pull-up feel (zero stalls, zero fall penalty)
+            float pullUpLift = 0f;
+            if (IsGliding)
+            {
+                if (verticalVelocity < -1.1f)
+                {
+                    glideEnergySpeed = Mathf.MoveTowards(glideEnergySpeed, glideDiveSpeedBonus, 2.2f * dt);
+                }
+                else if (orbitCamera != null && orbitCamera.pitch < 2f && moveDir.sqrMagnitude > 0.05f && glideEnergySpeed > 0.15f)
+                {
+                    float pullT = Mathf.Clamp01((2f - orbitCamera.pitch) / 14f);
+                    float energy01 = Mathf.Clamp01(glideEnergySpeed / Mathf.Max(0.25f, glideDiveSpeedBonus));
+                    pullUpLift = 1.35f * pullT * energy01;
+                    glideEnergySpeed = Mathf.MoveTowards(glideEnergySpeed, 0f, (1.4f + 1.8f * pullT) * dt);
+                }
+                else if (!IsLowSkimming)
+                {
+                    glideEnergySpeed = Mathf.MoveTowards(glideEnergySpeed, 0f, 0.75f * dt);
+                }
+            }
+            else
+            {
+                glideEnergySpeed = Mathf.MoveTowards(glideEnergySpeed, 0f, 4.5f * dt);
+            }
+
+            float targetSpeed;
+            if (IsGliding)
+            {
+                targetSpeed = Mathf.Lerp(glideSpeed, lowSkimGlideSpeed, groundEffect01) + glideEnergySpeed;
+                if (windRingBoostTimer > 0f)
+                {
+                    float boostRemain = Mathf.Clamp01(windRingBoostTimer / 1.35f);
+                    targetSpeed = Mathf.Max(targetSpeed, Mathf.Lerp(targetSpeed, windRingBoostTargetSpeed, boostRemain));
+                }
+            }
+            else
+            {
+                targetSpeed = sprint ? sprintSpeed : walkSpeed;
+            }
+
             if (IsWading)
             {
                 float depthDrag = WaterDepth <= shallowWaterMaxDepth
@@ -284,8 +423,9 @@ namespace EmoReg
             Vector3 desiredHorizontal = moveDir * targetSpeed;
             if (IsGliding && moveDir.sqrMagnitude < 0.01f && horizontalVelocity.sqrMagnitude > 0.2f)
             {
-                // Keep a gentle forward glide drift when keys are briefly released mid-air
-                desiredHorizontal = horizontalVelocity.normalized * Mathf.Min(horizontalVelocity.magnitude, glideSpeed * 0.55f);
+                // Preserve joyful forward glide drift when directional keys are briefly released mid-air
+                float driftRatio = IsLowSkimming ? 0.78f : 0.62f;
+                desiredHorizontal = horizontalVelocity.normalized * Mathf.Min(horizontalVelocity.magnitude, targetSpeed * driftRatio);
             }
 
             float accelRate;
@@ -325,29 +465,71 @@ namespace EmoReg
                 }
             }
 
-            // 8. Vertical velocity (gravity / glide / updraft lift / buoyant deep-water safety)
+            // 8. Vertical velocity (gravity / ground-effect glide / updraft lift / buoyant deep-water safety)
             if (IsGliding)
             {
-                verticalVelocity += glideGravity * dt;
-                if (pendingUpdraftLift > 0f)
+                float effGlideGravity = Mathf.Lerp(glideGravity, glideGravity * 0.45f, groundEffect01);
+                verticalVelocity += (effGlideGravity + pullUpLift) * dt;
+
+                if (tempUpdraftTimer > 0f)
+                {
+                    float remain01 = Mathf.Clamp01(tempUpdraftTimer / Mathf.Max(0.05f, tempUpdraftDuration));
+                    float env = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remain01 * 2.5f));
+                    float desiredLift = tempUpdraftSpeed * env;
+                    verticalVelocity = Mathf.Lerp(verticalVelocity, desiredLift, 1f - Mathf.Exp(-7.5f * dt));
+                }
+                else if (pendingUpdraftLift > 0f)
                 {
                     verticalVelocity += pendingUpdraftLift * dt;
                     verticalVelocity = Mathf.Min(verticalVelocity, maxUpdraftRiseSpeed);
                 }
                 else
                 {
-                    verticalVelocity = Mathf.Max(verticalVelocity, glideMaxFallSpeed);
+                    float maxFall = Mathf.Lerp(glideMaxFallSpeed, lowSkimMaxFallSpeed, groundEffect01);
+                    verticalVelocity = Mathf.Max(verticalVelocity, maxFall);
+
+                    // Feather-light ground-effect cushion near 0.6m while moving fast so low-skimming stays smooth
+                    if (IsLowSkimming && GroundClearance < 0.85f && horizontalVelocity.magnitude > 5.2f && verticalVelocity < -0.35f)
+                    {
+                        verticalVelocity = Mathf.Lerp(verticalVelocity, -0.35f, 1f - Mathf.Exp(-6.5f * dt));
+                    }
                 }
             }
             else
             {
                 verticalVelocity += gravity * dt;
-                if (pendingUpdraftLift > 0f && !walkableGrounded)
+                if (tempUpdraftTimer > 0f)
+                {
+                    float remain01 = Mathf.Clamp01(tempUpdraftTimer / Mathf.Max(0.05f, tempUpdraftDuration));
+                    float env = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remain01 * 2.5f));
+                    float desiredLift = tempUpdraftSpeed * env;
+                    verticalVelocity = Mathf.Lerp(verticalVelocity, desiredLift, 1f - Mathf.Exp(-7.5f * dt));
+                }
+                else if (pendingUpdraftLift > 0f && !walkableGrounded)
                 {
                     verticalVelocity += pendingUpdraftLift * dt;
                     verticalVelocity = Mathf.Min(verticalVelocity, maxUpdraftRiseSpeed);
                 }
                 verticalVelocity = Mathf.Max(-28f, verticalVelocity);
+            }
+
+            if (tempUpdraftTimer > 0f)
+            {
+                tempUpdraftTimer = Mathf.Max(0f, tempUpdraftTimer - dt);
+                if (tempUpdraftTimer <= 0f)
+                {
+                    tempUpdraftSpeed = 0f;
+                    tempUpdraftDuration = 0f;
+                }
+            }
+
+            if (windRingBoostTimer > 0f)
+            {
+                windRingBoostTimer = Mathf.Max(0f, windRingBoostTimer - dt);
+                if (windRingBoostTimer <= 0f)
+                {
+                    windRingBoostTargetSpeed = 0f;
+                }
             }
 
             // Gentle buoyant pushback when approaching deep Dusk Lake water (>0.95m): NEVER drown or fall through!
@@ -389,12 +571,17 @@ namespace EmoReg
                 }
             }
 
-            IsGrounded = (landedBelow || controller.isGrounded) && !onSteepSlope && !inDeepBoundary;
+            IsGrounded = (landedBelow || controller.isGrounded) && !onSteepSlope && !inDeepBoundary && tempUpdraftTimer <= 0f;
             wasGrounded = IsGrounded;
             HorizontalVelocity = horizontalVelocity;
             NormalizedSpeed = Mathf.Clamp01(horizontalVelocity.magnitude / Mathf.Max(0.1f, sprintSpeed));
 
-            // 10. Smooth character facing
+            // Recompute post-move GroundClearance & IsLowSkimming so observers see consistent state
+            bool postInLake = HasActiveOpenWorldLake(transform.position);
+            GroundClearance = ComputeGroundClearance(transform.position, postInLake, IsGrounded);
+            IsLowSkimming = IsGliding && GroundClearance >= 0.45f && GroundClearance <= 4.2f;
+
+            // 10. Smooth character facing & turn banking (CurrentBankAngle in degrees; + = right bank)
             Vector3 facingDir = moveDir.sqrMagnitude > 0.01f
                 ? moveDir
                 : (horizontalVelocity.sqrMagnitude > 0.25f ? horizontalVelocity.normalized : Vector3.zero);
@@ -407,14 +594,36 @@ namespace EmoReg
                     1f - Mathf.Exp(-turnSpeed * dt));
             }
 
-            // 11. Periodic shallow-water wading ripples
+            float curYawDeg = transform.eulerAngles.y;
+            float yawRateDeg = (hasPrevFacingYaw && dt > 0.0001f)
+                ? Mathf.DeltaAngle(prevFacingYaw, curYawDeg) / dt
+                : 0f;
+            prevFacingYaw = curYawDeg;
+            hasPrevFacingYaw = true;
+
+            float horizSpeed = horizontalVelocity.magnitude;
+            float targetBankDeg = 0f;
+            if (!InputBlocked && horizSpeed > 0.35f)
+            {
+                float speedFactor = Mathf.Clamp01(horizSpeed / Mathf.Max(1f, walkSpeed));
+                float maxBank = IsGliding ? maxGlideBankAngle : maxRunBankAngle;
+                float bankSens = IsGliding ? 0.16f : 0.068f;
+                targetBankDeg = Mathf.Clamp(yawRateDeg * bankSens * speedFactor, -maxBank, maxBank);
+            }
+            float bankSmoothRate = IsGliding ? 5.5f : 8.5f;
+            CurrentBankAngle = Mathf.Lerp(CurrentBankAngle, targetBankDeg, 1f - Mathf.Exp(-bankSmoothRate * dt));
+            if (Mathf.Abs(CurrentBankAngle) < 0.02f && Mathf.Abs(targetBankDeg) < 0.02f)
+            {
+                CurrentBankAngle = 0f;
+            }
+
+            // 11. Periodic shallow-water wading ripples + Dusk Lake low-skimming spray ripples
             if (IsWading)
             {
-                float speed2D = horizontalVelocity.magnitude;
-                if (speed2D > 0.28f)
+                if (horizSpeed > 0.28f)
                 {
                     wadeStepTimer += dt;
-                    wadeDistanceAccum += speed2D * dt;
+                    wadeDistanceAccum += horizSpeed * dt;
                     if (wadeStepTimer >= wadeStepInterval || wadeDistanceAccum >= 0.85f)
                     {
                         wadeStepTimer = 0f;
@@ -429,22 +638,120 @@ namespace EmoReg
                 wadeDistanceAccum = 0f;
             }
 
-            // 12. Dynamic camera FOV boost while sprinting or gliding
+            bool lowSkimmingOverLake = IsLowSkimming && postInLake && GroundClearance <= 3.2f;
+            if (lowSkimmingOverLake)
+            {
+                if (horizSpeed > 1.2f)
+                {
+                    skimRippleTimer += dt;
+                    float skimInterval = Mathf.Lerp(0.24f, 0.15f, Mathf.Clamp01((horizSpeed - 4f) / 7f));
+                    if (skimRippleTimer >= skimInterval)
+                    {
+                        skimRippleTimer = 0f;
+                        float proximityScale = Mathf.Lerp(1.55f, 0.95f, Mathf.Clamp01((GroundClearance - 0.45f) / 2.75f));
+                        EmitWadeRipple(new Vector3(transform.position.x, waterLevel, transform.position.z), proximityScale);
+                    }
+                }
+            }
+            else
+            {
+                skimRippleTimer = 0.16f;
+            }
+
+            // 11b. Feed decaying wake samples into FoliageInteractionBridge while sprinting or low-skimming
+            bool emitFoliageWake = !InputBlocked && (IsLowSkimming || (sprint && IsGrounded && horizSpeed >= walkSpeed * 1.1f));
+            if (emitFoliageWake)
+            {
+                wakeSampleTimer += dt;
+                if (wakeSampleTimer >= 0.12f)
+                {
+                    wakeSampleTimer = 0f;
+                    Vector3 wakePos = transform.position;
+                    float wakeRadius;
+                    float wakeStrength;
+                    if (IsLowSkimming)
+                    {
+                        wakePos.y -= Mathf.Clamp(GroundClearance, 0f, 4.2f);
+                        float heightWeight = 1f - Mathf.Clamp01((GroundClearance - 0.45f) / 3.75f);
+                        wakeRadius = Mathf.Lerp(2.1f, 2.95f, heightWeight);
+                        wakeStrength = Mathf.Lerp(0.68f, 1.0f, heightWeight);
+                    }
+                    else
+                    {
+                        float sprintT = Mathf.Clamp01((horizSpeed - walkSpeed) / Mathf.Max(0.5f, sprintSpeed - walkSpeed));
+                        wakeRadius = Mathf.Lerp(1.9f, 2.35f, sprintT);
+                        wakeStrength = Mathf.Lerp(0.65f, 0.95f, sprintT);
+                    }
+                    FoliageInteractionBridge.Instance?.RecordWakeSample(wakePos, wakeRadius, wakeStrength);
+                }
+            }
+            else
+            {
+                wakeSampleTimer = 0.12f;
+            }
+
+            // 12. Dynamic camera FOV boost & chase distance offset while sprinting or gliding
             if (orbitCamera != null)
             {
                 float fovBoost = 0f;
+                float distOffset = 0f;
                 if (IsGliding)
                 {
-                    fovBoost = glideFovBoost;
+                    float speedOverBase = Mathf.Clamp01((horizSpeed - glideSpeed) / Mathf.Max(1f, lowSkimGlideSpeed - glideSpeed));
+                    float ringBonus = windRingBoostTimer > 0f ? 2.0f * Mathf.Clamp01(windRingBoostTimer / 1.35f) : 0f;
+                    fovBoost = glideFovBoost + speedOverBase * 1.8f + ringBonus;
+                    distOffset = glideCameraDistanceOffset + speedOverBase * 0.45f + ringBonus * 0.25f;
                 }
-                else if (sprint && horizontalVelocity.magnitude > walkSpeed * 1.05f && !InputBlocked)
+                else if (sprint && horizSpeed > walkSpeed * 1.05f && !InputBlocked)
                 {
-                    fovBoost = sprintFovBoost * Mathf.Clamp01((horizontalVelocity.magnitude - walkSpeed) / Mathf.Max(0.5f, sprintSpeed - walkSpeed));
+                    float sprintT = Mathf.Clamp01((horizSpeed - walkSpeed) / Mathf.Max(0.5f, sprintSpeed - walkSpeed));
+                    fovBoost = sprintFovBoost * sprintT;
+                    distOffset = sprintCameraDistanceOffset * sprintT;
                 }
                 orbitCamera.SetDynamicFovBoost(fovBoost);
+                orbitCamera.SetDynamicDistanceOffset(distOffset);
             }
 
             pendingUpdraftLift = 0f;
+        }
+
+        private float ComputeGroundClearance(Vector3 pos, bool inOpenWorldLake, bool grounded)
+        {
+            float surfaceY = float.NegativeInfinity;
+
+            Terrain activeTerrain = Terrain.activeTerrain;
+            if (activeTerrain != null && activeTerrain.terrainData != null)
+            {
+                Vector3 tPos = activeTerrain.transform.position;
+                Vector3 tSize = activeTerrain.terrainData.size;
+                if (pos.x >= tPos.x && pos.x <= tPos.x + tSize.x && pos.z >= tPos.z && pos.z <= tPos.z + tSize.z)
+                {
+                    float terrainY = activeTerrain.SampleHeight(pos) + tPos.y;
+                    if (terrainY > surfaceY) surfaceY = terrainY;
+                }
+            }
+
+            if (inOpenWorldLake && waterLevel > surfaceY)
+            {
+                surfaceY = waterLevel;
+            }
+
+            int groundMask = BuildGroundProbeMask();
+            Vector3 rayOrigin = pos + Vector3.up * 0.45f;
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 32f, groundMask, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider != null && hit.collider.transform != transform && !hit.collider.transform.IsChildOf(transform))
+                {
+                    if (hit.point.y > surfaceY) surfaceY = hit.point.y;
+                }
+            }
+
+            if (float.IsNegativeInfinity(surfaceY))
+            {
+                return grounded ? 0f : 10f;
+            }
+
+            return Mathf.Max(0f, pos.y - surfaceY);
         }
 
         private void ProbeGroundSurface()

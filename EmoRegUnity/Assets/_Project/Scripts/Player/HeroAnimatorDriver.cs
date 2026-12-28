@@ -20,6 +20,9 @@ namespace EmoReg
         [Header("Animation Tuning")]
         public float speedDampRate = 10f;
         public float castDuration = 0.72f;
+        public float maxRunBankDegrees = 12f;
+        public float landingRecoilDuration = 0.18f;
+        public float jumpStretchDuration = 0.20f;
 
         public Transform StaffTipAnchor { get; private set; }
 
@@ -41,7 +44,18 @@ namespace EmoReg
         private bool wasGrounded = true;
         private float castTimer;
         private float animClock;
+        private float stridePhase;
         private string previewPoseName;
+
+        // Locomotion feel state (velocity-coupled stride, turn banking, jump stretch, 0.18s landing knee recoil)
+        private float prevYaw;
+        private bool hasPrevMotionSample;
+        private float prevWorldY;
+        private float smoothedVertVelocity;
+        private float smoothedBankDeg;
+        private float jumpStretchTimer;
+        private float landingRecoilTimer;
+        private float landingRecoilStrength;
 
         // Cached humanoid bones & rest rotations for rig-independent T-pose elimination
         private bool bonesCached;
@@ -89,6 +103,11 @@ namespace EmoReg
 
         public void Bind(ThirdPersonMotor targetMotor, GameObject staffPrefab = null)
         {
+            if (motor != null)
+            {
+                motor.OnLanded -= HandleMotorLanded;
+            }
+
             motor = targetMotor;
             ResolveAnimatorAndBones();
 
@@ -104,7 +123,30 @@ namespace EmoReg
             if (motor != null)
             {
                 wasGrounded = motor.IsGrounded;
+                motor.OnLanded += HandleMotorLanded;
             }
+
+            hasPrevMotionSample = false;
+            smoothedBankDeg = 0f;
+            smoothedVertVelocity = 0f;
+            jumpStretchTimer = 0f;
+            landingRecoilTimer = 0f;
+            landingRecoilStrength = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            if (motor != null)
+            {
+                motor.OnLanded -= HandleMotorLanded;
+            }
+        }
+
+        private void HandleMotorLanded(float impactSpeed)
+        {
+            landingRecoilTimer = Mathf.Max(0.05f, landingRecoilDuration);
+            landingRecoilStrength = Mathf.Clamp(impactSpeed / 9.5f, 0.42f, 1.0f);
+            jumpStretchTimer = 0f;
         }
 
         public void TriggerCastAnimation()
@@ -144,11 +186,19 @@ namespace EmoReg
         {
             if (!Application.isPlaying) return;
 
-            float dt = Time.deltaTime;
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
             animClock += dt;
             if (castTimer > 0f)
             {
                 castTimer = Mathf.Max(0f, castTimer - dt);
+            }
+            if (jumpStretchTimer > 0f)
+            {
+                jumpStretchTimer = Mathf.Max(0f, jumpStretchTimer - dt);
+            }
+            if (landingRecoilTimer > 0f)
+            {
+                landingRecoilTimer = Mathf.Max(0f, landingRecoilTimer - dt);
             }
 
             if (animator != null && !paramsResolved && animator.runtimeAnimatorController != null && animator.isInitialized)
@@ -161,9 +211,64 @@ namespace EmoReg
             float targetSpeed = motor.NormalizedSpeed;
             smoothedSpeed = Mathf.Lerp(smoothedSpeed, targetSpeed, 1f - Mathf.Exp(-speedDampRate * dt));
 
+            // Sample actual vertical speed & yaw angular velocity for banking, jump stretch, and glide pitch
+            Transform refT = motor.transform;
+            float curYaw = refT.eulerAngles.y;
+            float curY = refT.position.y;
+            float yawRate = 0f;
+            if (hasPrevMotionSample && dt > 0.0001f)
+            {
+                yawRate = Mathf.DeltaAngle(prevYaw, curYaw) / dt;
+                float dy = curY - prevWorldY;
+                if (Mathf.Abs(dy) < 5f)
+                {
+                    float rawVertVel = Mathf.Clamp(dy / dt, -24f, 24f);
+                    smoothedVertVelocity = Mathf.Lerp(smoothedVertVelocity, rawVertVel, 1f - Mathf.Exp(-10f * dt));
+                }
+                else
+                {
+                    smoothedVertVelocity = 0f;
+                }
+            }
+            prevYaw = curYaw;
+            prevWorldY = curY;
+            hasPrevMotionSample = true;
+
+            // Smooth turn banking driven by motor.CurrentBankAngle + yaw rate (clamped +/-12 deg running, wider gliding)
+            float actualHorizSpeed = motor.HorizontalVelocity.magnitude;
+            float bankLimit = motor.IsGliding ? 24f : maxRunBankDegrees;
+            float yawBank = Mathf.Clamp(yawRate * 0.06f * Mathf.Clamp01(actualHorizSpeed / 2.2f), -maxRunBankDegrees, maxRunBankDegrees);
+            float targetBank = Mathf.Abs(motor.CurrentBankAngle) > 0.15f
+                ? Mathf.Clamp(motor.CurrentBankAngle, -bankLimit, bankLimit)
+                : yawBank;
+            smoothedBankDeg = Mathf.Lerp(smoothedBankDeg, targetBank, 1f - Mathf.Exp(-9f * dt));
+
+            // Couple running stride phase directly to actual horizontal velocity (eliminates foot slide!)
+            if (actualHorizSpeed > 0.05f && (motor.IsGrounded || motor.IsWading) && !motor.IsGliding)
+            {
+                float fullCycleMeters = Mathf.Lerp(2.05f, 2.65f, Mathf.Clamp01(actualHorizSpeed / 5.4f));
+                if (motor.IsWading) fullCycleMeters *= 1.15f;
+                float phaseRate = (actualHorizSpeed / fullCycleMeters) * (Mathf.PI * 2f);
+                stridePhase += phaseRate * dt;
+                if (stridePhase > Mathf.PI * 200f) stridePhase -= Mathf.PI * 200f;
+            }
+
             bool grounded = motor.IsGrounded;
             bool tookOff = wasGrounded && !grounded && !motor.IsWading;
+            bool landedFallback = !wasGrounded && grounded;
             wasGrounded = grounded;
+
+            if (tookOff)
+            {
+                jumpStretchTimer = Mathf.Max(0.06f, jumpStretchDuration);
+                landingRecoilTimer = 0f;
+            }
+            else if (landedFallback && landingRecoilTimer <= 0.001f)
+            {
+                // Soft knee cushion even on light hops below OnLanded impact threshold
+                landingRecoilTimer = Mathf.Max(0.05f, landingRecoilDuration);
+                landingRecoilStrength = 0.36f;
+            }
 
             if (animator != null && animator.enabled && animator.isInitialized && hasCompatibleController)
             {
@@ -198,30 +303,34 @@ namespace EmoReg
             }
 
             // Procedural humanoid pose fallback (guarantees zero T-Pose and zero store battle-attack playback!)
+            // NOTE: Never modifies CloakBone* transforms; SecondarySpringSway owns cloak spring simulation cleanly.
             EnsureBonesCached();
             if (!bonesCached) return;
 
             if (motor != null && motor.IsGliding)
             {
-                ApplyGlidePose(animClock);
+                ApplyGlidePose(animClock, smoothedBankDeg, smoothedVertVelocity);
             }
             else if (castTimer > 0f)
             {
                 float w = Mathf.Sin((castTimer / Mathf.Max(0.05f, castDuration)) * Mathf.PI);
                 ApplyCastPose(animClock, Mathf.Clamp01(w * 1.15f));
+                ApplyLandingRecoilOverlay();
             }
             else if (motor != null && !motor.IsGrounded && !motor.IsWading)
             {
-                ApplyAirbornePose(animClock);
+                ApplyAirbornePose(animClock, smoothedVertVelocity, jumpStretchTimer / Mathf.Max(0.05f, jumpStretchDuration));
             }
-            else if (smoothedSpeed > 0.08f)
+            else if (smoothedSpeed > 0.06f)
             {
-                float strideFreq = motor != null && motor.IsWading ? 5.2f : Mathf.Lerp(5.8f, 9.5f, smoothedSpeed);
-                ApplyRunPose(animClock * strideFreq, smoothedSpeed);
+                float runBank = Mathf.Clamp(smoothedBankDeg, -maxRunBankDegrees, maxRunBankDegrees);
+                ApplyRunPose(stridePhase, smoothedSpeed, runBank);
+                ApplyLandingRecoilOverlay();
             }
             else
             {
                 ApplyIdlePose(animClock);
+                ApplyLandingRecoilOverlay();
             }
         }
 
@@ -529,11 +638,11 @@ namespace EmoReg
 
             if (string.Equals(poseName, "Run", StringComparison.OrdinalIgnoreCase))
             {
-                ApplyRunPose(previewStridePhase, 0.92f);
+                ApplyRunPose(previewStridePhase, 0.92f, 0f);
             }
             else if (string.Equals(poseName, "Glide", StringComparison.OrdinalIgnoreCase))
             {
-                ApplyGlidePose(0.5f);
+                ApplyGlidePose(0.5f, 0f, 0f);
             }
             else if (string.Equals(poseName, "Cast", StringComparison.OrdinalIgnoreCase))
             {
@@ -587,18 +696,23 @@ namespace EmoReg
             ApplyCharDelta(rightLowerLeg, new Vector3(6f, 0f, 0f));
         }
 
-        private void ApplyRunPose(float phase, float speed01)
+        private void ApplyRunPose(float phase, float speed01, float bankAngleDeg)
         {
             ResetTrackedBonesToRest();
 
             float s = Mathf.Sin(phase);
             float c = Mathf.Cos(phase);
-            float amp = Mathf.Lerp(0.45f, 1.0f, Mathf.Clamp01(speed01));
+            float amp = Mathf.Lerp(0.42f, 1.0f, Mathf.Clamp01(speed01));
+            float bank = Mathf.Clamp(bankAngleDeg, -maxRunBankDegrees, maxRunBankDegrees) * Mathf.Clamp01(speed01 * 1.4f);
 
-            ApplyCharDelta(hips, new Vector3(0f, -s * 5f * amp, s * 2.0f * amp));
-            ApplyCharDelta(spine, new Vector3(10f * amp, s * 4f * amp, 0f));
+            // Subtle natural vertical bounce coupled to foot-plant cycle (scale- and axis-safe)
+            OffsetHipsWorldUp(Mathf.Abs(s) * 0.032f * amp);
+
+            // Lean smoothly INTO turns (-bank on Z tilts +Y toward +X for positive right bank)
+            ApplyCharDelta(hips, new Vector3(0f, -s * 5f * amp, s * 2.0f * amp - bank * 0.65f));
+            ApplyCharDelta(spine, new Vector3(10f * amp, s * 4f * amp, -bank * 0.35f));
             ApplyCharDelta(chest, new Vector3(5f * amp, s * 4f * amp, 0f));
-            ApplyCharDelta(head, new Vector3(-10f * amp, -s * 4f * amp, 0f));
+            ApplyCharDelta(head, new Vector3(-10f * amp, -s * 4f * amp + bank * 0.25f, bank * 0.45f));
 
             // Tightly adducted natural running arms (zero horizontal T-pose flare; staff held cleanly forward-right)
             ApplyCharDelta(leftShoulder, new Vector3(0f, 0f, 6f));
@@ -611,7 +725,7 @@ namespace EmoReg
             ApplyCharDelta(rightLowerArm, new Vector3(-48f, -4f, -6f));
             ApplyCharDelta(rightHand, new Vector3(-14f, 0f, -26f));
 
-            // Dynamic leg stride
+            // Dynamic leg stride coupled to velocity-integrated stridePhase
             float leftHipPitch = -34f * s * amp;
             float rightHipPitch = 34f * s * amp;
             float leftKneeBend = Mathf.Max(6f, (30f + 30f * (-s + 0.35f * c)) * amp);
@@ -626,32 +740,38 @@ namespace EmoReg
             ApplyCharDelta(rightFoot, new Vector3(-rightKneeBend * 0.35f, 0f, 0f));
         }
 
-        private void ApplyGlidePose(float t)
+        private void ApplyGlidePose(float t, float bankAngleDeg, float verticalVel)
         {
             ResetTrackedBonesToRest();
 
             float sway = Mathf.Sin(t * 2.4f);
-            ApplyCharDelta(hips, new Vector3(12f, 0f, sway * 3.2f));
-            ApplyCharDelta(spine, new Vector3(8f, 0f, 0f));
-            ApplyCharDelta(chest, new Vector3(5f, 0f, 0f));
-            ApplyCharDelta(head, new Vector3(-16f, 0f, -sway * 2f));
+            float bank = Mathf.Clamp(bankAngleDeg, -24f, 24f);
+            // Pitch tilts nose-up smoothly on updraft climb and aerodynamic forward on descent
+            float pitchOffset = Mathf.Clamp(-verticalVel * 3.2f, -14f, 10f);
 
-            // Graceful soaring arm spread (angled smoothly back & down under Sylva Glide light-wings)
+            ApplyCharDelta(hips, new Vector3(12f + pitchOffset * 0.65f, 0f, sway * 2.4f - bank * 0.72f));
+            ApplyCharDelta(spine, new Vector3(8f + pitchOffset * 0.35f, 0f, -bank * 0.28f));
+            ApplyCharDelta(chest, new Vector3(5f, 0f, 0f));
+            ApplyCharDelta(head, new Vector3(-16f - pitchOffset * 0.55f, bank * 0.35f, -sway * 1.6f + bank * 0.42f));
+
+            // Graceful soaring arm spread reacting smoothly to turn banking and vertical climb/dive
+            float wingRollAccent = bank * 0.26f;
+            float wingPitchAccent = pitchOffset * 0.45f;
             ApplyCharDelta(leftShoulder, new Vector3(0f, -6f, -4f));
-            ApplyCharDelta(leftUpperArm, new Vector3(-10f, -20f, 32f + sway * 3f));
+            ApplyCharDelta(leftUpperArm, new Vector3(-10f - wingPitchAccent, -20f, 32f + sway * 3f - wingRollAccent));
             ApplyCharDelta(leftLowerArm, new Vector3(-18f, -10f, 12f));
 
             ApplyCharDelta(rightShoulder, new Vector3(0f, 6f, 4f));
-            ApplyCharDelta(rightUpperArm, new Vector3(-10f, 20f, -32f - sway * 3f));
+            ApplyCharDelta(rightUpperArm, new Vector3(-10f - wingPitchAccent, 20f, -32f - sway * 3f - wingRollAccent));
             ApplyCharDelta(rightLowerArm, new Vector3(-22f, 8f, -12f));
             ApplyCharDelta(rightHand, new Vector3(-18f, 0f, -20f));
 
             // Trailing relaxed aerodynamic legs
-            ApplyCharDelta(leftUpperLeg, new Vector3(14f, 0f, 5f));
+            ApplyCharDelta(leftUpperLeg, new Vector3(14f + pitchOffset * 0.35f, 0f, 5f));
             ApplyCharDelta(leftLowerLeg, new Vector3(28f, 0f, 0f));
             ApplyCharDelta(leftFoot, new Vector3(18f, 0f, 0f));
 
-            ApplyCharDelta(rightUpperLeg, new Vector3(24f, 0f, -5f));
+            ApplyCharDelta(rightUpperLeg, new Vector3(24f + pitchOffset * 0.35f, 0f, -5f));
             ApplyCharDelta(rightLowerLeg, new Vector3(44f, 0f, 0f));
             ApplyCharDelta(rightFoot, new Vector3(22f, 0f, 0f));
         }
@@ -686,21 +806,86 @@ namespace EmoReg
             ApplyCharDelta(rightLowerLeg, new Vector3(8f * w, 0f, 0f));
         }
 
-        private void ApplyAirbornePose(float t)
+        private void ApplyAirbornePose(float t, float verticalVel, float takeoffStretch01)
         {
             ResetTrackedBonesToRest();
 
             float subtle = Mathf.Sin(t * 3f) * 2f;
-            ApplyCharDelta(spine, new Vector3(6f, 0f, 0f));
-            ApplyCharDelta(leftUpperArm, new Vector3(-18f, 12f, 42f + subtle));
-            ApplyCharDelta(leftLowerArm, new Vector3(-32f, 0f, 6f));
-            ApplyCharDelta(rightUpperArm, new Vector3(-22f, -12f, -40f - subtle));
-            ApplyCharDelta(rightLowerArm, new Vector3(-42f, -8f, -6f));
+            float rise01 = Mathf.Clamp01((verticalVel + 0.5f) / 6.5f);
+            float fall01 = Mathf.Clamp01((-verticalVel - 0.5f) / 7.5f);
+            float stretch = Mathf.Clamp01(Mathf.Max(takeoffStretch01, rise01 * 0.85f));
 
-            ApplyCharDelta(leftUpperLeg, new Vector3(-18f, 0f, 4f));
-            ApplyCharDelta(leftLowerLeg, new Vector3(38f, 0f, 0f));
-            ApplyCharDelta(rightUpperLeg, new Vector3(10f, 0f, -4f));
-            ApplyCharDelta(rightLowerLeg, new Vector3(24f, 0f, 0f));
+            // Subtle upward launch stretch right after jump takeoff
+            OffsetHipsWorldUp(0.032f * stretch);
+
+            float spinePitch = Mathf.Lerp(6f, -4f, stretch) + fall01 * 5f;
+            ApplyCharDelta(hips, new Vector3(-3f * stretch + fall01 * 4f, 0f, -Mathf.Clamp(smoothedBankDeg, -8f, 8f) * 0.45f));
+            ApplyCharDelta(spine, new Vector3(spinePitch, 0f, 0f));
+            ApplyCharDelta(head, new Vector3(-spinePitch * 0.55f, 0f, 0f));
+
+            ApplyCharDelta(leftUpperArm, new Vector3(-18f - 10f * stretch, 12f, 42f - 12f * fall01 + subtle));
+            ApplyCharDelta(leftLowerArm, new Vector3(-32f + 10f * stretch, 0f, 6f));
+            ApplyCharDelta(rightUpperArm, new Vector3(-22f - 8f * stretch, -12f, -40f + 10f * fall01 - subtle));
+            ApplyCharDelta(rightLowerArm, new Vector3(-42f + 8f * stretch, -8f, -6f));
+
+            // Lead knee tucks crisply on takeoff, trailing leg stretches down, then both open gracefully for touchdown
+            ApplyCharDelta(leftUpperLeg, new Vector3(-18f - 14f * stretch + 10f * fall01, 0f, 4f));
+            ApplyCharDelta(leftLowerLeg, new Vector3(38f + 18f * stretch - 12f * fall01, 0f, 0f));
+            ApplyCharDelta(leftFoot, new Vector3(12f * stretch - 6f * fall01, 0f, 0f));
+
+            ApplyCharDelta(rightUpperLeg, new Vector3(10f + 8f * stretch - 16f * fall01, 0f, -4f));
+            ApplyCharDelta(rightLowerLeg, new Vector3(24f - 12f * stretch + 8f * fall01, 0f, 0f));
+            ApplyCharDelta(rightFoot, new Vector3(16f * stretch, 0f, 0f));
+        }
+
+        private void ApplyLandingRecoilOverlay()
+        {
+            if (landingRecoilTimer <= 0.0001f || landingRecoilStrength <= 0.001f) return;
+
+            float duration = Mathf.Max(0.05f, landingRecoilDuration);
+            float u = 1f - Mathf.Clamp01(landingRecoilTimer / duration);
+            // Fast impact compression peaking around ~0.055s, followed by smooth spring rebound over remaining 0.125s
+            float recoil = Mathf.Sin(Mathf.Pow(u, 0.7f) * Mathf.PI) * landingRecoilStrength;
+            if (recoil <= 0.001f) return;
+
+            OffsetHipsWorldUp(-0.095f * recoil);
+            AddCharDelta(spine, new Vector3(9f * recoil, 0f, 0f));
+            AddCharDelta(chest, new Vector3(5f * recoil, 0f, 0f));
+            AddCharDelta(head, new Vector3(-8f * recoil, 0f, 0f));
+
+            AddCharDelta(leftUpperLeg, new Vector3(-18f * recoil, 0f, 2f * recoil));
+            AddCharDelta(leftLowerLeg, new Vector3(34f * recoil, 0f, 0f));
+            AddCharDelta(leftFoot, new Vector3(-12f * recoil, 0f, 0f));
+
+            AddCharDelta(rightUpperLeg, new Vector3(-18f * recoil, 0f, -2f * recoil));
+            AddCharDelta(rightLowerLeg, new Vector3(34f * recoil, 0f, 0f));
+            AddCharDelta(rightFoot, new Vector3(-12f * recoil, 0f, 0f));
+
+            AddCharDelta(leftUpperArm, new Vector3(6f * recoil, 0f, -6f * recoil));
+            AddCharDelta(rightUpperArm, new Vector3(4f * recoil, 0f, 5f * recoil));
+        }
+
+        private void OffsetHipsWorldUp(float worldMeters)
+        {
+            if (hips == null || Mathf.Abs(worldMeters) < 1e-5f) return;
+            Transform rootRef = rigRoot != null ? rigRoot : transform;
+            Vector3 worldDelta = rootRef.up * worldMeters;
+            if (hips.parent != null)
+            {
+                hips.localPosition += hips.parent.InverseTransformVector(worldDelta);
+            }
+            else
+            {
+                hips.localPosition += worldDelta;
+            }
+        }
+
+        private void AddCharDelta(Transform bone, Vector3 charEulerDeg)
+        {
+            if (bone == null || charEulerDeg.sqrMagnitude < 1e-6f) return;
+            Transform rootRef = rigRoot != null ? rigRoot : transform;
+            Quaternion deltaWorld = rootRef.rotation * Quaternion.Euler(charEulerDeg) * Quaternion.Inverse(rootRef.rotation);
+            bone.rotation = deltaWorld * bone.rotation;
         }
 
         private void BlendAdditiveCastArmAccent(float weight)
