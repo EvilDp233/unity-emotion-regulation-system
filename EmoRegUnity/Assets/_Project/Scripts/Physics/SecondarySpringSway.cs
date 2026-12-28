@@ -33,6 +33,7 @@ namespace EmoReg
 
         private Vector3 prevWorldPos;
         private float prevYaw;
+        private float simClock;
         private Quaternion[] restLocalRotations;
         private Vector2[] springAnglesDeg;   // x = pitch backward/forward in root space, y = roll side sway in root space
         private Vector2[] springVelocities;
@@ -84,6 +85,27 @@ namespace EmoReg
             MaxActiveSpringAngleDeg = 0f;
         }
 
+        /// <summary>
+        /// Advances the damped-spring simulation by a single fixed step and applies the pose cleanly
+        /// from cached rest rotations. Safe in both PlayMode and deterministic EditMode verification/captures.
+        /// </summary>
+        public void SimulateStep(float dt, Vector3 linearVelocityWS, float yawRateDegPerSec, bool isGliding = false)
+        {
+            if (!initialized || (boneChain != null && boneChain.Length > 0
+                && (!HasRestPoseCached || restLocalRotations == null || restLocalRotations.Length != boneChain.Length)))
+            {
+                InitializeChains();
+            }
+
+            if (boneChain == null || boneChain.Length == 0 || referenceRoot == null)
+            {
+                MaxActiveSpringAngleDeg = 0f;
+                return;
+            }
+
+            StepSpringCore(dt, linearVelocityWS, yawRateDegPerSec, isGliding);
+        }
+
         private void LateUpdate()
         {
             if (!Application.isPlaying) return;
@@ -94,13 +116,10 @@ namespace EmoReg
                 return;
             }
 
-            // Reset every bone to its cached bind/rest localRotation BEFORE computing/applying damped spring rotation
-            // so rotations NEVER accumulate frame-over-frame into sideways crumpling.
-            RestoreRestPose();
-
             float dt = Mathf.Min(Time.deltaTime, 0.04f);
             if (dt <= 0.0001f)
             {
+                RestoreRestPose();
                 ApplyCurrentSpringRotations();
                 return;
             }
@@ -120,10 +139,28 @@ namespace EmoReg
             prevWorldPos = worldPos;
             prevYaw = currentYaw;
 
-            Vector3 localVel = referenceRoot.InverseTransformDirection(worldVel);
             bool isGliding = motor != null && motor.IsGliding;
+            StepSpringCore(dt, worldVel, yawRate, isGliding);
+        }
 
-            // 2. Compute desired character-space sway angles (pitch = trailing behind back, roll = centrifugal turn lag)
+        private void StepSpringCore(float rawDt, Vector3 linearVelocityWS, float yawRateDegPerSec, bool isGliding)
+        {
+            // Reset every bone to its cached bind/rest localRotation BEFORE computing/applying damped spring rotation
+            // so rotations NEVER accumulate frame-over-frame into sideways crumpling.
+            RestoreRestPose();
+
+            float dt = Mathf.Min(rawDt, 0.04f);
+            if (dt <= 0.0001f)
+            {
+                ApplyCurrentSpringRotations();
+                return;
+            }
+
+            simClock += dt;
+
+            Vector3 localVel = referenceRoot.InverseTransformDirection(linearVelocityWS);
+
+            // Compute desired character-space sway angles (pitch = trailing behind back, roll = centrifugal turn lag)
             float forwardSpeed = localVel.z;
             float sideSpeed = localVel.x;
             float vertSpeed = localVel.y;
@@ -137,9 +174,9 @@ namespace EmoReg
             }
 
             float maxRollDeg = maxAngleDegrees * 0.55f;
-            float baseSideSwing = Mathf.Clamp(-sideSpeed * velocityInfluence * 0.55f - yawRate * turnInfluence, -maxRollDeg, maxRollDeg);
+            float baseSideSwing = Mathf.Clamp(-sideSpeed * velocityInfluence * 0.55f - yawRateDegPerSec * turnInfluence, -maxRollDeg, maxRollDeg);
 
-            float t = Time.time;
+            float t = simClock;
             float flutterFreq = isGliding ? 8.5f : (forwardSpeed > 2.5f ? 6.2f : 2.1f);
             float flutterAmp = isGliding ? 5.2f : (forwardSpeed > 2.5f ? 3.2f : ambientBreezeStrength);
 
@@ -282,6 +319,7 @@ namespace EmoReg
 
             HasRestPoseCached = validCount > 0;
             MaxActiveSpringAngleDeg = 0f;
+            simClock = 0f;
 
             prevWorldPos = referenceRoot.position;
             prevYaw = referenceRoot.eulerAngles.y;
