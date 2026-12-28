@@ -1,0 +1,75 @@
+﻿=== EmoRegUnity v3.0 (Small Magic M1-M3) 自动化体检与全流程回归验证报告 ===
+Unity 版本：6000.3.23f1
+生成时间 (UTC)：2026-12-28T14:57:47.0933892Z
+
+--- 1. 核心配置、字体、开放世界偏好与 PANAS 20 题校验 ---
+[PASS] AppConfigRegistry 加载成功。
+[PASS] 开放世界优先模式校验通过（preferOpenWorldScene=true, openWorldSceneName=05_OpenWorld_SylvaRealm）。
+[PASS] 中文字体 SimHei SDF 动态字形校验通过（覆盖核心 UI、情绪轮盘与 PANAS 20 题全部 98 字）。
+[PASS] PANAS 量表结构正确：20 题（PA 10 题 + NA 10 题）。
+[PASS] 已配置 5 条路线资产（H1/H2/S1/S2/Control）。
+ArtCatalog 槽位审计：已绑定 10 / 10，程序占位 0
+  [已绑定 Prefab] companion.flower_fairy -> PF_SM_FlowerFairy (P0 Blender 林间花精灵（含 Wing_L / Wing_R 骨骼）)
+  [已绑定 Prefab] prop.glow_mote -> PF_SM_GlowMote (P0 Blender 微光种子 / 星粒)
+  [已绑定 Prefab] prop.memory_lantern -> PF_SM_MemoryLantern (P0 Blender 记忆花灯)
+  [已绑定 Prefab] prop.echo_pillar -> PF_SM_EchoPillar (P0 Blender 回声灯柱（S2 萤火幽谷）)
+  [已绑定 Prefab] prop.scenic_stone -> PF_SM_ScenicStone (P0 Blender 静心观景石台)
+  [已绑定 Prefab] landmark.dawn_valley -> PF_SM_DawnValleyArch (P1 Blender H1 晨曦花谷拱门)
+  [已绑定 Prefab] landmark.dusk_lake -> PF_SM_DuskLakePavilionPier (P1 Blender H2 暮色湖畔木栈道与灯台)
+  [已绑定 Prefab] landmark.rain_forest -> PF_SM_RainForestShrine (P1 Blender S1 雨雾石阶与古灯龛)
+  [已绑定 Prefab] landmark.firefly_gorge -> PF_SM_FireflyGorgeGate (P1 Blender S2 萤火幽谷微光拱门)
+  [已绑定 Prefab] character.player -> PF_M2_HeroPlayer (P2 可选旅人主角（未绑定时使用程序极简旅人占位）)
+
+--- 2. 6 个标准与开放世界场景及 BuildSettings 健康检查 ---
+[PASS] EditorBuildSettings 已注册全部 6 个场景（含 05_OpenWorld_SylvaRealm）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/00_Bootstrap_Menu.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/01_Happy_DawnValley.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/02_Happy_DuskLake.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/03_Sad_RainForest.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/04_Sad_FireflyGorge.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 开放世界核心组件完整：Terrain/OpenWorldAtmosphere/FoliageInteractionBridge/ThirdPersonMotor/HeroAnimatorDriver/OrbitCameraController 齐全。
+[PASS] 开放世界第三层物理实体齐全：挂灯=14，湖面浮力水灯=12，上升气流区=2。
+[PASS] 开放世界碰撞体审计通过：treeColliders=438 (>50)，rockAndPropColliders=132 (>30)，missingRemoved=0。
+[PASS] 开放世界场景全部 Renderer 材质与着色器健康（0 粉红/缺失 Shader）。
+
+--- 3. M1/M2 美术材质、碰撞与情绪共鸣魔法系统专项审计 ---
+[PASS] M1_SmallMagic 材质库审计通过：共 64 个 URP 17 材质，0 粉红/报错着色器。
+[PASS] FireflyGorge.startSkybox 校验通过：M_SM_FireflyNightSky（Shader=Skybox/Cubemap，非旧版 Mobile/Skybox）。
+[PASS] ArtCatalog.CompanionFlowerFairy 绑定为 BoundPrefab（PF_SM_FlowerFairy [companion.flower_fairy]），含 Wing_L 与 Wing_R 节点。
+[PASS] ArtCatalog.CharacterPlayer 绑定为 BoundPrefab（PF_M2_HeroPlayer [character.player]），含 HeroAnimatorDriver。
+[PASS] 治愈系情绪共鸣魔法 4 槽位（1 微光 / 2 呼吸 / 3 清风 / 4 风翼）与 EmotionResonanceWheelUI 实例化及触发零异常通过。
+[PASS] 开放世界预置 FlowerFairyCompanion 实景初始化校验通过（BoundPrefab、Wing_L/Wing_R、HaloRing、SparkleSystem 全量就绪）。
+[PASS] RegulationStageController.CompleteStage 生命周期锁控通过（体验中解锁，结束后立即锁定 PlayerMotor/OrbitCamera 并清理轮盘 UI）。
+
+--- 4. 情绪识别接口、PANAS 计分与三表 CSV 回归验证 ---
+[PASS] SimulatedEmotionRecognizer 确定性复现通过（P_TEST_01 -> 高兴, conf=0.86）。
+[PASS] WebcamFaceRecognizerStub 接口桩与安全回退校验通过。
+[PASS] PANAS 漏答检测正确拦截第 1 页 5 项漏答。
+[PASS] PANAS 质量校验正确识别直线作答（straight_line）与过快作答（fast_survey）。
+[PASS] 三表 CSV 校验与 Demo 数据隔离全部通过：sessions=5 行 (27 列)，panas_items=200 行，events=15 行，只读解析=5 条。
+[PASS] 林间花精灵控制器 BoundPrefab 与 Wing_L / Wing_R 骨骼契约校验通过。
+
+--- 5. Q1–Q3 主线任务链、2D 动漫化 UI、具身微游玩与扩展事件遥测专项审计 ---
+[PASS] AnimeSylva 全部 19 张 2D 美术贴图（4 立绘 + 6 描金框 + 9 图标）存在且成功以 Unity Sprite 加载，4 项 9-Slice 边框完整生效。
+[PASS] MainQuestCatalog 4+1 契约校验通过：4 条引导路径均精确包含 4 幕（Gross 标签与花精灵对白完整），Control_FreeRoam 严格为 0 幕。
+[PASS] 全部 5 条 RouteConfig 资产时长升级校验通过（formalDurationSeconds=360s, demoDurationSeconds=120s）。
+[PASS] MainQuestDirector 4 幕推进、事件派发与双轨时长控制通过（acts=4/4, banners=5, dialogues=12, 100s未邀/185s邀测/485s上限收官, Demo即刻可后测）。
+[PASS] Control_FreeRoam 对照组严格隔离校验通过（IsControlMode=true, Acts=0, HasActiveTarget=false, 0 寻路/横幅/对白污染；实景 Stage: wheelNull=True, magicIso=True, journalBlocked=True, qdCtrl=True）。
+[PASS] WorldWayfindingGuide 贴地流光轨迹校验通过（LineRenderers=2, segments=36, 启停与清理零异常）。
+[PASS] 全部 5 套具身微游玩组件（美好定格 / 轻放祈愿灯 / 节律呼吸共鸣 / 感官着陆 / 回声灯序）实例化、零失败通关、遥测与清理全部通过。
+[PASS] AnimeQuestHudController + FairyDialoguePanel + JourneyJournalModal 实例化、开关手记与 SimHei SDF 字体绑定校验通过（TMP 组件=56，0 缺字豆腐块）。
+[PASS] EmotionMagicController 已释放 Q/Tab 键位并成功绑定 MainQuestDirector 协同，FlowerFairyController.LeadTowardBriefly 切换至 LeadWayfinding 模式通过。
+[PASS] 10 类新增主线/微游玩 events.csv 遥测全量落盘校验通过（10/10 命中，sessions.csv 严格保持 27 列，Demo 零写入隔离 100% 有效）。
+[PASS] AT-17: ArtCatalog 达成 10/10 BoundPrefab（0 程序占位），原创 Blender 旅人法杖朝上且零破损材质（tier=BoundPrefab, driver=True, staffUp=True (dy=0.90m), zeroBrokenMat=True）。
+[PASS] AT-18: DemoSetup 对照组快捷路径校验通过（RunMode.Demo + Control_FreeRoam 零任务 + 零写入正式 CSV）。
+[PASS] AT-19: StudyDataRepository.ComputeGroupComparison 分组均值聚合校验通过（Exp n=2 ΔPA=+4.00/ΔNA=-4.00, Ctrl n=2 ΔPA=0.00/ΔNA=0.00）。
+[PASS] AT-20: v4 新增 DemoSetup/Records UI 字符 SimHei 字形全覆盖（0 缺字豆腐块）。
+[PASS] AT-21: StylizedFoliageURP 实例枢轴刚体弯曲（ForwardLit+ShadowCaster 命中 2 处）、_EmoWakePoints 位于 UnityPerMaterial CBUFFER 之外，且 4 套 DetailFlower 弯曲度均 <= 0.50（max=0.42）、GrassTall/Lush 调优完成。
+[PASS] AT-22: SecondarySpringSway 120 帧奔跑/急转/滑翔步进稳定性通过（HasRestPoseCached=true, bones=3, final=24.1°, peak=24.1° <= 34.0°, maxBoneDelta=24.1°，零累积歪折）。
+[PASS] AT-23: SavoringViewpointMiniGame 5 点 Catmull-Rom 航拍环镜校验通过（azimuthSpan=275.0° >= 220°, minGroundClearance=2.50m >= 1.80m）。
+[PASS] AT-24: MagicWorldInteractables 4 技能世界交互与对照组隔离通过（interactables=18, 4/4 技能响应, updrafts=1, 对照组抑制后隐藏渲染器=0且全技能拒绝触发）。
+[PASS] AT-25: EmotionChartView 全 3 模式（IndividualPrePost / SessionTrend / GroupComparison）× 3 样本态（n=0 / n=1 / Exp+Ctrl 多会话）共 9 次渲染均产出有效非均匀 2x 纹理且 0 异常、0 缺字豆腐块。
+
+统计：PASS=48, FAIL=0
+=== 最终结论：ALL CHECKS PASSED (0 failures) ===

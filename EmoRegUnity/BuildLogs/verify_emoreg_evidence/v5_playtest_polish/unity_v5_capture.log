@@ -1,0 +1,649 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.23f1 (09d2ecc7fb28) revision 643820'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-hyr doesn't exist
+OS: 'Windows 11  (10.0.22631) CoreCountrySpecific' Language: 'zh' Physical Memory: 15557 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-28T14:57:15Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 32544)
+
+COMMAND LINE ARGUMENTS:
+E:\unity\6000.3.23f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+E:\Uni-Emo-Reg_Sys\EmoRegUnity
+-executeMethod
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder.CaptureV5ProofBatch
+-logFile
+E:\Uni-Emo-Reg_Sys\EmoRegUnity\BuildLogs\verify_emoreg_evidence\v5_playtest_polish\unity_v5_capture.log
+Successfully changed project path to: E:\Uni-Emo-Reg_Sys\EmoRegUnity
+E:/Uni-Emo-Reg_Sys/EmoRegUnity
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [4372]  Target information:
+
+Player connection [4372]  * "[IP] 169.254.44.104 [Port] 55504 [Flags] 2 [Guid] 470288815 [EditorId] 470288815 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4372]  * "[IP] 192.168.72.1 [Port] 55504 [Flags] 2 [Guid] 470288815 [EditorId] 470288815 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4372]  * "[IP] 26.133.21.81 [Port] 55504 [Flags] 2 [Guid] 470288815 [EditorId] 470288815 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4372]  * "[IP] 192.168.56.1 [Port] 55504 [Flags] 2 [Guid] 470288815 [EditorId] 470288815 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4372]  * "[IP] 192.168.10.54 [Port] 55504 [Flags] 2 [Guid] 470288815 [EditorId] 470288815 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [4372] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [4372] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-hyr" at "2026-12-28T14:57:15.7743817Z"
+[Package Manager] Connected to IPC stream "Upm-24724" after 0.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 32544, path: "E:/unity/6000.3.23f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              c8172c37ef2844308ed003e192f1848b
+  Correlation Id:          e9dcc82ea5bc78efc78891113a135e26
+  External correlation Id: 4810872283459618622
+  Machine Id:              z1VpgcQr2wHEuMSxtd5PDVvc1UU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-hyr" (connect: 0.56s, validation: 1.18s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-hyr-notifications" at "2026-12-28T14:57:17.0428153Z"
+[Licensing::Module] Connected to LicensingClient (PId: 32544, launch time: 0.01, total connection time: 1.83s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 18968496838398-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 1.89s
+[Licensing::Module] Licensing is initialized (took 1.26s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.3.23f1 (09d2ecc7fb28)
+[Subsystems] Discovering subsystems at path E:/unity/6000.3.23f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Uni-Emo-Reg_Sys/EmoRegUnity/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:          NVIDIA
+    VRAM:            7956 MB
+    App VRAM Budget: 7188 MB
+    Driver:          32.0.16.1714
+Initialize mono
+Mono path[0] = 'E:/unity/6000.3.23f1/Editor/Data/Managed'
+Mono path[1] = 'E:/unity/6000.3.23f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/unity/6000.3.23f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56724
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/unity/6000.3.23f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002267 seconds.
+- Loaded All Assemblies, in  0.554 seconds
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.422 seconds
+Domain Reload Profiling: 976ms
+	BeginReloadAssembly (271ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (17ms)
+	RebuildCommonClasses (41ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (46ms)
+	LoadAllAssembliesAndSetupDomain (183ms)
+		LoadAssemblies (256ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (178ms)
+			TypeCache.Refresh (176ms)
+				TypeCache.ScanAssembly (161ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (423ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (385ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (47ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (84ms)
+			ProcessInitializeOnLoadAttributes (157ms)
+			ProcessInitializeOnLoadMethodAttributes (93ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 54 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ide.rider@3.0.40 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ide.rider@e4950c6d131b)
+    com.unity.ide.visualstudio@2.0.26 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f)
+    com.unity.inputsystem@1.20.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.inputsystem@7a4e1a2a8194)
+    com.unity.searcher@4.9.5 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.searcher@a463122f2c00)
+    com.unity.burst@1.8.30 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.burst@2f3d916873ea)
+    com.unity.mathematics@1.3.3 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.collections@2.6.8 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.collections@84e8eb3fc12e)
+    com.unity.nuget.mono-cecil@1.11.6 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.5.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.test-framework.performance@8b56083ec0f0)
+  Built-in packages:
+    com.unity.2d.sprite@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.2d.sprite@5b922524bd83)
+    com.unity.multiplayer.center@1.0.1 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.3.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.render-pipelines.universal@7865b6b91f8a)
+    com.unity.test-framework@1.6.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.test-framework@bd7f943e9647)
+    com.unity.ugui@2.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ugui@27635d171b1a)
+    com.unity.modules.accessibility@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.3.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.render-pipelines.core@0bb36005e9ba)
+    com.unity.shadergraph@17.3.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.shadergraph@b4b75cc00891)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.render-pipelines.universal-config@8dc1aab4af1d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.04 seconds
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: E:\unity\6000.3.23f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Uni-Emo-Reg_Sys/EmoRegUnity
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 2s309ms
+[543/678    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[670/678    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\StoreImported\Supercyan Character Pack Free Sample\Scripts\DemoFree.cs(14,27): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
+[671/678    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[672/678    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 139 defines and 297 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[673/678    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[674/678    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[675/678    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 137 defines and 309 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[676/678    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[677/678    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (2.27 seconds), 9 items updated, 678 evaluated
+Assets\StoreImported\Supercyan Character Pack Free Sample\Scripts\DemoFree.cs(14,27): warning CS0618: 'Object.FindObjectsOfType<T>()' is obsolete: 'Object.FindObjectsOfType has been deprecated. Use Object.FindObjectsByType instead which lets you decide whether you need the results sorted or not.  FindObjectsOfType sorts the results by InstanceID but if you do not need this using FindObjectSortMode.None is considerably faster.'
+AssetDatabase: script compilation time: 2.823775s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.819 seconds
+Refreshing native plugins compatible for Editor in 0.36 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.589 seconds
+Domain Reload Profiling: 3408ms
+	BeginReloadAssembly (416ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (25ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (146ms)
+	RebuildCommonClasses (35ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (25ms)
+	LoadAllAssembliesAndSetupDomain (332ms)
+		LoadAssemblies (407ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (131ms)
+			TypeCache.Refresh (87ms)
+				TypeCache.ScanAssembly (79ms)
+			BuildScriptInfoCaches (33ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2590ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2222ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (16ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (131ms)
+			ProcessInitializeOnLoadAttributes (1996ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (2ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (32ms)
+Refreshing native plugins compatible for Editor in 0.48 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8fd25c782e471ec42a5ac2d2158c599f): Total: 7.041 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=3059 ms
+		Asset DB Callback time: managed=251 ms, native=54 ms
+		Scripting: domain reloads=1, domain reload time=819 ms, compile time=2825 ms, other=30 ms
+		Project Asset Count: scripts=1143, non-scripts=3010
+		Asset File Changes: new=0, changed=4, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 48.856ms
+	ApplyChangesToAssetFolders: 1.142ms
+	Scan: 196.322ms
+	OnSourceAssetsModified: 0.880ms
+	CategorizeAssetsWithTransientArtifact: 23.062ms
+	ProcessAssetsWithTransientArtifactChanges: 47.641ms
+	CategorizeAssets: 55.679ms
+	ImportOutOfDateAssets: 2596.107ms (-231.407ms without children)
+		CompileScripts: 2825.338ms
+		ReloadNativeAssets: 0.031ms
+		UnloadImportedAssets: 1.024ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.493ms
+		InitializingProgressBar: 0.000ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.627ms
+	PostProcessAllAssets: 252.943ms
+	Hotreload: 7.973ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.006ms
+	UnloadStreamsBegin: 1.719ms
+	PersistCurrentRevisions: 0.198ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 5.696ms
+	Untracked: 3808.137ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Scanning for USB devices : 5.329ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-EmoRegUnity
+Unloading 69 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3919 unused Assets / (11.7 MB). Loaded Objects now: 4725.
+Memory consumption went from 223.4 MB to 211.7 MB.
+Total: 15.374400 ms (FindLiveObjects: 0.489400 ms CreateObjectMapping: 0.609000 ms MarkObjects: 7.423000 ms  DeleteObjects: 6.851800 ms)
+
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_BreathArc.png using Guid(6c8fb8fd3740930489cd904ef874e5e9) (TextureImporter) -> (artifact id: 'b4c7a23fa257448adffc7b73712c3edb') in 0.0345589 seconds
+Refreshing native plugins compatible for Editor in 0.39 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=449dfd080f457284e8bc75b77cc8aa6d): Total: 0.115 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_ChapterBanner.png using Guid(ee7fef54fc5bbcb4cb6aee32c30ed427) (TextureImporter) -> (artifact id: 'bc47af9bc80af14eab4247f8960337e5') in 0.0089806 seconds
+Refreshing native plugins compatible for Editor in 0.69 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2f9a4b3993d3a4e4087ff0385d877ecb): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_DialogueBox.png using Guid(0933285ff5b051c4b8d5a347c166337c) (TextureImporter) -> (artifact id: 'ef167a736d87a955738bacf43c7d56a4') in 0.012578 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=21cd6e46fea36a04b9fbdfe460a3fef5): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_EmeraldGlass.png using Guid(adabc5832adcd214da028120c6cb0005) (TextureImporter) -> (artifact id: 'd34c6ea52fcc18e764879be0e56deffa') in 0.0061041 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6a582db4625a98b4996c24dcd744ad3c): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_InteractPill.png using Guid(78a0aac2df106e64b8c255298cffa099) (TextureImporter) -> (artifact id: 'da6af2c255136e157d09a204dd486042') in 0.0050568 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8be0f222eea90954592b7a4a6d529b3a): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_ParchmentCard.png using Guid(a167db4ef35a0564684314f4a3a77e68) (TextureImporter) -> (artifact id: '49f9e8af4203da4adc3ab66777e5ce2b') in 0.0114871 seconds
+Refreshing native plugins compatible for Editor in 0.64 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=344ac2a89d0d3ec4b9fa84b7d9804072): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_CompassTick.png using Guid(927ec8faeba51884f91cd378390aaea0) (TextureImporter) -> (artifact id: '98de0572377f8dda7962a18e21a7a3a7') in 0.0041449 seconds
+Refreshing native plugins compatible for Editor in 0.42 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dbad19bb6de4f5e4bac015c8b093eb47): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_QuestNodeActive.png using Guid(f865d977b66fb6f46ab79a8979c24c8a) (TextureImporter) -> (artifact id: '26ec495cdd0989b737623e1e97965549') in 0.0057638 seconds
+Refreshing native plugins compatible for Editor in 0.54 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1139a31c730e63c488827feb785b9b31): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_QuestNodeDone.png using Guid(38f16ab495eff53408a2fce6f0dee414) (TextureImporter) -> (artifact id: 'b8ace7d7eb617358af9810fd4692e4fe') in 0.0063593 seconds
+Refreshing native plugins compatible for Editor in 0.67 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6c2d326aeac59f840b830a0168a837ca): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_QuestNodePending.png using Guid(ff6ab88d7b1023941b8b1c60abd6bc6b) (TextureImporter) -> (artifact id: '8acb662ffcf1bf25756723345e7a51c1') in 0.005614 seconds
+Refreshing native plugins compatible for Editor in 0.71 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b2ff9037ed243ba4db442c409cabb0ba): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealDawn.png using Guid(22001eb56d97991428614e0e0ef1c852) (TextureImporter) -> (artifact id: '9bd3cbfd90444a258f20a34051712bc6') in 0.0061778 seconds
+Refreshing native plugins compatible for Editor in 0.69 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae846657f57d6554ca4e5071e7812a08): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealDusk.png using Guid(04ddeacdc4ccea044abaae895d0c1b5c) (TextureImporter) -> (artifact id: '3c040eeb998de814b87fcb291fde21d9') in 0.0065549 seconds
+Refreshing native plugins compatible for Editor in 0.69 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=525d8694f13f8bf45879aa340c40fb0a): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealFirefly.png using Guid(cdf6972bb96bccc4c9616a7ddf681bb5) (TextureImporter) -> (artifact id: '7a55df09f4d45541c9ee4e832bc6b1b0') in 0.0059492 seconds
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2bc804fa5c9fee74f966b2e49a44d646): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealRain.png using Guid(5a27ac57fa3bd2541a2cbdc712b115d9) (TextureImporter) -> (artifact id: '521c94c4d89d6983e6e2d83dc4ea2caf') in 0.0059872 seconds
+Refreshing native plugins compatible for Editor in 0.38 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=51541ff17939cb745be57715df395573): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_WaypointDiamond.png using Guid(0108d3f9725edc04cac74666838a2b16) (TextureImporter) -> (artifact id: '459a6a70232f4243d1dce4c16583a412') in 0.00587 seconds
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5b1297e8f991e9b479698cf00af63cdc): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Calm.png using Guid(662a4e00599fc3a4db168bc5277115e3) (TextureImporter) -> (artifact id: '91f1b186bbb48a90d4606e24fafdb8ad') in 0.0137676 seconds
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4096919ae03213540bcd3d60a2abc5cd): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Celebrate.png using Guid(562aab53e9efd0340b7ca2043f8194a0) (TextureImporter) -> (artifact id: '9c9d5a058ab1a47e88baecd27fb27da3') in 0.0162937 seconds
+Refreshing native plugins compatible for Editor in 0.67 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=06d5216234dc0714a814e405784cc6ec): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Empathy.png using Guid(76511e54651e6e248a96026243fd4451) (TextureImporter) -> (artifact id: '8c5b7d82f3e14008c190a9e8d9f8e4b9') in 0.0155826 seconds
+Refreshing native plugins compatible for Editor in 0.73 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cb5825b9dabce8e40892011b044e99f8): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Smile.png using Guid(784765a11f7e9c54fb1d0a65002e18fe) (TextureImporter) -> (artifact id: 'dc71bb0c76ac44ff2f482d0212751920') in 0.014785 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0387073988625bc4ab9227a1fff7b271): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Q2] Configured 19 AnimeSylva PNG sprites (reimported=0, Uncompressed Single Sprite + tuned 9-slice borders/PPU).
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ConfigureAnimeSylvaSprites () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:194)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:80)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 194)
+
+Asset Pipeline Refresh (id=7a5efc1b4d7dfb1489c0fc87abfa79df): Total: 0.005 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Opening scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+Unloading 9 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+	Deserialize:            69.318 ms
+	Integration:            305.018 ms
+	Integration of assets:  1.780 ms
+	Thread Wait Time:       0.020 ms
+	Total Operation Time:   376.135 ms
+Unloading 23 unused Assets / (53.3 KB). Loaded Objects now: 10465.
+Memory consumption went from 231.3 MB to 231.2 MB.
+Total: 8.010300 ms (FindLiveObjects: 0.716100 ms CreateObjectMapping: 0.190200 ms MarkObjects: 6.993700 ms  DeleteObjects: 0.109500 ms)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_01_flower_meadow_no_tear.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:919)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_02_cloak_run_turn_stable.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:962)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_03_petalwake_low_skim_glide.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1018)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_04_cinematic_savoring_panorama.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1105)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_05_magic_world_interactables.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1167)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_06_records_and_result_charts.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1207)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_06c_records_trend_chart.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1212)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+Start importing Assets/_Project/Art/Fonts/SimHei SDF.asset using Guid(836e39afbf84dfa49b189e6dfb632b70) (NativeFormatImporter) -> (artifact id: '56f453d9d0202e9314e63c34905b849b') in 0.011188 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=50317bf1f4b58a240a16b232d15b79aa): Total: 0.101 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+ConsistencyChecker - guid: 836e39afbf84dfa49b189e6dfb632b70, dependenciesHash.value: 2d08bf59ed19f5457b9ba5720676a3bb, artifactid: 56f453d9d0202e9314e63c34905b849b, producedFiles[0].extension: , producedFiles[0].contentHash: 8a08c766c149aa5e93ffc25894e2d697
+ConsistencyChecker - guid: 836e39afbf84dfa49b189e6dfb632b70, dependenciesHash.value: 2d08bf59ed19f5457b9ba5720676a3bb, artifactid: b882b31aaaa148971f2a835cbf884f38, producedFiles[0].extension: , producedFiles[0].contentHash: 8a08c766c149aa5e93ffc25894e2d697
+Importer(NativeFormatImporter) generated inconsistent result for asset(guid:836e39afbf84dfa49b189e6dfb632b70) "Assets/_Project/Art/Fonts/SimHei SDF.asset"
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+UnityEditor.AssetDatabase:ImportAsset (string)
+TMPro.TMP_EditorResourceManager:DoPostRenderUpdates () (at ./Library/PackageCache/com.unity.ugui@27635d171b1a/Editor/TMP/TMP_EditorResourceManager.cs:263)
+TMPro.TMP_EditorResourceManager:OnEndOfFrame (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.ugui@27635d171b1a/Editor/TMP/TMP_EditorResourceManager.cs:108)
+UnityEngine.Rendering.RenderPipelineManager:EndContextRendering (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>)
+UnityEngine.Rendering.RenderPipeline:EndContextRendering (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline/ContextRenderingScope:Dispose () (at ./Library/PackageCache/com.unity.render-pipelines.universal@7865b6b91f8a/Runtime/UniversalRenderPipeline.cs:436)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:Render (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.render-pipelines.universal@7865b6b91f8a/Runtime/UniversalRenderPipeline.cs:519)
+UnityEngine.Rendering.RenderPipeline:InternalRender (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>)
+UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal (UnityEngine.Rendering.RenderPipelineAsset,intptr,UnityEngine.Object,Unity.Collections.LowLevel.Unsafe.AtomicSafetyHandle)
+UnityEngine.Camera:Render ()
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1608)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1254)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+[Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs line 1254]
+
+[Q2] Shot E:\Uni-Emo-Reg_Sys\docs\visual\v5_proof\V5_06b_result_chart.png
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ShootCurrentCamera (UnityEngine.Camera,string) (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1622)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofScreenshots () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:1254)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:83)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 1622)
+
+Opening scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+	Deserialize:            1.047 ms
+	Integration:            180.402 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   181.469 ms
+Unloading 325 unused Assets / (1.3 MB). Loaded Objects now: 5133.
+Memory consumption went from 314.6 MB to 313.3 MB.
+Total: 8.772100 ms (FindLiveObjects: 0.280800 ms CreateObjectMapping: 0.098400 ms MarkObjects: 7.634900 ms  DeleteObjects: 0.757300 ms)
+
+[Q2/V5] CaptureV5ProofBatch completed successfully.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:84)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 84)
+
+Clearing [SimHei SDF] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@27635d171b1a/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:85)
+
+(Filename: ./Library/PackageCache/com.unity.ugui@27635d171b1a/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/_Project/Art/Generated/S2_Atmosphere/Materials/M_S2_GodRay.mat using Guid(f3e61333d7498864b92882eb86bb419a) (NativeFormatImporter) -> (artifact id: '8454792e76038f9b40d5f6aea56d17a1') in 0.0079075 seconds
+Start importing Assets/_Project/Art/Fonts/SimHei SDF.asset using Guid(836e39afbf84dfa49b189e6dfb632b70) (NativeFormatImporter) -> (artifact id: 'b882b31aaaa148971f2a835cbf884f38') in 0.003122 seconds
+Refreshing native plugins compatible for Editor in 0.37 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=393eaf933ce4c924d916cf13a7075c56): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+ConsistencyChecker - guid: 836e39afbf84dfa49b189e6dfb632b70, dependenciesHash.value: 2d08bf59ed19f5457b9ba5720676a3bb, artifactid: b882b31aaaa148971f2a835cbf884f38, producedFiles[0].extension: , producedFiles[0].contentHash: 8a08c766c149aa5e93ffc25894e2d697
+ConsistencyChecker - guid: 836e39afbf84dfa49b189e6dfb632b70, dependenciesHash.value: 2d08bf59ed19f5457b9ba5720676a3bb, artifactid: 56f453d9d0202e9314e63c34905b849b, producedFiles[0].extension: , producedFiles[0].contentHash: 8a08c766c149aa5e93ffc25894e2d697
+Importer(NativeFormatImporter) generated inconsistent result for asset(guid:836e39afbf84dfa49b189e6dfb632b70) "Assets/_Project/Art/Fonts/SimHei SDF.asset"
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:CaptureV5ProofBatch () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:85)
+
+[Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs line 85]
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-hyr-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-hyr channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1798469856283,"processId":24724,"allocatedMemory":19562876,"memoryLabels":[{"Default":29313},{"Permanent":15236},{"NewDelete":69035},{"Thread":4237960},{"Manager":821181},{"VertexData":8},{"Geometry":816},{"Texture":160},{"Shader":88547},{"Material":24},{"GfxDevice":60688},{"Animation":184},{"Audio":3040},{"FreeType":8},{"FontEngine":736},{"Physics":2146},{"Physics2D":16},{"Serialization":656},{"Input":14984},{"JobScheduler":33024},{"TextLib":280},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155060},{"BaseObject":1631344},{"Resource":1336},{"Renderer":3000},{"Transform":4685},{"File":6886},{"WebCam":616},{"Culling":32},{"Terrain":103394},{"Wind":24},{"STL":40},{"String":51118},{"DynamicArray":117688},{"HashMap":3978217},{"Utility":2660822},{"Curl":2792},{"PoolAlloc":2248},{"AI":80},{"TypeTree":11341},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7792},{"Director":8240},{"CloudService":16384},{"WebRequest":552},{"VR":47994},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2377},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13112},{"Identifiers":6480},{"Gui":96},{"EditorUtility":108460},{"VersionControl":4},{"Undo":947},{"AssetDatabase":4844311},{"EditorGi":328},{"UnityConnect":29208},{"Upm":1896},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":209},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3494},{"Licensing":1264},{"AssetReference":32},{"IPCStream":32}]}

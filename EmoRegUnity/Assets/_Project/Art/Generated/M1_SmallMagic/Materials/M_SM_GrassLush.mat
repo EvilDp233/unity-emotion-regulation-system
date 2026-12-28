@@ -33,7 +33,7 @@ Material:
     - _Cutoff: 0.38
     - _GradHeight: 0.92
     - _GustTintStrength: 0.2
-    - _PlayerBendStrength: 1.35
+    - _PlayerBendStrength: 0.78
     - _PulseBendStrength: 1.2
     - _RimStrength: 0.24
     - _UpNormalBlend: 0.84

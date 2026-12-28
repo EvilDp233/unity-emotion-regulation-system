@@ -1,6 +1,6 @@
 ﻿=== EmoRegUnity v3.0 (Small Magic M1-M3) 自动化体检与全流程回归验证报告 ===
 Unity 版本：6000.3.23f1
-生成时间 (UTC)：2026-12-28T13:59:11.3064300Z
+生成时间 (UTC)：2026-12-28T14:57:47.0933892Z
 
 --- 1. 核心配置、字体、开放世界偏好与 PANAS 20 题校验 ---
 [PASS] AppConfigRegistry 加载成功。
@@ -30,7 +30,7 @@ ArtCatalog 槽位审计：已绑定 10 / 10，程序占位 0
 [PASS] 场景体检通过：Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
 [PASS] 开放世界核心组件完整：Terrain/OpenWorldAtmosphere/FoliageInteractionBridge/ThirdPersonMotor/HeroAnimatorDriver/OrbitCameraController 齐全。
 [PASS] 开放世界第三层物理实体齐全：挂灯=14，湖面浮力水灯=12，上升气流区=2。
-[PASS] 开放世界碰撞体审计通过：treeColliders=437 (>50)，rockAndPropColliders=136 (>30)，missingRemoved=0。
+[PASS] 开放世界碰撞体审计通过：treeColliders=438 (>50)，rockAndPropColliders=132 (>30)，missingRemoved=0。
 [PASS] 开放世界场景全部 Renderer 材质与着色器健康（0 粉红/缺失 Shader）。
 
 --- 3. M1/M2 美术材质、碰撞与情绪共鸣魔法系统专项审计 ---
@@ -65,6 +65,11 @@ ArtCatalog 槽位审计：已绑定 10 / 10，程序占位 0
 [PASS] AT-18: DemoSetup 对照组快捷路径校验通过（RunMode.Demo + Control_FreeRoam 零任务 + 零写入正式 CSV）。
 [PASS] AT-19: StudyDataRepository.ComputeGroupComparison 分组均值聚合校验通过（Exp n=2 ΔPA=+4.00/ΔNA=-4.00, Ctrl n=2 ΔPA=0.00/ΔNA=0.00）。
 [PASS] AT-20: v4 新增 DemoSetup/Records UI 字符 SimHei 字形全覆盖（0 缺字豆腐块）。
+[PASS] AT-21: StylizedFoliageURP 实例枢轴刚体弯曲（ForwardLit+ShadowCaster 命中 2 处）、_EmoWakePoints 位于 UnityPerMaterial CBUFFER 之外，且 4 套 DetailFlower 弯曲度均 <= 0.50（max=0.42）、GrassTall/Lush 调优完成。
+[PASS] AT-22: SecondarySpringSway 120 帧奔跑/急转/滑翔步进稳定性通过（HasRestPoseCached=true, bones=3, final=24.1°, peak=24.1° <= 34.0°, maxBoneDelta=24.1°，零累积歪折）。
+[PASS] AT-23: SavoringViewpointMiniGame 5 点 Catmull-Rom 航拍环镜校验通过（azimuthSpan=275.0° >= 220°, minGroundClearance=2.50m >= 1.80m）。
+[PASS] AT-24: MagicWorldInteractables 4 技能世界交互与对照组隔离通过（interactables=18, 4/4 技能响应, updrafts=1, 对照组抑制后隐藏渲染器=0且全技能拒绝触发）。
+[PASS] AT-25: EmotionChartView 全 3 模式（IndividualPrePost / SessionTrend / GroupComparison）× 3 样本态（n=0 / n=1 / Exp+Ctrl 多会话）共 9 次渲染均产出有效非均匀 2x 纹理且 0 异常、0 缺字豆腐块。
 
-统计：PASS=43, FAIL=0
+统计：PASS=48, FAIL=0
 === 最终结论：ALL CHECKS PASSED (0 failures) ===

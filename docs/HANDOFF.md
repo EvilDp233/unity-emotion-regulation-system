@@ -9,39 +9,36 @@
 
 | 指标 | 当前值 | 证据 / 路径 |
 |---|---|---|
-| 最新 Git Tag | **`v4.2-control-analytics`**（回滚点：`v4.0-plan-specs` @ `52f7831`、`v3.1-q3-verified` @ `ccd6525`） | `origin/main` |
+| 最新 Git Tag | **`v5.0-playtest-polish`**（回滚点：`v4.2-control-analytics` @ `5cf7ffb`、`v4.0-plan-specs` @ `52f7831`） | `origin/main` |
 | 论文基线 Commit | `5bbd96f`（45 篇核验文献 + 3 幅第 4 章原理图 + 设计 B 6.4 节） | `docs/thesis/`（只读勿动） |
-| C# 脚本 / URP 17 Shader | `55` 个 / `9` 个（0 编译错、0 Shader 错；**主角已脱离 `StoreImported` 依赖**） | `EmoRegUnity/Assets/_Project/` |
+| C# 脚本 / URP 17 Shader | `57` 个 / `9` 个（0 编译错、0 Shader 错；新增 `MagicWorldInteractables` 与 `EmotionChartView`） | `EmoRegUnity/Assets/_Project/` |
 | Blender 5.3.1 资产 | **`27` 套 FBX** + `4` 贴图（`all_pass=true`, `failed={}`；含原创 22 骨暖森系旅人、花精灵 v2 与四区标志地标） | `assets_src/blender/asset_audit.json` |
 | `ArtCatalog` 实模绑定 | **`10 / 10 BoundPrefab`（0 程序占位）** | `EmoRegUnity/Assets/_Project/Config/Catalog/ArtCatalog.asset` |
-| 2D UI 素材（`AnimeSylva`） | `19` 张透明 RGBA PNG（全工程与 v4 新增 UI 均 `0` 缺字豆腐块） | `EmoRegUnity/Assets/_Project/Resources/EmoReg/AnimeSylva/` |
-| 注册场景 / 自动回归 | `6` 场景 / **`PASS=43, FAIL=0`**（`AT-17`~`AT-20` 含 10/10 实模、法杖朝上、Demo 对照组与分组聚合） | `EmoRegUnity/BuildLogs/verify_emoreg_evidence/v4_final_proof/` |
-| 1080p GPU 实机截图 | **`30` 张全部刷新**（`16` M1/M2 + `14` Q，均已肉眼复核无品红主角/无漂浮树/无重复地标） | `docs/visual/screenshots/{M1,M2,Q}/` |
+| 2D UI 素材（`AnimeSylva`） | `19` 张透明 RGBA PNG（全工程、交互图表与 Result/Records UI 均 `0` 缺字豆腐块） | `EmoRegUnity/Assets/_Project/Resources/EmoReg/AnimeSylva/` |
+| 注册场景 / 自动回归 | `6` 场景 / **`PASS=48, FAIL=0`**（新增 `AT-21`~`AT-25`：草花枢轴刚体弯曲、120 帧披风收敛、275° 航拍环镜、4 技能世界交互+对照组抑制、3 模式 PANAS 交互图表） | `EmoRegUnity/BuildLogs/verify_emoreg_evidence/v5_playtest_polish/` |
+| 1080p GPU 实机截图 | **`38` 张全部通过**（`16` M1/M2 + `14` Q + **`8` v5_proof**，均已高分肉眼复核零拉伸/零歪折/零缺字） | `docs/visual/screenshots/{M1,M2,Q}/` 与 `docs/visual/v5_proof/` |
 | 离线统计出图管线 | `tools/analyze_study_csv.py`（纯标准库设计 B AB/BA + 设计 A + Pillow 300 DPI 中文图，Python 3.9/3.11 双通） | `tools/README.md` |
 
 ---
 
-## 二、开放世界五区坐标与核心规则速查（`05_OpenWorld_SylvaRealm.unity`, `WaterLevel=12.6m`）
+## 二、v5.0 游玩体验精修亮点与开放世界五区速查（`05_OpenWorld_SylvaRealm.unity`, `WaterLevel=12.6m`）
 
-| 路径 / 区域 | 出生点 / 锚点 | v4.0 标志地标（10/10 实模） | 4 幕主线 / 隔离状态 |
-|---|---|---|---|
-| `Control_FreeRoam`（中央大草原） | `(200, y, 190)` → `(200, y, 208)` | `SM_GreatTree_Hero` + `PF_SM_CentralPlazaRing` | **严格隔离**：无任务/罗盘/路标/`Q`光轨/微游玩/魔法/轮盘/手记 |
-| `Happy_Maintain`（南·晨曦花谷） | `(198, y, 118)` | `PF_SM_DawnValleyArch`（路中 `z=130`）+ `PF_SM_ScenicStone` + `PF_SM_MemoryLantern` | 拾光 → 美好定格 → 暖金花浪 → 记忆花灯 |
-| `Happy_CalmDown`（西·暮色湖畔） | `(134, y, 200)` → `(116, y, 200)` | `PF_SM_DuskLakePavilionPier`（岸口 `x=142.5`）+ 12 水灯 | 听水 → 放 3 盏祈愿灯 → 4-2-4 呼吸共鸣 → 静夜安驻 |
-| `Sad_ToCalm`（北·雨雾深林） | `(198, y, 286)` → `(198, y, 318)` | `PF_SM_RainForestShrine`（祭坛后 `z=326`）+ 丁达尔光束 | 接纳点灯 → 驱散 6 团柔雾 → 感官着陆（3 光球）→ 晴光安放 |
-| `Sad_ToPositive`（东·萤火幽谷） | `(284, y, 204)` → `(344, y, 204)` | `PF_SM_FireflyGorgeGate`（谷口 `x=274`）+ 3 回声灯柱 | 星夜伴飞 → 回声灯序 → 循光拾萤 → 破晓微行动 |
-
-- **v4.0 新增实验/答辩能力**：`DemoSetup` 新增「一键直达对照组」按钮；`Records` 新增只读「实验组 vs 对照组 分组均值对比」摘要条；`Formal` `360s`（`180s` 最短/`480s` 上限）；`sessions.csv` **严守 27 列**。
-- **可供论文对话按需同步的刷新截图**（已存 `docs/visual/screenshots/`，未改 `docs/thesis/`）：`M1/M1_08_hero_staff_fairy_closeup.png`、`M1/M1_06_firefly_gorge_twilight_sunrise.png`、`M2/M2_05_sylva_glide_updraft.png`、`M2/M2_08_openworld_overview_upgraded.png`、`Q/Q_06_dawn_quest_hud_wayfinding.png`、`Q/Q_10_minigame_breath_sync_dome.png`、`Q/Q_11_minigame_sensory_grounding.png`、`Q/Q_12_minigame_echo_sequence.png`、`Q/Q_14_control_freeroam_isolation.png`。
+- **v5.0 核心升级**：
+  1. **零拉伸草花交互与尾流**：`StylizedFoliageURP` 改用实例枢轴刚体旋转（ForwardLit + ShadowCaster 同步）+ 12 点衰减尾流 `_EmoWakePoints[12]`；`DetailFlower*` `_PlayerBendStrength=0.42`、`GrassTall/Lush=0.78`，彻底消除花丛站立拉饼畸变。
+  2. **披风收敛与 Petalwake 贴地滑翔**：`SecondarySpringSway` 每帧先归位 bind-pose 再施加阻尼弹簧（120 帧峰值 `24.1° ≤ 34°` 零歪折）；`ThirdPersonMotor`/`HeroAnimatorDriver`/`OrbitCameraController` 新增速度耦合步频、转弯倾侧、低空贴地加速滑翔、翼尖尾迹与动态拉远 FOV。
+  3. **275° 美好定格航拍与 4 技能世界交互**：`SavoringViewpointMiniGame` 升级 5 点 Catmull-Rom 275° 航拍环镜（最小离地 `2.50m`）+ 2.35:1 柔光画幅；`MagicWorldInteractables` 部署 18 处无压交互（记忆晶簇连亮花灯、呼吸共鸣花圃、清风风车+临时上升气流风柱、5 道天空风环），对照组 `100%` 抑制隐藏。
+  4. **应用内 2x 超采样 PANAS 交互图表**：`EmotionChartView` 驱动 `Records` 双栏三标签（个人前后测 / 历次趋势 / 实验vs对照 + 点击会话联动）与 `Result` 嵌入式前后测柱图，`0` 缺字且严守 `sessions.csv` 27 列。
+- **五区锚点与隔离**：`Control_FreeRoam` `(200,190→208)` **严格零任务/零魔法/零世界交互/零手记**；`Happy_Maintain` `(198,118)`；`Happy_CalmDown` `(134,200→116,200)`；`Sad_ToCalm` `(198,286→318)`；`Sad_ToPositive` `(284,204→344,204)`。
+- **v5.0 新增 1080p 验证截图**（`docs/visual/v5_proof/`，未触碰 `docs/thesis/`）：`V5_01_flower_meadow_no_tear.png`、`V5_02_cloak_run_turn_stable.png`、`V5_03_petalwake_low_skim_glide.png`、`V5_04_cinematic_savoring_panorama.png`、`V5_05_magic_world_interactables.png`、`V5_06_records_and_result_charts.png`、`V5_06b_result_chart.png`、`V5_06c_records_trend_chart.png`。
 
 ---
 
 ## 三、下一步待办（用户考公省时极简动作）
-1. **中期前**：在 Unity 打开 `00_Bootstrap_Menu.unity` 点 Play 走查一轮 Demo（含一键对照组对比），补齐表 6-2 人工黑盒记录；按需让论文对话决定是否将新 1080p 截图同步至 `docs/thesis/figures/`。
+1. **中期前**：在 Unity 打开 `00_Bootstrap_Menu.unity` 点 Play 畅玩一轮 Demo（含贴地滑翔、4 技能世界交互、一键对照组与新版 Records 图表），补齐表 6-2 人工黑盒记录；按需让论文对话决定是否将新图同步至 `docs/thesis/figures/`。
 2. **Phase 3（2027-01~02）**：完成 $N=10\text{–}12$ 对 AB/BA 交叉平衡对照采集后，运行下方命令一键出表 6-3 与 3 张 300 DPI 图。
 
 ---
 
 ## 四、关键命令速查
-- **一键回归验真**：`powershell -ExecutionPolicy Bypass -File "E:\Uni-Emo-Reg_Sys\.agents\skills\verify-emoreg\scripts\verify_emoreg.ps1" -Action all -RunId "manual_check"`
+- **一键回归验真（含 v5 截图）**：`powershell -ExecutionPolicy Bypass -File "E:\Uni-Emo-Reg_Sys\.agents\skills\verify-emoreg\scripts\verify_emoreg.ps1" -Action all -RunId "manual_check" -IncludeV5Capture`
 - **Phase 3 CSV 一键统计出图**：`& "C:\Users\hyr\AppData\Local\Programs\Python\Python39\python.exe" "E:\Uni-Emo-Reg_Sys\tools\analyze_study_csv.py" --data-dir "<正式研究目录>" --out-dir "E:\Uni-Emo-Reg_Sys\StudyRecords\AnalysisOut"`

@@ -1,0 +1,388 @@
+﻿{
+    "run_id":  "v5_playtest_polish",
+    "timestamp_utc":  "2026-12-28T14:57:55.5891142Z",
+    "total_shots":  38,
+    "bad_shots":  0,
+    "screenshots":  [
+                        {
+                            "file":  "M1_01_smallmagic_hero_sanctuary.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_01_smallmagic_hero_sanctuary.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3420569,
+                            "last_write":  "2026-12-28T14:00:16.9289671Z",
+                            "sha256":  "5816C70E7902709A71821DB1B0596F3B5B941414CD21AC49543996F889B8A8E5",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_02_central_meadow_greattree.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_02_central_meadow_greattree.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3221927,
+                            "last_write":  "2026-12-28T14:00:18.0252013Z",
+                            "sha256":  "C297B3BB0A3E43C7E7DF0E0001367C800BA4E9765D41474DE6CC1A5D821DD86E",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_03_dawn_valley_grass_flowers.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_03_dawn_valley_grass_flowers.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2977184,
+                            "last_write":  "2026-12-28T14:00:18.3664748Z",
+                            "sha256":  "052B743873CC95D450FB57B29C7CA2BE3A089C2C0F9CA1A32A1496A176E45440",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_04_dusk_lake_pier_lanterns.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_04_dusk_lake_pier_lanterns.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2536035,
+                            "last_write":  "2026-12-28T14:00:18.8136737Z",
+                            "sha256":  "C3F079B7C57F55973FA25B55D2E55D4F3FCA1445F79B8354347FD3EA67261F5B",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_05_rain_forest_conifers_sunbeams.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_05_rain_forest_conifers_sunbeams.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3127655,
+                            "last_write":  "2026-12-28T14:00:19.1288218Z",
+                            "sha256":  "3A9C80EFD81F4C513CB5612442E2E7EB3A4E5B7D6F00ADA4E8F2FD6717067B84",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_06_firefly_gorge_twilight_sunrise.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_06_firefly_gorge_twilight_sunrise.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2838943,
+                            "last_write":  "2026-12-28T14:00:19.4471035Z",
+                            "sha256":  "4579AA64CCF2BC397A5741822CC305C700588392D577B99081A929B0D59E6ED4",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_07_canopy_spherical_normals_closeup.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_07_canopy_spherical_normals_closeup.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3045988,
+                            "last_write":  "2026-12-28T14:00:19.7688199Z",
+                            "sha256":  "95021ED480EE6622EE63F9F999ED8FA252CEC18501C26651052E2A51F537D2CA",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_08_hero_staff_fairy_closeup.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_08_hero_staff_fairy_closeup.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2837796,
+                            "last_write":  "2026-12-28T14:00:20.1893748Z",
+                            "sha256":  "82BF9234E4F816843CB83C3E75F97D196BBE2EA6EE935D2286085DAD0F5615FC",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_01_gpu_grass_parting.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_01_gpu_grass_parting.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3204496,
+                            "last_write":  "2026-12-28T14:00:20.5183961Z",
+                            "sha256":  "345AC33AFC1ED2E4F5E610278A8529ED521DB39DB3FF4AF4C1F6B6962BC460FA",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_02_dusk_lake_wading_ripples.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_02_dusk_lake_wading_ripples.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2141797,
+                            "last_write":  "2026-12-28T14:00:20.8641725Z",
+                            "sha256":  "48D02C020AAA1FAE64EE82FB225108454465E76EBA19152967E9C6EE4FA4A0E6",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_03_breath_sanctuary_wheel_ui.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_03_breath_sanctuary_wheel_ui.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3486651,
+                            "last_write":  "2026-12-28T14:00:17.6226882Z",
+                            "sha256":  "43606B3486BA4A2390B39CB6E5C8FE23636EF90965C91B3889AC035B0F0EB857",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_04_zephyr_bloom_grass_wave.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_04_zephyr_bloom_grass_wave.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3526287,
+                            "last_write":  "2026-12-28T14:00:21.2098727Z",
+                            "sha256":  "09B1C7CCFA46078EB4EAC5A022A7488D86937071D50756B34163084F5B00A461",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_05_sylva_glide_updraft.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_05_sylva_glide_updraft.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3609731,
+                            "last_write":  "2026-12-28T14:00:21.8301779Z",
+                            "sha256":  "C4C565710631DB1A07D7ADD95703B0565AC71AFC2C0AA912173CD8B24478E642",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_06_lumina_draw_ribbon.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_06_lumina_draw_ribbon.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3233072,
+                            "last_write":  "2026-12-28T14:00:22.1954972Z",
+                            "sha256":  "21309FDAE6A8BC05E8FE215E00B373B514F8A45CE15B434404B38D9EA1C83772",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_07_lantern_sway_and_secondary_physics.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_07_lantern_sway_and_secondary_physics.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2853205,
+                            "last_write":  "2026-12-28T14:00:22.5144521Z",
+                            "sha256":  "E1341B98F4EADD54DD410FE40C00F9FB3D2B294863275B09B02A9F150DB43F8D",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_08_openworld_overview_upgraded.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_08_openworld_overview_upgraded.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2863446,
+                            "last_write":  "2026-12-28T14:00:22.7624605Z",
+                            "sha256":  "704A73EE493596ACF7CCA87C5568BFCA0CCF39B4C49915DC8C599406D3521CB9",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_01_main_hub_anime.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_01_main_hub_anime.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2568837,
+                            "last_write":  "2026-12-28T13:58:33.5971919Z",
+                            "sha256":  "366EBBEAF6C9B2F9B85654A0DC402458B26459FF195391D9F2022529A066C5F5",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_02_recognition_fairy.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_02_recognition_fairy.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2702542,
+                            "last_write":  "2026-12-28T13:58:34.0483189Z",
+                            "sha256":  "2A13907DA76FE9DEF93472596F848DD46460DF0BA7D9F9E699FC66D3A623579D",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_03_panas_parchment_missing.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_03_panas_parchment_missing.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2096058,
+                            "last_write":  "2026-12-28T13:58:34.5329477Z",
+                            "sha256":  "528331BA15DA50A792CDA456DD509046D2ED14A3972E71274A6A489D1F6A7812",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_04_route_selection_seals.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_04_route_selection_seals.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2477856,
+                            "last_write":  "2026-12-28T13:58:34.9884549Z",
+                            "sha256":  "129372A877461B84C695B14C1A31E100F960C8BCC3DBD304D563DB23C36F80EB",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_05_result_report_parchment.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_05_result_report_parchment.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2325954,
+                            "last_write":  "2026-12-28T13:58:35.4086154Z",
+                            "sha256":  "8970D43E1FFAA859C987779DE3D09A960BB0E11B52941DE96D7241BEDA777E8E",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_06_dawn_quest_hud_wayfinding.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_06_dawn_quest_hud_wayfinding.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  4062333,
+                            "last_write":  "2026-12-28T13:58:36.2165586Z",
+                            "sha256":  "A039F06B3F412653516091FF0825ADE8F0AD10CE1C47A1807EA0C52E010C9A5D",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_07_chapter_banner_dialogue.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_07_chapter_banner_dialogue.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3765009,
+                            "last_write":  "2026-12-28T13:58:36.8599548Z",
+                            "sha256":  "913BB599876F69F5C61AF1D67E3DEA1A8EDE5BA103DC290184D3385B8ADCD000",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_08_minigame_savoring_viewpoint.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_08_minigame_savoring_viewpoint.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  4180998,
+                            "last_write":  "2026-12-28T13:58:37.5591301Z",
+                            "sha256":  "FB78B3239B14F521A34AF54E515B7172DDBEFF8259D3C9CA0E5DAE86507874A5",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_09_minigame_lake_lanterns.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_09_minigame_lake_lanterns.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2631174,
+                            "last_write":  "2026-12-28T13:58:38.2077030Z",
+                            "sha256":  "0497150D65258942AA92D7135D7F77001E97D3C8EC372FAC4D9D99D61142246F",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_10_minigame_breath_sync_dome.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_10_minigame_breath_sync_dome.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2779282,
+                            "last_write":  "2026-12-28T13:58:38.9805815Z",
+                            "sha256":  "EC8810A4ED5A9C9B9F4934DA876854C10435EFB5CB00510F91A1EC3CE25E7C69",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_11_minigame_sensory_grounding.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_11_minigame_sensory_grounding.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3217475,
+                            "last_write":  "2026-12-28T13:58:39.3718818Z",
+                            "sha256":  "6E9C4A1B6F7F061A669D3FD024E4723F2626CD37C5E2BE190FC1D7747EC9E637",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_12_minigame_echo_sequence.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_12_minigame_echo_sequence.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3436681,
+                            "last_write":  "2026-12-28T13:58:39.8622347Z",
+                            "sha256":  "8B499F1AF033945AFACA7A19720DF68CB360C9276BEE7CFBEBC61BD1A5746D0E",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_13_journey_journal_modal.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_13_journey_journal_modal.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2118319,
+                            "last_write":  "2026-12-28T13:58:40.4511659Z",
+                            "sha256":  "174498F9D6333C60FED6C9FE8D554CD87553109123572D8838FA3E3213DA871E",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "Q_14_control_freeroam_isolation.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\Q\\Q_14_control_freeroam_isolation.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3684011,
+                            "last_write":  "2026-12-28T13:58:41.0111243Z",
+                            "sha256":  "DBCD572302F1EBB37624EEABB5B5A8676D65B73C9B96663665A025874566D89C",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_01_flower_meadow_no_tear.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_01_flower_meadow_no_tear.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3174478,
+                            "last_write":  "2026-12-28T14:57:30.4590544Z",
+                            "sha256":  "3758ACB46CA772288D06438A1EE27DEE08E8C47AC11130EC8786E4045AA065F5",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_02_cloak_run_turn_stable.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_02_cloak_run_turn_stable.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3397218,
+                            "last_write":  "2026-12-28T14:57:30.8694562Z",
+                            "sha256":  "128DDD175A5C519A0D69D46400C1A62FA5F994275A243B2E6BF6142986B2E723",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_03_petalwake_low_skim_glide.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_03_petalwake_low_skim_glide.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3991770,
+                            "last_write":  "2026-12-28T14:57:31.4373388Z",
+                            "sha256":  "8A32DE2FDB0D6F1606C34905950A1F093AD6D561DFD9A99DFD647A5E20CCD0BB",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_04_cinematic_savoring_panorama.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_04_cinematic_savoring_panorama.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  4121873,
+                            "last_write":  "2026-12-28T14:57:32.0330859Z",
+                            "sha256":  "0EDF0B9EC6F4EA732F036E3F8E7F73FBEC636486BCD503E6AD5CAD217B7123BB",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_05_magic_world_interactables.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_05_magic_world_interactables.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3857104,
+                            "last_write":  "2026-12-28T14:57:32.6785162Z",
+                            "sha256":  "6F48B7767F48828C6B3553CAA7AB5C3371922616436CBA723CDB8BEEDE52CEA5",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_06_records_and_result_charts.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_06_records_and_result_charts.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2152592,
+                            "last_write":  "2026-12-28T14:57:33.6884434Z",
+                            "sha256":  "9B6F0E866992358DD4069B8C83F50CFC9125255AE3FD57A27DB2540A45E435B1",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_06b_result_chart.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_06b_result_chart.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2217255,
+                            "last_write":  "2026-12-28T14:57:35.0963148Z",
+                            "sha256":  "97A3E79A8280021F71A20FA33DE388182223928D3CCD09333BC9CA213295D113",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "V5_06c_records_trend_chart.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\v5_proof\\V5_06c_records_trend_chart.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2172862,
+                            "last_write":  "2026-12-28T14:57:34.3870235Z",
+                            "sha256":  "7D961CA5F674286FF02B82BDA872BEF2BB127D01ACE0E00999ABD39120B78599",
+                            "resolution_ok":  true
+                        }
+                    ]
+}

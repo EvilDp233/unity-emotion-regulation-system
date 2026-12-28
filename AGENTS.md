@@ -21,6 +21,8 @@
   - `EditorSceneManager.OpenScene(..., Single)` 必须在创建/加载 ScriptableObject/Material **之前**执行。
 - **字体与 Shader 坑**：`simhei.ttf` 缺少 `✦`/`‹`/`›`（会渲染为 `□`），统一用 `◆`/`←`/`→`；URP 17 全局变量（`_EmoPlayerPos` 等）必须写在 `CBUFFER_START(UnityPerMaterial)` **之外**以兼容 SRP Batcher。
 - **按键分工**：`WASD`/`Shift`/`Space`/右键拖动+滚轮、`E`/左键互动与微游玩、`1–4`/`R` 情绪共鸣轮盘、`Q` 唤出流光寻路、`Tab` 旅途手记、`Esc` 暂停。
+- **PlayMode 多帧动态验证门禁**：凡修改交互 Shader、骨骼二次运动、角色移动/飞行或运镜脚本，不得仅依赖 EditMode 静态截图，必须跑 PlayMode/多帧步进验证（如站立花丛零拉伸 + 120 帧披风偏角收敛）。
+- **开源标杆先行对照原则**：涉及草地交互、飞行手感、镜头演出或交互图表前，先横向对标 2–3 个成熟开源参考（如 *Small Magic* / *Petalwake* / *Majo no Tabitabi*），明确“借鉴项 vs 放弃项”再动手。
 
 ## 3. 按需阅读索引（渐进式加载，勿全量通读）
 | 要做什么 | 只读这一份 |

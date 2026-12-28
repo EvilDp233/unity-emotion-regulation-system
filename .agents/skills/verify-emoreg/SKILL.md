@@ -101,9 +101,11 @@ Artifacts captured per run:
 
 **Proof standards:**
 1. Exercise the real Unity 6000.3.23f1 runtime/validation path — never trust cached `emoreguni_validation_report.txt` or self-reports.
-2. Verify both stdout/exit code AND side effects (report UTC timestamp updated, `PASS=39, FAIL=0`, 3-CSV row/column counts & 10 new quest event types verified, Demo zero-write & Control_FreeRoam stage isolation verified, 0 missing scripts/pink materials).
+2. Verify both stdout/exit code AND side effects (report UTC timestamp updated, `PASS=48, FAIL=0`, 3-CSV row/column counts & 10 new quest event types verified, Demo zero-write & Control_FreeRoam stage isolation verified, 0 missing scripts/pink materials).
 3. Visually inspect rendered PNGs via `read_file` against the Small Magic & Genshin×Zelda AnimeSylva benchmarks (check hex dome, ribbons, ground runes, zero tofu glyphs, crisp 2D fairy portrait alpha, unobstructed center hero/dome/pillars/sensory nodes with Upper-Right MiniGameCard, ChapterBanner margin, WheelUI separation, and pure Control_FreeRoam isolation).
 4. Record every skipped or unreachable path honestly; never weaken an assertion to make it pass.
+5. **PlayMode 多帧动态验证门禁**：凡修改交互 Shader、骨骼二次运动、角色移动/飞行或运镜脚本，不得仅依赖 EditMode 静态截图，必须跑 PlayMode/多帧步进验证（如站立花丛零拉伸 + 120 帧披风偏角收敛）。
+6. **开源标杆先行对照原则**：涉及草地交互、飞行手感、镜头演出或交互图表前，先横向对标 2–3 个成熟开源参考（如 *Small Magic* / *Petalwake* / *Majo no Tabitabi*），明确“借鉴项 vs 放弃项”再动手。
 
 ## Cleanup
 

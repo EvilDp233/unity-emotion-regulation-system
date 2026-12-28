@@ -155,6 +155,75 @@ namespace EmoReg.EditorTools
             }
         }
 
+        [MenuItem("EmoReg/Sandbox/刷新草花互动弯曲参数 (v5.0)")]
+        public static void RefreshFoliageBendStrengthsMenu()
+        {
+            RefreshFoliageBendStrengths();
+        }
+
+        public static void RefreshFoliageBendStrengthsBatch()
+        {
+            try
+            {
+                RefreshFoliageBendStrengths();
+                EditorApplication.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[M1] RefreshFoliageBendStrengthsBatch FAILED: " + ex);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>
+        /// Refreshes persisted M1 foliage material _PlayerBendStrength assets in-place:
+        /// DetailFlower* and prefab Flower* -> 0.42f, GrassTall / GrassLush -> 0.78f.
+        /// </summary>
+        public static int RefreshFoliageBendStrengths()
+        {
+            var targets = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "M_SM_GrassTall", 0.78f },
+                { "M_SM_GrassLush", 0.78f },
+                { "M_SM_FlowerStem", 0.42f },
+                { "M_SM_FlowerBlue", 0.42f },
+                { "M_SM_FlowerRed", 0.42f },
+                { "M_SM_FlowerWhite", 0.42f },
+                { "M_SM_FlowerYellow", 0.42f },
+                { "M_SM_FlowerCenter", 0.42f },
+                { "M_SM_FlowerCenterDark", 0.42f },
+                { "M_SM_DetailFlowerBlue", 0.42f },
+                { "M_SM_DetailFlowerRed", 0.42f },
+                { "M_SM_DetailFlowerWhite", 0.42f },
+                { "M_SM_DetailFlowerYellow", 0.42f }
+            };
+
+            int updated = 0;
+            foreach (var kv in targets)
+            {
+                string matPath = M1MatDir + "/" + kv.Key + ".mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+                if (mat == null || !mat.HasProperty("_PlayerBendStrength")) continue;
+
+                float cur = mat.GetFloat("_PlayerBendStrength");
+                if (Mathf.Abs(cur - kv.Value) > 0.001f)
+                {
+                    mat.SetFloat("_PlayerBendStrength", kv.Value);
+                    EditorUtility.SetDirty(mat);
+                    updated++;
+                }
+            }
+
+            if (updated > 0)
+            {
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+
+            Debug.Log($"[M1] RefreshFoliageBendStrengths complete: updated={updated} materials (DetailFlower*=0.42, GrassTall/Lush=0.78).");
+            return updated;
+        }
+
         private static void BuildAndCapture()
         {
             if (!File.Exists(Path.GetFullPath(ScenePath)))
@@ -415,7 +484,7 @@ namespace EmoReg.EditorTools
             mats.GrassTall = MakeInteractiveFoliageMat("M_SM_GrassTall", foliageSh, null,
                 rootCol: Hex("#12543A"), tipCol: Hex("#5EC842"), gradH: 1.15f,
                 shadowTint: new Color(0.14f, 0.38f, 0.44f, 1f), upBlend: 0.84f, rimStr: 0.28f,
-                windStr: 0.16f, windH: 1.05f, playerBend: 1.40f, pulseBend: 1.25f, gustStr: 0.22f, aoStr: 0.68f);
+                windStr: 0.16f, windH: 1.05f, playerBend: 0.78f, pulseBend: 1.25f, gustStr: 0.22f, aoStr: 0.68f);
             mats.GrassTall.SetColor("_GustTintColor", new Color(0.84f, 1.04f, 0.62f, 1f));
             mats.GrassTall.SetColor("_RimColor", new Color(0.74f, 0.98f, 0.56f, 1f));
             EditorUtility.SetDirty(mats.GrassTall);
@@ -423,7 +492,7 @@ namespace EmoReg.EditorTools
             mats.GrassLush = MakeInteractiveFoliageMat("M_SM_GrassLush", foliageSh, null,
                 rootCol: Hex("#0F4A34"), tipCol: Hex("#50BA3E"), gradH: 0.92f,
                 shadowTint: new Color(0.12f, 0.36f, 0.42f, 1f), upBlend: 0.84f, rimStr: 0.24f,
-                windStr: 0.14f, windH: 0.84f, playerBend: 1.35f, pulseBend: 1.20f, gustStr: 0.20f, aoStr: 0.66f);
+                windStr: 0.14f, windH: 0.84f, playerBend: 0.78f, pulseBend: 1.20f, gustStr: 0.20f, aoStr: 0.66f);
             mats.GrassLush.SetColor("_GustTintColor", new Color(0.82f, 1.02f, 0.60f, 1f));
             mats.GrassLush.SetColor("_RimColor", new Color(0.72f, 0.96f, 0.54f, 1f));
             EditorUtility.SetDirty(mats.GrassLush);
@@ -432,37 +501,37 @@ namespace EmoReg.EditorTools
             mats.FlowerStem = MakeInteractiveFoliageMat("M_SM_FlowerStem", foliageSh, null,
                 rootCol: Hex("#1F6B4E"), tipCol: Hex("#54C45E"), gradH: 0.70f,
                 shadowTint: new Color(0.24f, 0.48f, 0.52f, 1f), upBlend: 0.80f, rimStr: 0.30f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.14f, aoStr: 0.45f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.14f, aoStr: 0.45f);
 
             mats.FlowerBlue = MakeInteractiveFoliageMat("M_SM_FlowerBlue", foliageSh, null,
                 rootCol: Hex("#2A68F0"), tipCol: Hex("#4D8EFF"), gradH: 0.85f,
                 shadowTint: new Color(0.32f, 0.50f, 0.86f, 1f), upBlend: 0.82f, rimStr: 0.38f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.08f, aoStr: 0.20f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.08f, aoStr: 0.20f);
 
             mats.FlowerRed = MakeInteractiveFoliageMat("M_SM_FlowerRed", foliageSh, null,
                 rootCol: Hex("#E44438"), tipCol: Hex("#FF685A"), gradH: 0.85f,
                 shadowTint: new Color(0.68f, 0.30f, 0.34f, 1f), upBlend: 0.82f, rimStr: 0.38f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.08f, aoStr: 0.20f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.08f, aoStr: 0.20f);
 
             mats.FlowerWhite = MakeInteractiveFoliageMat("M_SM_FlowerWhite", foliageSh, null,
                 rootCol: Hex("#E6EDF8"), tipCol: Hex("#FFFDF5"), gradH: 0.85f,
                 shadowTint: new Color(0.64f, 0.74f, 0.86f, 1f), upBlend: 0.82f, rimStr: 0.34f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.06f, aoStr: 0.15f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.06f, aoStr: 0.15f);
 
             mats.FlowerYellow = MakeInteractiveFoliageMat("M_SM_FlowerYellow", foliageSh, null,
                 rootCol: Hex("#F2BC30"), tipCol: Hex("#FFE368"), gradH: 0.85f,
                 shadowTint: new Color(0.72f, 0.58f, 0.30f, 1f), upBlend: 0.82f, rimStr: 0.36f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.08f, aoStr: 0.18f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.08f, aoStr: 0.18f);
 
             mats.FlowerCenter = MakeInteractiveFoliageMat("M_SM_FlowerCenter", foliageSh, null,
                 rootCol: Hex("#E6A420"), tipCol: Hex("#FFE066"), gradH: 0.85f,
                 shadowTint: new Color(0.65f, 0.50f, 0.25f, 1f), upBlend: 0.82f, rimStr: 0.20f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.04f, aoStr: 0.15f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.04f, aoStr: 0.15f);
 
             mats.FlowerCenterDark = MakeInteractiveFoliageMat("M_SM_FlowerCenterDark", foliageSh, null,
                 rootCol: Hex("#2E2028"), tipCol: Hex("#4A3440"), gradH: 0.85f,
                 shadowTint: new Color(0.24f, 0.18f, 0.24f, 1f), upBlend: 0.80f, rimStr: 0.10f,
-                windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.02f, aoStr: 0.20f);
+                windStr: 0.14f, windH: 0.74f, playerBend: 0.42f, pulseBend: 1.15f, gustStr: 0.02f, aoStr: 0.20f);
 
             // Harmonized Ghibli pastel micro-wildflower palettes (softer saturation, less confetti noise!)
             Texture2D palBlue = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Blue", Hex("#349052"), Hex("#5A8CD8"), Hex("#F0CE6E"));
@@ -472,19 +541,19 @@ namespace EmoReg.EditorTools
 
             mats.DetailFlowerBlue = MakeInteractiveFoliageMat("M_SM_DetailFlowerBlue", foliageSh, palBlue,
                 new Color(0.92f, 0.94f, 0.98f, 1f), new Color(1.06f, 1.06f, 1.08f, 1f), 0.78f,
-                new Color(0.42f, 0.56f, 0.78f, 1f), 0.82f, 0.34f, 0.14f, 0.74f, 1.25f, 1.15f, 0.08f, 0.22f);
+                new Color(0.42f, 0.56f, 0.78f, 1f), 0.82f, 0.34f, 0.14f, 0.74f, 0.42f, 1.15f, 0.08f, 0.22f);
 
             mats.DetailFlowerRed = MakeInteractiveFoliageMat("M_SM_DetailFlowerRed", foliageSh, palRed,
                 new Color(0.95f, 0.93f, 0.93f, 1f), new Color(1.08f, 1.04f, 1.04f, 1f), 0.78f,
-                new Color(0.56f, 0.44f, 0.48f, 1f), 0.82f, 0.34f, 0.14f, 0.74f, 1.25f, 1.15f, 0.08f, 0.22f);
+                new Color(0.56f, 0.44f, 0.48f, 1f), 0.82f, 0.34f, 0.14f, 0.74f, 0.42f, 1.15f, 0.08f, 0.22f);
 
             mats.DetailFlowerWhite = MakeInteractiveFoliageMat("M_SM_DetailFlowerWhite", foliageSh, palWhite,
                 new Color(0.90f, 0.94f, 0.98f, 1f), new Color(1.06f, 1.06f, 1.04f, 1f), 0.78f,
-                new Color(0.54f, 0.64f, 0.78f, 1f), 0.82f, 0.32f, 0.14f, 0.74f, 1.25f, 1.15f, 0.06f, 0.18f);
+                new Color(0.54f, 0.64f, 0.78f, 1f), 0.82f, 0.32f, 0.14f, 0.74f, 0.42f, 1.15f, 0.06f, 0.18f);
 
             mats.DetailFlowerYellow = MakeInteractiveFoliageMat("M_SM_DetailFlowerYellow", foliageSh, palYellow,
                 new Color(0.95f, 0.94f, 0.88f, 1f), new Color(1.08f, 1.05f, 0.98f, 1f), 0.78f,
-                new Color(0.58f, 0.56f, 0.42f, 1f), 0.82f, 0.34f, 0.14f, 0.74f, 1.25f, 1.15f, 0.08f, 0.20f);
+                new Color(0.58f, 0.56f, 0.42f, 1f), 0.82f, 0.34f, 0.14f, 0.74f, 0.42f, 1.15f, 0.08f, 0.20f);
 
             // Resonance Staff Materials
             mats.StaffWood = CreateOrUpdateMat("M_SM_StaffWood", urpLit, m =>

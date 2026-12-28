@@ -400,6 +400,11 @@ namespace EmoReg.EditorTools
                 AuditV4TenOfTenArtCatalogAndHero(registry, Pass, Fail);
                 AuditV4ControlDemoAndGroupComparison(registry, Pass, Fail);
                 AuditV4NewUiSimHeiGlyphs(registry, Pass, Fail);
+                AuditV5FoliagePivotAndMaterials(Pass, Fail);
+                AuditV5SecondarySpringSwayStability(registry, Pass, Fail);
+                AuditV5SavoringPanoramicCrane(registry, Pass, Fail);
+                AuditV5MagicWorldInteractablesAndControl(Pass, Fail);
+                AuditV5EmotionChartViewModes(registry, Pass, Fail);
 
                 // Restore Menu scene cleanly after Open World tests
                 EditorSceneManager.OpenScene("Assets/_Project/Scenes/00_Bootstrap_Menu.unity", OpenSceneMode.Single);
@@ -1533,6 +1538,456 @@ namespace EmoReg.EditorTools
             {
                 fail("AT-20: v4 新增 UI 存在缺字：" + missingTry);
             }
+        }
+
+        private static void AuditV5FoliagePivotAndMaterials(Action<string> pass, Action<string> fail)
+        {
+            string shaderPath = Path.GetFullPath("Assets/_Project/Art/Shaders/EmoReg_StylizedFoliage.shader");
+            if (!File.Exists(shaderPath))
+            {
+                fail("AT-21: 缺少 EmoReg_StylizedFoliage.shader。");
+                return;
+            }
+
+            string src = File.ReadAllText(shaderPath, Encoding.UTF8);
+            int pivotCount = CountSubstringOccurrences(src, "TransformObjectToWorld(float3(0");
+            bool hasWakeDecl = src.Contains("_EmoWakePoints");
+
+            // Ensure _EmoWakePoints is NEVER declared inside any CBUFFER_START(UnityPerMaterial) .. CBUFFER_END block
+            bool wakeInsideCbuffer = false;
+            int searchIdx = 0;
+            while (searchIdx < src.Length)
+            {
+                int start = src.IndexOf("CBUFFER_START(UnityPerMaterial)", searchIdx, StringComparison.Ordinal);
+                if (start < 0) break;
+                int end = src.IndexOf("CBUFFER_END", start, StringComparison.Ordinal);
+                if (end < 0) break;
+                string block = src.Substring(start, end - start);
+                if (block.Contains("_EmoWakePoints"))
+                {
+                    wakeInsideCbuffer = true;
+                    break;
+                }
+                searchIdx = end + 11;
+            }
+
+            string[] detailFlowers =
+            {
+                "M_SM_DetailFlowerBlue",
+                "M_SM_DetailFlowerRed",
+                "M_SM_DetailFlowerWhite",
+                "M_SM_DetailFlowerYellow"
+            };
+            var badFlowers = new List<string>();
+            float maxFlowerBend = 0f;
+            foreach (string matName in detailFlowers)
+            {
+                Material m = AssetDatabase.LoadAssetAtPath<Material>(M1MaterialsDir + "/" + matName + ".mat");
+                if (m == null || !m.HasProperty("_PlayerBendStrength"))
+                {
+                    badFlowers.Add(matName + ":MISSING");
+                    continue;
+                }
+                float b = m.GetFloat("_PlayerBendStrength");
+                maxFlowerBend = Mathf.Max(maxFlowerBend, b);
+                if (b > 0.50f || b <= 0.01f)
+                {
+                    badFlowers.Add($"{matName}={b:F2}");
+                }
+            }
+
+            string[] grassMats = { "M_SM_GrassTall", "M_SM_GrassLush" };
+            var badGrass = new List<string>();
+            foreach (string matName in grassMats)
+            {
+                Material m = AssetDatabase.LoadAssetAtPath<Material>(M1MaterialsDir + "/" + matName + ".mat");
+                if (m == null || !m.HasProperty("_PlayerBendStrength"))
+                {
+                    badGrass.Add(matName + ":MISSING");
+                    continue;
+                }
+                float b = m.GetFloat("_PlayerBendStrength");
+                if (b > 0.85f || b <= 0.05f)
+                {
+                    badGrass.Add($"{matName}={b:F2}");
+                }
+            }
+
+            bool ok = pivotCount >= 2 && hasWakeDecl && !wakeInsideCbuffer && badFlowers.Count == 0 && badGrass.Count == 0;
+            if (ok)
+            {
+                pass($"AT-21: StylizedFoliageURP 实例枢轴刚体弯曲（ForwardLit+ShadowCaster 命中 {pivotCount} 处）、_EmoWakePoints 位于 UnityPerMaterial CBUFFER 之外，且 4 套 DetailFlower 弯曲度均 <= 0.50（max={maxFlowerBend:F2}）、GrassTall/Lush 调优完成。");
+            }
+            else
+            {
+                fail($"AT-21: 草花枢轴或材质调优异常（pivotHits={pivotCount}, hasWake={hasWakeDecl}, wakeInCbuf={wakeInsideCbuffer}, badFlowers=[{string.Join(",", badFlowers)}], badGrass=[{string.Join(",", badGrass)}]）。");
+            }
+        }
+
+        private static void AuditV5SecondarySpringSwayStability(AppConfigRegistry registry, Action<string> pass, Action<string> fail)
+        {
+            if (registry == null || registry.artCatalog == null)
+            {
+                fail("AT-22: registry 或 artCatalog 缺失。");
+                return;
+            }
+
+            var tempRoot = new GameObject("TempV5CloakSwayAudit");
+            try
+            {
+                GameObject hero = ArtSlotResolver.InstantiateSlot(
+                    registry.artCatalog,
+                    ArtSlotIds.CharacterPlayer,
+                    tempRoot.transform,
+                    Vector3.zero,
+                    Quaternion.identity,
+                    null,
+                    out _);
+
+                SecondarySpringSway sway = hero.GetComponent<SecondarySpringSway>()
+                    ?? hero.GetComponentInChildren<SecondarySpringSway>(true);
+                if (sway == null)
+                {
+                    sway = hero.AddComponent<SecondarySpringSway>();
+                }
+
+                // Trigger initial chain discovery & bind-pose caching on frame 0
+                sway.SimulateStep(1f / 60f, Vector3.zero, 0f, false);
+                bool cached = sway.HasRestPoseCached;
+                int boneCount = sway.boneChain != null ? sway.boneChain.Length : 0;
+
+                // Snapshot bind-pose rotations (re-read after zero-motion step or before heavy stepping)
+                var initialRots = new Quaternion[boneCount];
+                for (int i = 0; i < boneCount; i++)
+                {
+                    initialRots[i] = sway.boneChain[i] != null ? sway.boneChain[i].localRotation : Quaternion.identity;
+                }
+
+                const float dt = 1f / 60f;
+                float peakSpringDeg = 0f;
+                float peakBoneAngleDeg = 0f;
+
+                for (int f = 0; f < 120; f++)
+                {
+                    float yawRate = 0f;
+                    bool gliding = false;
+                    float speed = 5.4f;
+
+                    if (f >= 40 && f < 80)
+                    {
+                        yawRate = (f % 20 < 10) ? 180f : -180f;
+                    }
+                    else if (f >= 80)
+                    {
+                        speed = 10.2f;
+                        yawRate = 95f;
+                        gliding = true;
+                    }
+
+                    hero.transform.Rotate(0f, yawRate * dt, 0f, Space.World);
+                    Vector3 velWS = hero.transform.forward * speed + (Mathf.Abs(yawRate) > 1f ? hero.transform.right * 1.1f : Vector3.zero);
+                    hero.transform.position += velWS * dt;
+
+                    sway.SimulateStep(dt, velWS, yawRate, gliding);
+
+                    if (sway.MaxActiveSpringAngleDeg > peakSpringDeg)
+                    {
+                        peakSpringDeg = sway.MaxActiveSpringAngleDeg;
+                    }
+
+                    for (int i = 0; i < boneCount; i++)
+                    {
+                        if (sway.boneChain[i] == null) continue;
+                        float deltaDeg = Quaternion.Angle(initialRots[i], sway.boneChain[i].localRotation);
+                        if (deltaDeg > peakBoneAngleDeg) peakBoneAngleDeg = deltaDeg;
+                    }
+                }
+
+                float limit = sway.maxAngleDegrees + 2.0f;
+                bool ok = cached &&
+                          boneCount >= 3 &&
+                          sway.MaxActiveSpringAngleDeg <= limit &&
+                          peakSpringDeg <= limit &&
+                          peakSpringDeg > 2.0f &&
+                          peakBoneAngleDeg <= sway.maxAngleDegrees + 6.0f;
+
+                if (ok)
+                {
+                    pass($"AT-22: SecondarySpringSway 120 帧奔跑/急转/滑翔步进稳定性通过（HasRestPoseCached=true, bones={boneCount}, final={sway.MaxActiveSpringAngleDeg:F1}°, peak={peakSpringDeg:F1}° <= {limit:F1}°, maxBoneDelta={peakBoneAngleDeg:F1}°，零累积歪折）。");
+                }
+                else
+                {
+                    fail($"AT-22: SecondarySpringSway 稳定性异常（cached={cached}, bones={boneCount}, final={sway.MaxActiveSpringAngleDeg:F1}°, peak={peakSpringDeg:F1}°, limit={limit:F1}°, maxBoneDelta={peakBoneAngleDeg:F1}°）。");
+                }
+            }
+            catch (Exception ex)
+            {
+                fail("AT-22: SecondarySpringSway 校验异常：" + ex.Message);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(tempRoot);
+            }
+        }
+
+        private static void AuditV5SavoringPanoramicCrane(AppConfigRegistry registry, Action<string> pass, Action<string> fail)
+        {
+            var host = new GameObject("TempV5SavoringCraneAudit");
+            try
+            {
+                Terrain terrain = UnityEngine.Object.FindFirstObjectByType<Terrain>();
+                var session = new SessionContext();
+                session.Reset(RunMode.Formal);
+                session.studyGroup = StudyGroup.Experimental;
+                session.selectedPathId = RegulationPathId.Happy_Maintain;
+                session.activeRoute = registry != null ? registry.GetRoute(RegulationPathId.Happy_Maintain) : null;
+
+                float gy = terrain != null ? terrain.SampleHeight(new Vector3(196f, 0f, 92f)) + terrain.transform.position.y : 16f;
+                Vector3 overlookPos = new Vector3(196f, gy, 92f);
+
+                var ctx = new RegulationContext
+                {
+                    session = session,
+                    route = session.activeRoute,
+                    artCatalog = registry != null ? registry.artCatalog : null,
+                    stageRoot = host.transform,
+                    playerTransform = host.transform,
+                    openWorldTerrain = terrain,
+                    ShowFairyMessage = _ => { },
+                    LogInteraction = (_, __, ___) => { },
+                    PlaySoftChime = () => { }
+                };
+
+                var mg = host.AddComponent<SavoringViewpointMiniGame>();
+                mg.Initialize(ctx, overlookPos);
+
+                const int steps = 60;
+                for (int i = 0; i <= steps; i++)
+                {
+                    float t01 = i / (float)steps;
+                    mg.EvaluateSweepPoseAtNormalizedTime(t01);
+                }
+
+                float spanDeg = mg.LastSweepAzimuthSpanDeg;
+                float minClearance = mg.MinSweepGroundClearance;
+                mg.Cleanup();
+
+                if (spanDeg >= 220f && minClearance >= 1.8f)
+                {
+                    pass($"AT-23: SavoringViewpointMiniGame 5 点 Catmull-Rom 航拍环镜校验通过（azimuthSpan={spanDeg:F1}° >= 220°, minGroundClearance={minClearance:F2}m >= 1.80m）。");
+                }
+                else
+                {
+                    fail($"AT-23: SavoringViewpointMiniGame 航拍环镜不达标（azimuthSpan={spanDeg:F1}°, minGroundClearance={minClearance:F2}m）。");
+                }
+            }
+            catch (Exception ex)
+            {
+                fail("AT-23: SavoringViewpointMiniGame 校验异常：" + ex.Message);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        private static void AuditV5MagicWorldInteractablesAndControl(Action<string> pass, Action<string> fail)
+        {
+            var host = new GameObject("TempV5MagicWorldAudit");
+            try
+            {
+                Terrain terrain = UnityEngine.Object.FindFirstObjectByType<Terrain>();
+                float SampleY(float x, float z) => terrain != null ? terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y : 15f;
+
+                var playerGo = new GameObject("TempMagicPlayer");
+                playerGo.transform.SetParent(host.transform, false);
+                playerGo.transform.position = new Vector3(197f, SampleY(197f, 122f), 122f);
+                playerGo.AddComponent<CharacterController>();
+                var motor = playerGo.AddComponent<ThirdPersonMotor>();
+
+                var mwi = host.AddComponent<MagicWorldInteractables>();
+                mwi.InitializeForOpenWorld(playerGo.transform, motor, null, isControlGroup: false, (_, __, ___) => { }, () => { });
+
+                int totalCount = mwi.TotalInteractablesCount;
+                bool luminaOk = mwi.TryTriggerAt(EmotionMagicSlot.LuminaDraw, new Vector3(191.5f, SampleY(191.5f, 124f), 124f), 18f, out string s1, out _) && !string.IsNullOrEmpty(s1);
+                bool breathOk = mwi.TryTriggerAt(EmotionMagicSlot.BreathSanctuary, new Vector3(203.0f, SampleY(203.0f, 124f), 124f), 18f, out string s2, out _) && !string.IsNullOrEmpty(s2);
+                mwi.TickBreathResonance(true, new Vector3(203.0f, SampleY(203.0f, 124f), 124f), 0.88f, 0.25f);
+                bool zephyrOk = mwi.TryTriggerAt(EmotionMagicSlot.ZephyrBloom, new Vector3(193.5f, SampleY(193.5f, 104f), 104f), 18f, out string s3, out _) && !string.IsNullOrEmpty(s3);
+                int updraftsAfterZephyr = mwi.ActiveUpdraftColumnsCount;
+                bool glideOk = mwi.TryTriggerAt(EmotionMagicSlot.SylvaGlide, new Vector3(196f, SampleY(196f, 114f) + 7.5f, 114f), 25f, out string s4, out _) && !string.IsNullOrEmpty(s4);
+
+                // Suppress for Control_FreeRoam and verify total isolation
+                mwi.SetControlSuppression(true);
+                bool suppressedFlag = mwi.IsSuppressedForControl;
+                int updraftsAfterSuppress = mwi.ActiveUpdraftColumnsCount;
+                int activeRenderersWhileSuppressed = 0;
+                foreach (Renderer r in mwi.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (r.gameObject.activeInHierarchy) activeRenderersWhileSuppressed++;
+                }
+
+                bool refuseLumina = !mwi.TryTriggerAt(EmotionMagicSlot.LuminaDraw, new Vector3(191.5f, SampleY(191.5f, 124f), 124f), 30f, out _, out _);
+                bool refuseBreath = !mwi.TryTriggerAt(EmotionMagicSlot.BreathSanctuary, new Vector3(203.0f, SampleY(203.0f, 124f), 124f), 30f, out _, out _);
+                bool refuseZephyr = !mwi.TryTriggerAt(EmotionMagicSlot.ZephyrBloom, new Vector3(193.5f, SampleY(193.5f, 104f), 104f), 30f, out _, out _);
+                bool refuseGlide = !mwi.TryTriggerAt(EmotionMagicSlot.SylvaGlide, new Vector3(196f, SampleY(196f, 114f) + 7.5f, 114f), 30f, out _, out _);
+
+                // Also verify fresh initialization directly with isControlGroup = true
+                mwi.InitializeForOpenWorld(playerGo.transform, motor, null, isControlGroup: true, (_, __, ___) => { }, () => { });
+                bool directCtrlOk = mwi.IsSuppressedForControl &&
+                                    !mwi.TryTriggerAt(EmotionMagicSlot.ZephyrBloom, playerGo.transform.position, 30f, out _, out _);
+
+                mwi.Cleanup();
+
+                bool ok = totalCount >= 4 &&
+                          luminaOk && breathOk && zephyrOk && updraftsAfterZephyr >= 1 && glideOk &&
+                          suppressedFlag && updraftsAfterSuppress == 0 && activeRenderersWhileSuppressed == 0 &&
+                          refuseLumina && refuseBreath && refuseZephyr && refuseGlide && directCtrlOk;
+
+                if (ok)
+                {
+                    pass($"AT-24: MagicWorldInteractables 4 技能世界交互与对照组隔离通过（interactables={totalCount}, 4/4 技能响应, updrafts={updraftsAfterZephyr}, 对照组抑制后隐藏渲染器=0且全技能拒绝触发）。");
+                }
+                else
+                {
+                    fail($"AT-24: MagicWorldInteractables 校验异常（total={totalCount}, skills={luminaOk}/{breathOk}/{zephyrOk}/{glideOk}, updrafts={updraftsAfterZephyr}, ctrl={suppressedFlag}/{updraftsAfterSuppress}/{activeRenderersWhileSuppressed}/{refuseLumina}/{refuseBreath}/{refuseZephyr}/{refuseGlide}/{directCtrlOk}）。");
+                }
+            }
+            catch (Exception ex)
+            {
+                fail("AT-24: MagicWorldInteractables 校验异常：" + ex.Message);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        private static void AuditV5EmotionChartViewModes(AppConfigRegistry registry, Action<string> pass, Action<string> fail)
+        {
+            var host = new GameObject("TempV5EmotionChartAudit");
+            try
+            {
+                TMP_FontAsset font = registry != null ? registry.chineseFont : null;
+                Font srcTtf = font != null ? font.sourceFontFile : null;
+                var chart = host.AddComponent<EmotionChartView>();
+
+                var emptyData = new List<SavedSessionSummary>();
+                var singleData = new List<SavedSessionSummary>
+                {
+                    new SavedSessionSummary
+                    {
+                        participantId = "P01",
+                        group = "Experimental",
+                        regulationPath = "Happy_Maintain",
+                        startUtc = "2026-12-28T09:15:00Z",
+                        prePa = "31", postPa = "40", deltaPa = "9",
+                        preNa = "18", postNa = "13", deltaNa = "-5",
+                        anomalyFlags = "none"
+                    }
+                };
+                var multiData = new List<SavedSessionSummary>
+                {
+                    singleData[0],
+                    new SavedSessionSummary { participantId = "C01", group = "Control", regulationPath = "Control_FreeRoam", startUtc = "2026-12-28T09:30:00Z", prePa = "27", postPa = "28", deltaPa = "1", preNa = "21", postNa = "20", deltaNa = "-1", anomalyFlags = "none" },
+                    new SavedSessionSummary { participantId = "P02", group = "Experimental", regulationPath = "Happy_CalmDown", startUtc = "2026-12-28T09:50:00Z", prePa = "36", postPa = "35", deltaPa = "-1", preNa = "22", postNa = "14", deltaNa = "-8", anomalyFlags = "none" },
+                    new SavedSessionSummary { participantId = "P03", group = "Experimental", regulationPath = "Sad_ToCalm", startUtc = "2026-12-28T10:10:00Z", prePa = "20", postPa = "27", deltaPa = "7", preNa = "34", postNa = "21", deltaNa = "-13", anomalyFlags = "none" },
+                    new SavedSessionSummary { participantId = "C02", group = "Control", regulationPath = "Control_FreeRoam", startUtc = "2026-12-28T10:35:00Z", prePa = "25", postPa = "25", deltaPa = "0", preNa = "24", postNa = "23", deltaNa = "-1", anomalyFlags = "none" },
+                    new SavedSessionSummary { participantId = "P04", group = "Experimental", regulationPath = "Sad_ToPositive", startUtc = "2026-12-28T11:00:00Z", prePa = "19", postPa = "31", deltaPa = "12", preNa = "33", postNa = "19", deltaNa = "-14", anomalyFlags = "none" }
+                };
+
+                var datasets = new[]
+                {
+                    (name: "n=0", list: (IReadOnlyList<SavedSessionSummary>)emptyData, sel: -1),
+                    (name: "n=1", list: (IReadOnlyList<SavedSessionSummary>)singleData, sel: 0),
+                    (name: "multi", list: (IReadOnlyList<SavedSessionSummary>)multiData, sel: 3)
+                };
+                EmotionChartMode[] modes =
+                {
+                    EmotionChartMode.IndividualPrePost,
+                    EmotionChartMode.SessionTrend,
+                    EmotionChartMode.GroupComparison
+                };
+
+                var errors = new List<string>();
+                int renderedCount = 0;
+                var missingGlyphs = new HashSet<char>();
+
+                foreach (var ds in datasets)
+                {
+                    foreach (EmotionChartMode mode in modes)
+                    {
+                        Texture2D tex = chart.RenderChart(mode, ds.list, ds.sel, font);
+                        if (tex == null || tex.width < 600 || tex.height < 300 || !IsTextureNonUniform(tex))
+                        {
+                            errors.Add($"{ds.name}/{mode}:invalid_tex");
+                        }
+                        else
+                        {
+                            renderedCount++;
+                        }
+
+                        if (srcTtf != null)
+                        {
+                            foreach (var tmp in host.GetComponentsInChildren<TextMeshProUGUI>(true))
+                            {
+                                if (string.IsNullOrEmpty(tmp.text)) continue;
+                                foreach (char ch in tmp.text)
+                                {
+                                    if (char.IsWhiteSpace(ch) || ch == '\r' || ch == '\n') continue;
+                                    if (!srcTtf.HasCharacter(ch)) missingGlyphs.Add(ch);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (renderedCount == 9 && errors.Count == 0 && missingGlyphs.Count == 0)
+                {
+                    pass("AT-25: EmotionChartView 全 3 模式（IndividualPrePost / SessionTrend / GroupComparison）× 3 样本态（n=0 / n=1 / Exp+Ctrl 多会话）共 9 次渲染均产出有效非均匀 2x 纹理且 0 异常、0 缺字豆腐块。");
+                }
+                else
+                {
+                    fail($"AT-25: EmotionChartView 校验失败（rendered={renderedCount}/9, errors=[{string.Join(",", errors)}], missingGlyphs={missingGlyphs.Count}）。");
+                }
+            }
+            catch (Exception ex)
+            {
+                fail("AT-25: EmotionChartView 校验异常：" + ex.Message);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        private static int CountSubstringOccurrences(string source, string token)
+        {
+            if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(token)) return 0;
+            int count = 0;
+            int idx = 0;
+            while ((idx = source.IndexOf(token, idx, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                idx += token.Length;
+            }
+            return count;
+        }
+
+        private static bool IsTextureNonUniform(Texture2D tex)
+        {
+            if (tex == null) return false;
+            Color32[] pixels = tex.GetPixels32();
+            if (pixels == null || pixels.Length == 0) return false;
+            var buckets = new HashSet<int>();
+            int step = Mathf.Max(1, pixels.Length / 4096);
+            for (int i = 0; i < pixels.Length; i += step)
+            {
+                Color32 c = pixels[i];
+                int key = ((c.r >> 4) << 8) | ((c.g >> 4) << 4) | (c.b >> 4);
+                buckets.Add(key);
+                if (buckets.Count >= 6) return true;
+            }
+            return buckets.Count >= 6;
         }
 
         private static bool IsBrokenShader(Shader shader)

@@ -7,7 +7,9 @@ param(
 
     [switch]$IncludeCapture,
 
-    [switch]$IncludeQCapture
+    [switch]$IncludeQCapture,
+
+    [switch]$IncludeV5Capture
 )
 
 $ErrorActionPreference = "Stop"
@@ -239,6 +241,14 @@ function Invoke-Drive {
         }
     }
 
+    if ($IncludeV5Capture) {
+        $v5CapLog = Join-Path $EvidenceDir "unity_v5_capture.log"
+        $v5CapExit = Invoke-UnityBatchmode -ExecuteMethod "EmoReg.EditorTools.Q2QuestUiCaptureBuilder.CaptureV5ProofBatch" -LogFile $v5CapLog -TimeoutMs 480000
+        if ($v5CapExit -ne 0) {
+            throw "Q2QuestUiCaptureBuilder.CaptureV5ProofBatch failed with ExitCode=$v5CapExit (see $v5CapLog)"
+        }
+    }
+
     $valLog = Join-Path $EvidenceDir "unity_batchmode.log"
     $valExit = Invoke-UnityBatchmode -ExecuteMethod "EmoReg.EditorTools.EmoRegValidationRunner.RunAllChecksBatchmode" -LogFile $valLog -TimeoutMs 360000
 
@@ -273,7 +283,8 @@ function Invoke-Evidence {
     $shotDirs = @(
         (Join-Path $RepoRoot "docs\visual\screenshots\M1"),
         (Join-Path $RepoRoot "docs\visual\screenshots\M2"),
-        (Join-Path $RepoRoot "docs\visual\screenshots\Q")
+        (Join-Path $RepoRoot "docs\visual\screenshots\Q"),
+        (Join-Path $RepoRoot "docs\visual\v5_proof")
     )
     $entries = New-Object System.Collections.Generic.List[object]
     $badShots = 0
@@ -327,14 +338,14 @@ function Invoke-Evidence {
 - **Timestamp (UTC):** ${bt}${utcNow}${bt}
 - **Evidence Directory:** ${bt}${EvidenceDir}${bt}
 - **Validation Report Tail:** $summaryLine
-- **Screenshots Audited:** $($entries.Count) PNGs (16 M1/M2 + 14 Q; invalid/non-1080p count: $badShots)
+- **Screenshots Audited:** $($entries.Count) PNGs (16 M1/M2 + 14 Q + v5_proof; invalid/non-1080p count: $badShots)
 
 ## Preserved Proof Artifacts
 - ${bt}doctor.json${bt} (preflight check incl. 19 AnimeSylva PNGs & 30 GPU screenshots)
 - ${bt}unity_batchmode.log${bt} (full Unity 6000.3.23f1 log)
-- ${bt}emoreguni_validation_report.txt${bt} (39 automated regression checks: PASS=39, FAIL=0)
+- ${bt}emoreguni_validation_report.txt${bt} (48 automated regression checks: PASS=48, FAIL=0)
 - ${bt}log_forensics.txt${bt} (CS/Shader/Exception/MissingScript/Pink-material scan)
-- ${bt}screenshot_manifest.json${bt} (30-shot 1920x1080 dimensions & SHA-256)
+- ${bt}screenshot_manifest.json${bt} (1920x1080 dimensions & SHA-256 across M1/M2/Q/v5_proof)
 "@
     Set-Content -Path $summaryPath -Value $summaryMd -Encoding UTF8
     Write-Output "[EVIDENCE] total_shots=$($entries.Count) bad_shots=$badShots summary=$summaryPath"
