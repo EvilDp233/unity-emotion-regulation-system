@@ -75,6 +75,7 @@ namespace EmoReg
         public string CurrentTargetLabel { get; private set; } = "";
         public bool HasActiveTarget { get; private set; }
         public bool WayfindingActive => wayfindingGuide != null && wayfindingGuide.IsActive;
+        public MagicWorldInteractables WorldInteractables => worldInteractables;
 
         public bool IsReadyForPostTestInvite
         {
@@ -118,6 +119,8 @@ namespace EmoReg
 
         private RegulationContext ctx;
         private WorldWayfindingGuide wayfindingGuide;
+        private GameObject worldInteractablesHost;
+        private MagicWorldInteractables worldInteractables;
         private GameObject questWorldRoot;
         private Transform waypointAnchor;
         private readonly List<Material> ownedMaterials = new List<Material>();
@@ -150,6 +153,8 @@ namespace EmoReg
         private bool postTestInviteEmitted;
         private bool showcaseOverrideActive;
         private bool showcaseMiniGameActive;
+        private string lastWorldStoryLine = "";
+        private float lastWorldStoryTime = -10f;
 
         // ------------------------------------------------------------------ Lifecycle
 
@@ -162,6 +167,8 @@ namespace EmoReg
             postTestInviteEmitted = false;
             showcaseOverrideActive = false;
             showcaseMiniGameActive = false;
+            lastWorldStoryLine = "";
+            lastWorldStoryTime = -10f;
 
             bool isControl = (ctx != null && ctx.session != null && ctx.session.studyGroup == StudyGroup.Control) ||
                              (ctx != null && ctx.route != null && ctx.route.pathId == RegulationPathId.Control_FreeRoam);
@@ -177,9 +184,12 @@ namespace EmoReg
             CurrentTargetLabel = "";
             CurrentTargetWorldPos = ctx != null && ctx.playerTransform != null ? ctx.playerTransform.position : Vector3.zero;
 
+            EnsureWorldInteractablesInitialized(isControl);
+
             if (IsControlMode)
             {
-                // Strict experimental control isolation: spawn ZERO props, ZERO wayfinding, ZERO dialogues/banners.
+                // Strict experimental control isolation: spawn ZERO props, ZERO wayfinding, ZERO dialogues/banners,
+                // and strictly suppress 100% of MagicWorldInteractables / wind rings / updraft columns.
                 ContextPrompt = "沿着喜欢的方向自由漫游，感受森林光影与微风";
                 ctx?.SetAtmosphereProgress(0.5f);
                 return;
@@ -390,6 +400,15 @@ namespace EmoReg
             showcaseOverrideActive = true;
             showcaseMiniGameActive = miniGameActive && !IsControlMode;
 
+            if (worldInteractables != null)
+            {
+                worldInteractables.SetControlSuppression(IsControlMode);
+            }
+            else if (ctx != null && ctx.IsOpenWorld)
+            {
+                EnsureWorldInteractablesInitialized(IsControlMode);
+            }
+
             if (IsControlMode)
             {
                 CurrentActIndex = 0;
@@ -491,6 +510,59 @@ namespace EmoReg
                 ctx?.LogInteraction?.Invoke("fairy_dialogue", "post_test_invite", $"mood={FairyMood.Celebrate}");
                 ctx?.ShowFairyMessage?.Invoke("四幕旅程已圆满收官，点击右上角即可随时进入后测记录此刻心情，也可以继续在森境里多逛一会儿哦。");
             }
+        }
+
+        /// <summary>
+        /// Delivers a short healing micro-story from MagicWorldInteractables via the existing fairy dialogue bubble
+        /// and telemetry stream without altering 4-act main quest completion gates. Strictly silent in Control_FreeRoam.
+        /// </summary>
+        public void DeliverMagicWorldMicroStory(FairyMood mood, string storyLine, string tag = "magic_world_story")
+        {
+            if (IsControlMode || string.IsNullOrWhiteSpace(storyLine)) return;
+
+            if (Application.isPlaying &&
+                string.Equals(storyLine, lastWorldStoryLine, StringComparison.Ordinal) &&
+                (elapsedSeconds - lastWorldStoryTime) < 2.5f)
+            {
+                return;
+            }
+
+            lastWorldStoryLine = storyLine;
+            lastWorldStoryTime = elapsedSeconds;
+            EmitFairyDialogue(mood, storyLine, string.IsNullOrEmpty(tag) ? "magic_world_story" : tag);
+        }
+
+        private void EnsureWorldInteractablesInitialized(bool isControlGroup)
+        {
+            if (worldInteractables == null)
+            {
+                worldInteractablesHost = new GameObject("MagicWorldInteractables");
+                if (ctx != null && ctx.stageRoot != null)
+                {
+                    worldInteractablesHost.transform.SetParent(ctx.stageRoot, true);
+                }
+                else
+                {
+                    worldInteractablesHost.transform.SetParent(transform, true);
+                }
+                worldInteractablesHost.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                worldInteractables = worldInteractablesHost.AddComponent<MagicWorldInteractables>();
+                worldInteractables.OnMicroStoryTriggered += HandleWorldMicroStoryTriggered;
+            }
+
+            worldInteractables.InitializeForOpenWorld(
+                ctx != null ? ctx.playerTransform : transform,
+                ctx != null ? ctx.playerMotor : null,
+                ctx != null ? ctx.flowerFairy : null,
+                isControlGroup,
+                ctx != null ? ctx.LogInteraction : null,
+                ctx != null ? ctx.PlaySoftChime : null);
+            worldInteractables.SetControlSuppression(isControlGroup);
+        }
+
+        private void HandleWorldMicroStoryTriggered(FairyMood mood, string storyLine, string tag)
+        {
+            DeliverMagicWorldMicroStory(mood, storyLine, tag);
         }
 
         private void EmitFairyDialogue(FairyMood mood, string line, string dialogueTag)
@@ -1640,6 +1712,19 @@ namespace EmoReg
                 wayfindingGuide.HideImmediate();
                 SafeDestroy(wayfindingGuide.gameObject);
                 wayfindingGuide = null;
+            }
+
+            if (worldInteractables != null)
+            {
+                worldInteractables.OnMicroStoryTriggered -= HandleWorldMicroStoryTriggered;
+                worldInteractables.Cleanup();
+                worldInteractables = null;
+            }
+
+            if (worldInteractablesHost != null)
+            {
+                SafeDestroy(worldInteractablesHost);
+                worldInteractablesHost = null;
             }
 
             if (questWorldRoot != null)

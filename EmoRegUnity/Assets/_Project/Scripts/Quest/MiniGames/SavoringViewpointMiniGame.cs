@@ -4,20 +4,35 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 namespace EmoReg
 {
     /// <summary>
     /// Happy_Maintain Act II Embodied MiniGame: "美好定格" (Savoring Viewpoint).
-    /// Launches a gentle 15-second sunlit panoramic camera sweep from the Dawn Valley overlook stone,
-    /// revealing 3 clickable glowing savoring anchors (阳光叶梢 / 盛开野花 / 远处大树).
-    /// Supports both direct mouse clicks and [E]/[Space] keyboard confirmation with zero failure penalty.
+    /// Launches a cinematic 15-second 270-degree Catmull-Rom aerial crane panoramic orbit from shoulder height (~3.2m)
+    /// up to 18-26m panoramic vista overlooking Dawn Valley, Central Great Tree, Dusk Lake, and horizon mountains,
+    /// with 2.35:1 soft letterbox bars, dynamic FOV breathing (58->45 deg), and 0.9s warm focus zoom + golden
+    /// shutter-bloom + floating petal swirl bursts on clicking each of the 3 savoring anchors.
+    /// Zero failure penalty; strictly maintains terrain clearance >= 2.5m.
     /// Logs telemetry event `minigame_savor_pick`.
     /// </summary>
     public sealed class SavoringViewpointMiniGame : MonoBehaviour
     {
         public const float SweepDurationSeconds = 15f;
         private const float CompletionLingerSeconds = 0.9f;
+        private const float FocusZoomDuration = 0.9f;
+        private const float MinTerrainSafetyClearance = 2.5f;
+        private const float OpenWorldWaterLevel = 12.6f;
+
+        public struct SweepCameraPose
+        {
+            public Vector3 position;
+            public Quaternion rotation;
+            public float fov;
+            public float groundClearance;
+            public float azimuthDeg;
+        }
 
         private sealed class SavorAnchor
         {
@@ -50,10 +65,16 @@ namespace EmoReg
         public string ContextPrompt { get; private set; } = "";
         public Vector3 AnchorWorldPos => stoneWorldPos;
 
+        // Frozen public validation metrics
+        public float LastSweepAzimuthSpanDeg { get; private set; }
+        public float MinSweepGroundClearance { get; private set; }
+
         private RegulationContext ctx;
         private Vector3 stoneWorldPos;
         private Vector3 vistaForward;
         private Vector3 vistaRight;
+        private Vector3 craneOrbitCenter;
+        private readonly Vector3[] craneControlPoints = new Vector3[7]; // P_{-1}, P0..P4, P5 for Catmull-Rom
         private Action<int, int, string> onAnchorPicked;
         private Action onCompleted;
 
@@ -61,7 +82,27 @@ namespace EmoReg
         private GameObject scenicStoneObj;
         private readonly List<SavorAnchor> anchors = new List<SavorAnchor>();
         private readonly List<Material> ownedMaterials = new List<Material>();
+        private readonly List<Texture2D> ownedTextures = new List<Texture2D>();
+        private readonly List<Sprite> ownedSprites = new List<Sprite>();
         private AudioSource scenicAudio;
+
+        // Cinematic 2.35:1 soft letterbox + golden shutter-bloom overlay (zero raycast blocking)
+        private GameObject cinematicCanvasObj;
+        private CanvasGroup letterboxGroup;
+        private Image shutterBloomImage;
+        private float letterboxAlpha;
+        private float focusZoomElapsed = -1f;
+        private Vector3 focusZoomTargetPos;
+
+        // Floating petal swirl burst particle system
+        private ParticleSystem petalBurstSystem;
+
+        // Sweep metric tracking
+        private bool hasLastSweepSample;
+        private float lastSampleT01 = -1f;
+        private float lastSampleAzimuthDeg;
+        private float cumulativeAzimuthSpanDeg;
+        private float trackedMinGroundClearance = float.PositiveInfinity;
 
         private bool isInitialized;
         private bool isActive;
@@ -91,6 +132,9 @@ namespace EmoReg
             sweepElapsed = 0f;
             lingerTimer = 0f;
             animClock = 0f;
+            focusZoomElapsed = -1f;
+            letterboxAlpha = 0f;
+            ResetSweepMetrics();
 
             // Orient vista gracefully toward Central Great Tree (200, 208) when in Open World
             if (ctx != null && ctx.IsOpenWorld)
@@ -111,8 +155,10 @@ namespace EmoReg
             }
 
             vistaRight = Vector3.Cross(Vector3.up, vistaForward).normalized;
-
+            BuildCraneSplineControlPoints();
             BuildProps();
+            BuildCinematicOverlay();
+            BuildPetalSwirlBurst();
             isInitialized = true;
             ContextPrompt = "沿花坡前往观景石台";
         }
@@ -123,12 +169,101 @@ namespace EmoReg
             isActive = true;
             sweepElapsed = 0f;
             lingerTimer = 0f;
+            focusZoomElapsed = -1f;
+            letterboxAlpha = 0f;
+            ResetSweepMetrics();
 
             SetAnchorsVisible(true);
+            SetCinematicOverlayVisible(true, 0f);
             StartScenicMusic();
             ctx?.PlaySoftChime?.Invoke();
             UpdateCameraSweep(0f);
             ContextPrompt = $"点击发光光圈或按 [E] 定格美好（{pickedCount}/{TotalAnchors}）";
+        }
+
+        /// <summary>
+        /// Deterministic 5-point Catmull-Rom 270-degree aerial crane orbit evaluator at normalized time t01 (0..1).
+        /// Enforces terrain safety clearance >= 2.5m on every sample and tracks LastSweepAzimuthSpanDeg & MinSweepGroundClearance.
+        /// Safe to call directly in EditMode/PlayMode validation loops.
+        /// </summary>
+        public SweepCameraPose EvaluateSweepPoseAtNormalizedTime(float t01)
+        {
+            if (!isInitialized)
+            {
+                if (vistaForward.sqrMagnitude < 0.01f) vistaForward = Vector3.forward;
+                if (vistaRight.sqrMagnitude < 0.01f) vistaRight = Vector3.Cross(Vector3.up, vistaForward).normalized;
+                BuildCraneSplineControlPoints();
+            }
+
+            float t = Mathf.Clamp01(t01);
+            if (!hasLastSweepSample || t <= 0.0001f || t < lastSampleT01 - 0.001f)
+            {
+                ResetSweepMetrics();
+            }
+
+            // Gentle ease-in/out pacing along the 4 spline spans (5 main points P0..P4)
+            float easedT = Mathf.Lerp(t, Mathf.SmoothStep(0f, 1f, t), 0.42f);
+            Vector3 camPos = EvaluateCatmullRom5Point(easedT);
+
+            float groundY = SampleGroundHeightSafe(camPos);
+            float minSafeY = groundY + MinTerrainSafetyClearance;
+            if (camPos.y < minSafeY)
+            {
+                camPos.y = minSafeY;
+            }
+            float clearance = camPos.y - groundY;
+
+            // Track cumulative wrapped azimuth span around craneOrbitCenter
+            Vector2 relXZ = new Vector2(camPos.x - craneOrbitCenter.x, camPos.z - craneOrbitCenter.z);
+            float azimuthDeg = Mathf.Atan2(relXZ.x, relXZ.y) * Mathf.Rad2Deg;
+            if (hasLastSweepSample)
+            {
+                cumulativeAzimuthSpanDeg += Mathf.Abs(Mathf.DeltaAngle(lastSampleAzimuthDeg, azimuthDeg));
+            }
+            lastSampleAzimuthDeg = azimuthDeg;
+            lastSampleT01 = t;
+            hasLastSweepSample = true;
+
+            LastSweepAzimuthSpanDeg = cumulativeAzimuthSpanDeg;
+            trackedMinGroundClearance = Mathf.Min(trackedMinGroundClearance, clearance);
+            MinSweepGroundClearance = trackedMinGroundClearance;
+
+            // Scenic look target gracefully sweeps from the 3 Dawn Valley anchors -> Great Tree / Dusk Lake horizon -> valley vista
+            Vector3 baseVistaTarget = stoneWorldPos + vistaForward * 14.5f + Vector3.up * 2.6f;
+            Vector3 greatTreePanorama = (ctx != null && ctx.IsOpenWorld)
+                ? new Vector3(190f, stoneWorldPos.y + 5.0f, 186f)
+                : (stoneWorldPos + vistaForward * 24.0f + Vector3.up * 4.5f);
+            float panoramaWeight = Mathf.Sin(t * Mathf.PI) * 0.48f;
+            Vector3 focusTarget = Vector3.Lerp(baseVistaTarget, greatTreePanorama, panoramaWeight);
+
+            // Dynamic FOV breathing (58 deg shoulder -> 45 deg panoramic crest -> gentle exhale)
+            float crestCurve = Mathf.Sin(Mathf.Clamp01(t * 0.92f) * Mathf.PI);
+            float breathingWave = Mathf.Sin(t * Mathf.PI * 3.0f) * 1.15f;
+            float fov = Mathf.Lerp(58f, 45.5f, crestCurve) + breathingWave;
+
+            // Apply 0.9s warm slow focus zoom when a savoring anchor was just clicked
+            if (focusZoomElapsed >= 0f && focusZoomElapsed < FocusZoomDuration)
+            {
+                float z01 = focusZoomElapsed / FocusZoomDuration;
+                float zoomBell = Mathf.Sin(z01 * Mathf.PI);
+                zoomBell = zoomBell * zoomBell * (3f - 2f * zoomBell);
+                focusTarget = Vector3.Lerp(focusTarget, focusZoomTargetPos, zoomBell * 0.58f);
+                fov -= zoomBell * 5.2f;
+            }
+            fov = Mathf.Clamp(fov, 42f, 60f);
+
+            Vector3 lookDir = focusTarget - camPos;
+            if (lookDir.sqrMagnitude < 0.001f) lookDir = vistaForward;
+            Quaternion camRot = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+
+            return new SweepCameraPose
+            {
+                position = camPos,
+                rotation = camRot,
+                fov = fov,
+                groundClearance = clearance,
+                azimuthDeg = azimuthDeg
+            };
         }
 
         public void Tick(float deltaTime, bool interactPressed, GameObject clickedObject)
@@ -151,7 +286,7 @@ namespace EmoReg
                 }
                 else if (dist < 4.0f)
                 {
-                    ContextPrompt = "[E] 观景石台 · 开启「美好定格」15 秒慢环景";
+                    ContextPrompt = "[E] 观景石台 · 开启「美好定格」15 秒全景环视";
                 }
                 else
                 {
@@ -161,6 +296,7 @@ namespace EmoReg
             }
 
             sweepElapsed += deltaTime;
+            TickCinematicOverlay(deltaTime);
             UpdateCameraSweep(sweepElapsed);
 
             // 1. Direct click hit via RegulationStageController raycast
@@ -240,9 +376,9 @@ namespace EmoReg
             isActive = active;
             sweepElapsed = active ? 4.5f : 0f;
             SetAnchorsVisible(active);
+            SetCinematicOverlayVisible(active, active ? 1f : 0f);
             if (active && anchors.Count > 0)
             {
-                // Highlight first anchor as picked gold, others pulsing cyan-gold for rich visual contrast
                 anchors[0].picked = true;
                 anchors[0].pickAnim = 1f;
                 ApplyAnchorVisual(anchors[0], 0.5f);
@@ -255,6 +391,104 @@ namespace EmoReg
                 }
             }
         }
+
+        // ------------------------------------------------------------------ 5-Point Catmull-Rom Panoramic Crane
+
+        private void BuildCraneSplineControlPoints()
+        {
+            craneOrbitCenter = stoneWorldPos + vistaForward * 10.0f;
+
+            // 5 main aerial crane waypoints + 2 smooth helical phantom endpoints for C1 Catmull-Rom tangency:
+            // Sweeps ~275 deg from shoulder height (~3.2m) behind scenic stone up to 21.5..24.5m panoramic crest
+            // overlooking Dawn Valley, Central Great Tree, Dusk Lake, and horizon mountains.
+            craneControlPoints[0] = MakeCranePoint(-72f, 13.5f, 2.8f);   // Phantom P_{-1}
+            craneControlPoints[1] = MakeCranePoint(-15f, 14.0f, 3.2f);   // P0 (t=0.00): Shoulder reveal
+            craneControlPoints[2] = MakeCranePoint(55f, 22.0f, 11.8f);   // P1 (t=0.25): Rising east valley flank
+            craneControlPoints[3] = MakeCranePoint(130f, 28.0f, 21.5f);  // P2 (t=0.50): Panoramic crane apex over Great Tree
+            craneControlPoints[4] = MakeCranePoint(200f, 27.0f, 24.5f);  // P3 (t=0.75): High NW crest overlooking Dusk Lake
+            craneControlPoints[5] = MakeCranePoint(260f, 18.5f, 13.8f);  // P4 (t=1.00): Descending west flower slope arc
+            craneControlPoints[6] = MakeCranePoint(312f, 15.0f, 7.8f);   // Phantom P_5
+        }
+
+        private Vector3 MakeCranePoint(float angleDegFromBack, float radius, float heightAboveStone)
+        {
+            float rad = angleDegFromBack * Mathf.Deg2Rad;
+            Vector3 radial = (-vistaForward * Mathf.Cos(rad) + vistaRight * Mathf.Sin(rad)) * radius;
+            Vector3 pos = craneOrbitCenter + new Vector3(radial.x, 0f, radial.z);
+            pos.y = stoneWorldPos.y + heightAboveStone;
+            float safeY = SampleGroundHeightSafe(pos) + MinTerrainSafetyClearance;
+            if (pos.y < safeY) pos.y = safeY;
+            return pos;
+        }
+
+        private Vector3 EvaluateCatmullRom5Point(float t01)
+        {
+            // 4 curve spans across P0..P4 stored at indices 1..5 (with phantoms at 0 and 6)
+            float scaled = Mathf.Clamp01(t01) * 4f;
+            int seg = Mathf.Min(3, Mathf.FloorToInt(scaled));
+            float u = scaled - seg;
+
+            Vector3 p0 = craneControlPoints[seg];
+            Vector3 p1 = craneControlPoints[seg + 1];
+            Vector3 p2 = craneControlPoints[seg + 2];
+            Vector3 p3 = craneControlPoints[seg + 3];
+            return CatmullRom(p0, p1, p2, p3, u);
+        }
+
+        private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+        {
+            float t2 = t * t;
+            float t3 = t2 * t;
+            return 0.5f * (
+                (2f * p1) +
+                (-p0 + p2) * t +
+                (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
+                (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+        }
+
+        private float SampleGroundHeightSafe(Vector3 worldPos)
+        {
+            float groundY;
+            if (ctx != null && ctx.openWorldTerrain != null)
+            {
+                groundY = ctx.SampleGroundHeight(worldPos, false);
+            }
+            else
+            {
+                Terrain active = Terrain.activeTerrain;
+                if (active != null && active.terrainData != null)
+                {
+                    groundY = active.SampleHeight(worldPos) + active.transform.position.y;
+                }
+                else
+                {
+                    groundY = stoneWorldPos.y;
+                }
+            }
+
+            // Never dip near Dusk Lake water surface if over west lake basin
+            if (ctx != null && ctx.IsOpenWorld &&
+                worldPos.x > 28f && worldPos.x < 158f &&
+                worldPos.z > 130f && worldPos.z < 270f)
+            {
+                groundY = Mathf.Max(groundY, OpenWorldWaterLevel);
+            }
+
+            return groundY;
+        }
+
+        private void ResetSweepMetrics()
+        {
+            hasLastSweepSample = false;
+            lastSampleT01 = -1f;
+            lastSampleAzimuthDeg = 0f;
+            cumulativeAzimuthSpanDeg = 0f;
+            trackedMinGroundClearance = float.PositiveInfinity;
+            LastSweepAzimuthSpanDeg = 0f;
+            MinSweepGroundClearance = 0f;
+        }
+
+        // ------------------------------------------------------------------ Props, Letterbox Overlay & Particles
 
         private void BuildProps()
         {
@@ -297,10 +531,283 @@ namespace EmoReg
             SetAnchorsVisible(false);
         }
 
+        private void BuildCinematicOverlay()
+        {
+            cinematicCanvasObj = new GameObject("SavoringCinematicOverlayCanvas");
+            cinematicCanvasObj.hideFlags = HideFlags.DontSaveInEditor;
+            cinematicCanvasObj.transform.SetParent(miniGameRoot.transform, false);
+
+            Canvas canvas = cinematicCanvasObj.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 18; // Cleanly below AnimeQuestHudController (24) so HUD cards & dialogue stay crisp
+
+            CanvasScaler scaler = cinematicCanvasObj.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            // Intentionally NO GraphicRaycaster -> zero pointer blocking!
+            letterboxGroup = cinematicCanvasObj.AddComponent<CanvasGroup>();
+            letterboxGroup.alpha = 0f;
+            letterboxGroup.interactable = false;
+            letterboxGroup.blocksRaycasts = false;
+
+            Sprite topBarSprite = CreateSoftLetterboxSprite(fadeFromTop: true);
+            Sprite botBarSprite = CreateSoftLetterboxSprite(fadeFromTop: false);
+            Sprite bloomSprite = CreateGoldenShutterBloomSprite();
+
+            // 2.35:1 soft letterbox bars (~12.2% top & bottom on 16:9)
+            Color barTint = new Color(0.03f, 0.045f, 0.055f, 0.90f);
+            CreateOverlayBar(cinematicCanvasObj.transform, "LetterboxTop", new Vector2(0f, 0.878f), new Vector2(1f, 1f), topBarSprite, barTint);
+            CreateOverlayBar(cinematicCanvasObj.transform, "LetterboxBottom", new Vector2(0f, 0f), new Vector2(1f, 0.122f), botBarSprite, barTint);
+
+            // Delicate warm-gold cinematic trim lines along the letterbox edge
+            Color goldLine = new Color(0.95f, 0.82f, 0.48f, 0.28f);
+            CreateOverlayBar(cinematicCanvasObj.transform, "TrimTop", new Vector2(0.08f, 0.878f), new Vector2(0.92f, 0.880f), null, goldLine);
+            CreateOverlayBar(cinematicCanvasObj.transform, "TrimBottom", new Vector2(0.08f, 0.120f), new Vector2(0.92f, 0.122f), null, goldLine);
+
+            // Full-screen warm golden shutter-bloom pulse image (alpha=0 at rest)
+            GameObject bloomGo = new GameObject("ShutterGoldenBloom", typeof(RectTransform), typeof(Image));
+            bloomGo.transform.SetParent(cinematicCanvasObj.transform, false);
+            RectTransform brt = bloomGo.GetComponent<RectTransform>();
+            brt.anchorMin = Vector2.zero;
+            brt.anchorMax = Vector2.one;
+            brt.offsetMin = Vector2.zero;
+            brt.offsetMax = Vector2.zero;
+            shutterBloomImage = bloomGo.GetComponent<Image>();
+            shutterBloomImage.sprite = bloomSprite;
+            shutterBloomImage.color = new Color(1.00f, 0.90f, 0.62f, 0f);
+            shutterBloomImage.raycastTarget = false;
+
+            cinematicCanvasObj.SetActive(false);
+        }
+
+        private void BuildPetalSwirlBurst()
+        {
+            GameObject psGo = new GameObject("SavorPetalSwirlBurst");
+            psGo.transform.SetParent(miniGameRoot.transform, false);
+            psGo.transform.position = stoneWorldPos + Vector3.up * 1.5f;
+
+            petalBurstSystem = psGo.AddComponent<ParticleSystem>();
+            petalBurstSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = petalBurstSystem.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.duration = 1.6f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.3f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.1f, 2.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.11f, 0.22f);
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(1.00f, 0.88f, 0.56f, 0.94f),
+                new Color(1.00f, 0.80f, 0.88f, 0.92f));
+            main.maxParticles = 96;
+
+            var emission = petalBurstSystem.emission;
+            emission.enabled = false;
+
+            var shape = petalBurstSystem.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.85f;
+
+            var vel = petalBurstSystem.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.Local;
+            vel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.7f, 1.8f);
+            vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.orbitalY = new ParticleSystem.MinMaxCurve(2.4f, 3.8f);
+            vel.orbitalZ = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+            var colOverLife = petalBurstSystem.colorOverLifetime;
+            colOverLife.enabled = true;
+            Gradient grad = new Gradient();
+            grad.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(1.00f, 0.96f, 0.78f), 0f),
+                    new GradientColorKey(new Color(1.00f, 0.82f, 0.86f), 0.6f),
+                    new GradientColorKey(new Color(1.00f, 0.90f, 0.56f), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f),
+                    new GradientAlphaKey(0.92f, 0.18f),
+                    new GradientAlphaKey(0.75f, 0.72f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            colOverLife.color = new ParticleSystem.MinMaxGradient(grad);
+
+            Texture2D petalTex = CreateSoftPetalTexture();
+            Shader psShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (psShader == null) psShader = Shader.Find("Sprites/Default");
+            Material pMat = new Material(psShader) { name = "M_SavorPetalSwirl" };
+            if (pMat.HasProperty("_BaseMap")) pMat.SetTexture("_BaseMap", petalTex);
+            if (pMat.HasProperty("_BaseColor")) pMat.SetColor("_BaseColor", Color.white);
+            if (pMat.HasProperty("_Surface")) pMat.SetFloat("_Surface", 1f);
+            if (pMat.HasProperty("_SrcBlend")) pMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (pMat.HasProperty("_DstBlend")) pMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (pMat.HasProperty("_ZWrite")) pMat.SetFloat("_ZWrite", 0f);
+            pMat.renderQueue = (int)RenderQueue.Transparent;
+            ownedMaterials.Add(pMat);
+
+            ParticleSystemRenderer pr = petalBurstSystem.GetComponent<ParticleSystemRenderer>();
+            pr.sharedMaterial = pMat;
+            pr.shadowCastingMode = ShadowCastingMode.Off;
+            pr.receiveShadows = false;
+        }
+
+        private void EmitPetalSwirlAt(Vector3 worldPos)
+        {
+            if (petalBurstSystem == null) return;
+            petalBurstSystem.transform.position = worldPos;
+            petalBurstSystem.Emit(28);
+        }
+
+        private void SetCinematicOverlayVisible(bool visible, float alpha)
+        {
+            if (cinematicCanvasObj == null) return;
+            cinematicCanvasObj.SetActive(visible);
+            letterboxAlpha = Mathf.Clamp01(alpha);
+            if (letterboxGroup != null)
+            {
+                letterboxGroup.alpha = letterboxAlpha;
+            }
+            if (!visible && shutterBloomImage != null)
+            {
+                shutterBloomImage.color = new Color(1.00f, 0.90f, 0.62f, 0f);
+            }
+        }
+
+        private void TickCinematicOverlay(float dt)
+        {
+            if (cinematicCanvasObj == null || !cinematicCanvasObj.activeSelf) return;
+
+            float remain = Mathf.Max(0f, SweepDurationSeconds - sweepElapsed);
+            float targetLetterbox = (remain < 0.7f) ? Mathf.Clamp01(remain / 0.7f) : 1f;
+            letterboxAlpha = Mathf.MoveTowards(letterboxAlpha, targetLetterbox, dt * 1.65f);
+            if (letterboxGroup != null)
+            {
+                letterboxGroup.alpha = letterboxAlpha;
+            }
+
+            if (focusZoomElapsed >= 0f)
+            {
+                focusZoomElapsed += dt;
+                float z01 = Mathf.Clamp01(focusZoomElapsed / FocusZoomDuration);
+                // Warm golden shutter-bloom flash peaks smoothly at ~22% then softens away gracefully
+                float rise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(z01 / 0.22f));
+                float decay = Mathf.SmoothStep(1f, 0f, Mathf.Clamp01((z01 - 0.18f) / 0.82f));
+                float bloomAlpha = rise * decay * 0.34f;
+                if (shutterBloomImage != null)
+                {
+                    shutterBloomImage.color = new Color(1.00f, 0.90f, 0.62f, bloomAlpha);
+                }
+
+                if (focusZoomElapsed >= FocusZoomDuration)
+                {
+                    focusZoomElapsed = -1f;
+                    if (shutterBloomImage != null)
+                    {
+                        shutterBloomImage.color = new Color(1.00f, 0.90f, 0.62f, 0f);
+                    }
+                }
+            }
+        }
+
+        private static void CreateOverlayBar(Transform parent, string barName, Vector2 anchorMin, Vector2 anchorMax, Sprite sprite, Color tint)
+        {
+            GameObject go = new GameObject(barName, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            Image img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.color = tint;
+            img.raycastTarget = false;
+        }
+
+        private Sprite CreateSoftLetterboxSprite(bool fadeFromTop)
+        {
+            const int h = 32;
+            Texture2D tex = new Texture2D(2, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < h; y++)
+            {
+                float v = y / (float)(h - 1);
+                // Soft inner feather (~22% edge) while keeping outer letterbox solid
+                float edge = fadeFromTop ? v : (1f - v);
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(edge / 0.24f));
+                Color c = new Color(1f, 1f, 1f, a);
+                tex.SetPixel(0, y, c);
+                tex.SetPixel(1, y, c);
+            }
+            tex.Apply();
+            ownedTextures.Add(tex);
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, 2, h), new Vector2(0.5f, 0.5f));
+            ownedSprites.Add(sp);
+            return sp;
+        }
+
+        private Sprite CreateGoldenShutterBloomSprite()
+        {
+            const int sz = 48;
+            Texture2D tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            float half = (sz - 1) * 0.5f;
+            for (int y = 0; y < sz; y++)
+            {
+                for (int x = 0; x < sz; x++)
+                {
+                    float nx = (x - half) / half;
+                    float ny = (y - half) / half;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    // Warm sunlit center shimmer + gentle golden vignette glow
+                    float centerGlow = Mathf.Pow(Mathf.Clamp01(1f - d * 0.72f), 1.6f) * 0.75f;
+                    float rimWarmth = Mathf.SmoothStep(0.35f, 1.15f, d) * 0.45f;
+                    float a = Mathf.Clamp01(centerGlow + rimWarmth);
+                    tex.SetPixel(x, y, new Color(1f, 0.96f, 0.84f, a));
+                }
+            }
+            tex.Apply();
+            ownedTextures.Add(tex);
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, sz, sz), new Vector2(0.5f, 0.5f));
+            ownedSprites.Add(sp);
+            return sp;
+        }
+
+        private Texture2D CreateSoftPetalTexture()
+        {
+            const int sz = 24;
+            Texture2D tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            float half = (sz - 1) * 0.5f;
+            for (int y = 0; y < sz; y++)
+            {
+                float ny = (y - half) / half;
+                for (int x = 0; x < sz; x++)
+                {
+                    float nx = (x - half) / half;
+                    float widthScale = Mathf.Lerp(0.55f, 1.05f, Mathf.Clamp01((ny + 1f) * 0.5f));
+                    float ex = nx / Mathf.Max(0.25f, widthScale * 0.68f);
+                    float d = Mathf.Sqrt(ex * ex + ny * ny);
+                    float a = Mathf.SmoothStep(1f, 0.22f, d);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply();
+            ownedTextures.Add(tex);
+            return tex;
+        }
+
         private Vector3 ComputeAnchorWorldPos(Vector3 horizontalOffset, float heightAboveGround)
         {
             Vector3 probe = stoneWorldPos + new Vector3(horizontalOffset.x, 0f, horizontalOffset.z);
-            float groundY = ctx != null ? ctx.SampleGroundHeight(probe, false) : stoneWorldPos.y;
+            float groundY = SampleGroundHeightSafe(probe);
             return new Vector3(probe.x, groundY + heightAboveGround, probe.z);
         }
 
@@ -386,7 +893,7 @@ namespace EmoReg
             if (cam == null) return;
 
             int bestIdx = -1;
-            float bestPixels = 120f;
+            float bestPixels = 135f;
             for (int i = 0; i < anchors.Count; i++)
             {
                 if (anchors[i].picked) continue;
@@ -429,6 +936,11 @@ namespace EmoReg
             anchor.pickAnim = 0.01f;
             pickedCount++;
 
+            // Trigger 0.9s warm slow focus zoom + golden shutter-bloom + petal swirl burst
+            focusZoomElapsed = 0f;
+            focusZoomTargetPos = anchor.worldPos;
+            EmitPetalSwirlAt(anchor.worldPos);
+
             ApplyAnchorVisual(anchor, animClock);
 
             Vector3 fromPos = ctx != null && ctx.playerTransform != null
@@ -448,7 +960,9 @@ namespace EmoReg
             if (isCompleted) return;
             isActive = false;
             isCompleted = true;
+            focusZoomElapsed = -1f;
             StopScenicMusic();
+            SetCinematicOverlayVisible(false, 0f);
             ctx?.cameraController?.ClearCameraOverride();
             ctx?.flowerFairy?.Celebrate();
             ctx?.PlaySoftChime?.Invoke();
@@ -459,18 +973,9 @@ namespace EmoReg
 
         private void UpdateCameraSweep(float elapsed)
         {
-            if (ctx == null || ctx.cameraController == null) return;
-
             float t = Mathf.Clamp01(elapsed / SweepDurationSeconds);
-            float sweepAngle = Mathf.Lerp(-16f, 16f, Mathf.SmoothStep(0f, 1f, t));
-            Vector3 rotatedBack = Quaternion.Euler(0f, sweepAngle, 0f) * (-vistaForward * 4.5f);
-            Vector3 camPos = stoneWorldPos + rotatedBack + Vector3.up * (3.1f + Mathf.Sin(t * Mathf.PI) * 1.2f);
-            float minGroundY = ctx.SampleGroundHeight(camPos, false) + 1.8f;
-            if (camPos.y < minGroundY) camPos.y = minGroundY;
-
-            Vector3 focusTarget = stoneWorldPos + vistaForward * 14.5f + Vector3.up * 2.8f;
-            Quaternion camRot = Quaternion.LookRotation((focusTarget - camPos).normalized);
-            ctx.cameraController.SetCameraOverride(camPos, camRot, 56f);
+            SweepCameraPose pose = EvaluateSweepPoseAtNormalizedTime(t);
+            ctx?.cameraController?.SetCameraOverride(pose.position, pose.rotation, pose.fov);
         }
 
         private void AnimateAnchors(float dt)
@@ -616,18 +1121,26 @@ namespace EmoReg
             {
                 ctx?.cameraController?.ClearCameraOverride();
             }
+            SetCinematicOverlayVisible(false, 0f);
             if (miniGameRoot != null)
             {
                 SafeDestroy(miniGameRoot);
                 miniGameRoot = null;
             }
-            for (int i = 0; i < ownedMaterials.Count; i++)
-            {
-                SafeDestroy(ownedMaterials[i]);
-            }
+            for (int i = 0; i < ownedSprites.Count; i++) SafeDestroy(ownedSprites[i]);
+            ownedSprites.Clear();
+            for (int i = 0; i < ownedTextures.Count; i++) SafeDestroy(ownedTextures[i]);
+            ownedTextures.Clear();
+            for (int i = 0; i < ownedMaterials.Count; i++) SafeDestroy(ownedMaterials[i]);
             ownedMaterials.Clear();
+
             anchors.Clear();
             scenicStoneObj = null;
+            cinematicCanvasObj = null;
+            letterboxGroup = null;
+            shutterBloomImage = null;
+            petalBurstSystem = null;
+            focusZoomElapsed = -1f;
             isInitialized = false;
             isActive = false;
         }

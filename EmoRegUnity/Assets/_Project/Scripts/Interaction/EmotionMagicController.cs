@@ -65,6 +65,7 @@ namespace EmoReg
         private FlowerFairyController flowerFairy;
         private IRegulationKernel activeKernel;
         private MainQuestDirector mainQuestDirector;
+        private MagicWorldInteractables worldInteractables;
         private Action<string, string, string> logEvent;
         private Action playSoftChime;
 
@@ -76,6 +77,7 @@ namespace EmoReg
         private bool glideRequested;
         private bool wasGlidingLastFrame;
         private bool lastVfxWingsActive;
+        private float skimWakeTimer;
 
         private readonly float[] slotPulseRemaining = new float[SlotCount];
         private static readonly float[] SlotPulseDurations = { 0.60f, 0.75f, 0.85f, 0.60f };
@@ -103,6 +105,7 @@ namespace EmoReg
             flowerFairy = fairy;
             activeKernel = kernel;
             mainQuestDirector = kernel as MainQuestDirector;
+            worldInteractables = mainQuestDirector != null ? mainQuestDirector.WorldInteractables : null;
             logEvent = logCallback;
             playSoftChime = softChimeCallback;
 
@@ -118,6 +121,7 @@ namespace EmoReg
             wasGlidingLastFrame = false;
             IsGlideWingsActive = false;
             lastVfxWingsActive = false;
+            skimWakeTimer = 0f;
 
             for (int i = 0; i < SlotCount; i++)
             {
@@ -137,12 +141,25 @@ namespace EmoReg
             if (kernel is MainQuestDirector director)
             {
                 mainQuestDirector = director;
+                if (director.WorldInteractables != null)
+                {
+                    worldInteractables = director.WorldInteractables;
+                }
             }
         }
 
         public void SetMainQuestDirector(MainQuestDirector director)
         {
             mainQuestDirector = director;
+            if (director != null && director.WorldInteractables != null)
+            {
+                worldInteractables = director.WorldInteractables;
+            }
+        }
+
+        public void SetWorldInteractables(MagicWorldInteractables interactables)
+        {
+            worldInteractables = interactables;
         }
 
         public float GetSlotPulse01(int slotIndex)
@@ -239,6 +256,8 @@ namespace EmoReg
             {
                 vfxRig.SetBreathSanctuaryActive(false, 0f);
                 vfxRig.SetGlideWingsActive(false);
+                vfxRig.SetLowSkimmingVfxState(false, false, 0f);
+                vfxRig.SetGlideBankAngle(0f);
             }
         }
 
@@ -255,6 +274,7 @@ namespace EmoReg
 
             PollKeyboardInput();
             UpdateBreathSanctuarySync(dt);
+            SyncBreathWorldInteractables(dt);
             UpdateGlideWingsSync();
         }
 
@@ -299,6 +319,14 @@ namespace EmoReg
                 targetPos = lightPos;
                 targetKind = "echo_or_firefly";
             }
+            else if (ResolveWorldInteractables() is MagicWorldInteractables worldItems &&
+                     !worldItems.IsSuppressedForControl &&
+                     worldItems.TryTriggerAt(EmotionMagicSlot.LuminaDraw, playerPos, 20f, out string worldStory, out Vector3 worldHitPos))
+            {
+                targetPos = worldHitPos;
+                targetKind = "magic_world_crystal";
+                DeliverWorldMicroStory(FairyMood.Smile, worldStory, "magic_world_lumina");
+            }
             else if (flowerFairy != null)
             {
                 targetPos = flowerFairy.transform.position + Vector3.up * 0.15f;
@@ -312,6 +340,7 @@ namespace EmoReg
             }
 
             vfxRig?.PlayLuminaDraw(fromPos, targetPos);
+            FoliageInteractionBridge.Instance?.RecordWakeSample(targetPos, 2.4f, 0.72f);
             flowerFairy?.Celebrate();
             playSoftChime?.Invoke();
             logEvent?.Invoke("magic_lumina_draw", targetKind, $"dist={Vector3.Distance(fromPos, targetPos):F1}");
@@ -366,6 +395,14 @@ namespace EmoReg
             else if (activeKernel is FogClearKernel fogKernel)
             {
                 clearedFog = fogKernel.ClearFogWithinRadius(origin, 12f);
+            }
+
+            MagicWorldInteractables worldItems = ResolveWorldInteractables();
+            if (worldItems != null && !worldItems.IsSuppressedForControl &&
+                worldItems.TryTriggerAt(EmotionMagicSlot.ZephyrBloom, origin, 18f, out string zephyrStory, out Vector3 zephyrHitPos))
+            {
+                DeliverWorldMicroStory(FairyMood.Smile, zephyrStory, "magic_world_zephyr");
+                FoliageInteractionBridge.Instance?.RecordWakeSample(zephyrHitPos, 3.0f, 0.85f);
             }
 
             flowerFairy?.Celebrate();
@@ -457,9 +494,23 @@ namespace EmoReg
             vfxRig?.UpdateBreathPhase(CurrentBreathPhase);
         }
 
+        private void SyncBreathWorldInteractables(float dt)
+        {
+            MagicWorldInteractables worldItems = ResolveWorldInteractables();
+            if (worldItems != null && !worldItems.IsSuppressedForControl)
+            {
+                worldItems.TickBreathResonance(IsBreathSanctuaryActive, GetPlayerPosition(), CurrentBreathPhase, dt);
+            }
+        }
+
         private void UpdateGlideWingsSync()
         {
-            if (playerMotor == null) return;
+            if (playerMotor == null)
+            {
+                vfxRig?.SetLowSkimmingVfxState(false, false, 0f);
+                vfxRig?.SetGlideBankAngle(0f);
+                return;
+            }
 
             bool motorGliding = playerMotor.IsGliding;
             if (wasGlidingLastFrame && !motorGliding && playerMotor.IsGrounded)
@@ -482,6 +533,54 @@ namespace EmoReg
                 lastVfxWingsActive = shouldShowWings;
                 vfxRig?.SetGlideWingsActive(shouldShowWings);
             }
+
+            // Sync wing bank roll, low-skimming petal/mist VFX, and grass wake while gliding low
+            bool isLowSkim = motorGliding && playerMotor.IsLowSkimming;
+            float speed01 = Mathf.Clamp01(playerMotor.HorizontalVelocity.magnitude / Mathf.Max(0.5f, playerMotor.glideSpeed));
+            Vector3 pPos = GetPlayerPosition();
+            bool overWater = isLowSkim && IsOverDuskLakeWater(pPos, playerMotor.waterLevel);
+
+            vfxRig?.SetGlideBankAngle(motorGliding ? playerMotor.CurrentBankAngle : 0f);
+            vfxRig?.SetLowSkimmingVfxState(isLowSkim, overWater, speed01);
+
+            if (isLowSkim)
+            {
+                skimWakeTimer -= Time.deltaTime;
+                if (skimWakeTimer <= 0f)
+                {
+                    skimWakeTimer = 0.08f;
+                    FoliageInteractionBridge.Instance?.RecordWakeSample(pPos, 2.8f, Mathf.Lerp(0.65f, 1.15f, speed01));
+                }
+            }
+            else
+            {
+                skimWakeTimer = 0f;
+            }
+        }
+
+        private MagicWorldInteractables ResolveWorldInteractables()
+        {
+            if (worldInteractables != null) return worldInteractables;
+            if (mainQuestDirector != null && mainQuestDirector.WorldInteractables != null)
+            {
+                worldInteractables = mainQuestDirector.WorldInteractables;
+            }
+            return worldInteractables;
+        }
+
+        private void DeliverWorldMicroStory(FairyMood mood, string storyLine, string tag)
+        {
+            if (string.IsNullOrWhiteSpace(storyLine)) return;
+            mainQuestDirector?.DeliverMagicWorldMicroStory(mood, storyLine, tag);
+        }
+
+        private static bool IsOverDuskLakeWater(Vector3 pos, float waterLevel)
+        {
+            if (pos.x <= 25f || pos.x >= 158f || pos.z <= 130f || pos.z >= 270f) return false;
+            Terrain activeTerrain = Terrain.activeTerrain;
+            if (activeTerrain == null || activeTerrain.terrainData == null) return false;
+            float terrainY = activeTerrain.SampleHeight(pos) + activeTerrain.transform.position.y;
+            return terrainY < waterLevel + 0.15f;
         }
 
         private Vector3 GetPlayerPosition()

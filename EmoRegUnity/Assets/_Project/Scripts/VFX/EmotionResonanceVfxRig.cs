@@ -61,6 +61,7 @@ namespace EmoReg
 
         private readonly List<Mesh> ownedMeshes = new List<Mesh>();
         private readonly List<Material> ownedMaterials = new List<Material>();
+        private readonly List<Texture2D> ownedTextures = new List<Texture2D>();
         private readonly List<GameObject> ownedObjects = new List<GameObject>();
         private readonly List<LuminaArcInstance> luminaArcs = new List<LuminaArcInstance>();
 
@@ -79,12 +80,26 @@ namespace EmoReg
         private Material runeRingMaterial;
         private Material runeCollarMaterial;
 
-        // Glide wings hierarchy
+        // Glide wings hierarchy & twin wingtip wake trails
         private GameObject glideWingsRoot;
         private Transform leftWingPivot;
         private Transform rightWingPivot;
+        private TrailRenderer leftWingTipTrail;
+        private TrailRenderer rightWingTipTrail;
         private Material wingPrimaryMaterial;
         private Material wingAccentMaterial;
+        private Material wingTrailMaterial;
+
+        // Low-skimming flight VFX (meadow petal pickup + Dusk Lake mist spray)
+        private GameObject lowSkimRoot;
+        private ParticleSystem lowSkimPetalSystem;
+        private ParticleSystem lowSkimLakeMistSystem;
+        private bool lowSkimActive;
+        private bool lowSkimOverWater;
+        private float lowSkimSpeed01;
+        private float glideBankAngleDeg;
+        private Vector3 lastTrailAnchorPos;
+        private bool hasLastTrailAnchorPos;
 
         // Zephyr Bloom hierarchy (world space)
         private GameObject zephyrRingRoot;
@@ -111,6 +126,8 @@ namespace EmoReg
         public bool IsBreathSanctuaryActive => breathSanctuaryActive;
         public bool IsGlideWingsActive => glideWingsActive;
         public float CurrentBreathPhase => breathPhase01;
+        public bool IsLowSkimmingVfxActive => lowSkimActive;
+        public bool IsLowSkimmingOverWater => lowSkimOverWater;
 
         public void Initialize(Transform playerRoot, Transform staffTip = null)
         {
@@ -220,6 +237,12 @@ namespace EmoReg
             EnsureBuilt();
             glideWingsActive = active;
 
+            if (!active)
+            {
+                SetLowSkimmingVfxState(false, false, 0f);
+                SetWingtipTrailsEmitting(false, clear: true);
+            }
+
             if (!Application.isPlaying)
             {
                 wingsCurrentOpacity = active ? 1f : 0f;
@@ -230,6 +253,26 @@ namespace EmoReg
                 glideWingsRoot.SetActive(true);
                 ApplyGlideWingsVisuals(Time.time);
             }
+        }
+
+        /// <summary>
+        /// Drives meadow flower-petal pickup particles or Dusk Lake mist spray when low-skimming during Sylva Glide.
+        /// </summary>
+        public void SetLowSkimmingVfxState(bool active, bool overWater, float speed01)
+        {
+            EnsureBuilt();
+            lowSkimActive = active;
+            lowSkimOverWater = active && overWater;
+            lowSkimSpeed01 = Mathf.Clamp01(speed01);
+            ApplyLowSkimmingVisuals();
+        }
+
+        /// <summary>
+        /// Gently tilts the light-wings rig to follow ThirdPersonMotor.CurrentBankAngle during sweeping turns.
+        /// </summary>
+        public void SetGlideBankAngle(float bankAngleDeg)
+        {
+            glideBankAngleDeg = Mathf.Clamp(bankAngleDeg, -32f, 32f);
         }
 
         /// <summary>
@@ -319,7 +362,23 @@ namespace EmoReg
             if (wingsCurrentOpacity > 0.001f)
                 ApplyGlideWingsVisuals(time);
             else if (glideWingsRoot != null && glideWingsRoot.activeSelf)
+            {
+                SetWingtipTrailsEmitting(false, clear: true);
                 glideWingsRoot.SetActive(false);
+            }
+
+            // Guard twin wingtip trails against teleport leaps
+            if (followRoot != null)
+            {
+                Vector3 curPos = followRoot.position;
+                if (hasLastTrailAnchorPos && (curPos - lastTrailAnchorPos).sqrMagnitude > 25f)
+                {
+                    if (leftWingTipTrail != null) leftWingTipTrail.Clear();
+                    if (rightWingTipTrail != null) rightWingTipTrail.Clear();
+                }
+                lastTrailAnchorPos = curPos;
+                hasLastTrailAnchorPos = true;
+            }
 
             // 3. Expanding Zephyr Bloom shockwave ring
             if (zephyrPlaying && !zephyrShowcaseLocked)
@@ -372,6 +431,10 @@ namespace EmoReg
                 SafeDestroy(ownedMaterials[i]);
             ownedMaterials.Clear();
 
+            for (int i = 0; i < ownedTextures.Count; i++)
+                SafeDestroy(ownedTextures[i]);
+            ownedTextures.Clear();
+
             luminaArcs.Clear();
             built = false;
         }
@@ -392,6 +455,7 @@ namespace EmoReg
             BuildMaterials(domeShader, ribbonShader, runeShader);
             BuildSanctuaryRig();
             BuildGlideWingsRig();
+            BuildLowSkimmingVfxRig();
             BuildWorldEffectsRig(ribbonShader, unlitShader);
 
             built = true;
@@ -401,6 +465,7 @@ namespace EmoReg
             sanctuaryRoot.SetActive(false);
             glideWingsRoot.SetActive(false);
             zephyrRingRoot.SetActive(false);
+            ApplyLowSkimmingVisuals();
         }
 
         private void BindHierarchyParents()
@@ -421,6 +486,14 @@ namespace EmoReg
                 glideWingsRoot.transform.localPosition = wingsLocalOffset;
                 glideWingsRoot.transform.localRotation = Quaternion.identity;
                 glideWingsRoot.transform.localScale = Vector3.one;
+            }
+
+            if (lowSkimRoot != null)
+            {
+                lowSkimRoot.transform.SetParent(anchor, false);
+                lowSkimRoot.transform.localPosition = Vector3.zero;
+                lowSkimRoot.transform.localRotation = Quaternion.identity;
+                lowSkimRoot.transform.localScale = Vector3.one;
             }
         }
 
@@ -552,6 +625,254 @@ namespace EmoReg
             AttachMeshRenderer(rightPrimaryGo, rightPrimaryMesh, wingPrimaryMaterial);
             GameObject rightAccentGo = CreateOwnedObject("GoldFiligree", rightWingPivot);
             AttachMeshRenderer(rightAccentGo, rightAccentMesh, wingAccentMaterial);
+
+            // Twin wingtip glowing wake trails (using EmoReg/EnergyRibbonURP for vertex-color + luminous core spine)
+            Shader trailShader = FindShaderSafe("EmoReg/EnergyRibbonURP");
+            wingTrailMaterial = CreateOwnedMaterial(trailShader, "M_Vfx_WingtipWakeTrail");
+            SetMaterialColor(wingTrailMaterial, ColorId, new Color(0.55f, 0.98f, 1.00f, 1f) * 1.35f);
+            SetMaterialColor(wingTrailMaterial, CoreTintId, new Color(0.96f, 1.00f, 0.94f, 1f) * 1.50f);
+            SetMaterialFloat(wingTrailMaterial, FlowSpeedId, 1.65f);
+            SetMaterialFloat(wingTrailMaterial, OpacityId, 0.95f);
+            SetMaterialFloat(wingTrailMaterial, EdgeSoftnessId, 0.55f);
+            SetMaterialFloat(wingTrailMaterial, LoopUvId, 1f);
+
+            leftWingTipTrail = BuildWingtipTrail("WingTipTrail_Left", leftWingPivot, new Vector3(-1.46f, 0.72f, -0.48f));
+            rightWingTipTrail = BuildWingtipTrail("WingTipTrail_Right", rightWingPivot, new Vector3(1.46f, 0.72f, -0.48f));
+        }
+
+        private TrailRenderer BuildWingtipTrail(string trailName, Transform parent, Vector3 tipLocalPos)
+        {
+            GameObject go = CreateOwnedObject(trailName, parent);
+            go.transform.localPosition = tipLocalPos;
+
+            TrailRenderer tr = go.AddComponent<TrailRenderer>();
+            tr.time = 0.68f;
+            tr.minVertexDistance = 0.08f;
+            tr.autodestruct = false;
+            tr.numCapVertices = 3;
+            tr.numCornerVertices = 2;
+            tr.textureMode = LineTextureMode.Stretch;
+            tr.widthMultiplier = 0.16f;
+            tr.widthCurve = new AnimationCurve(
+                new Keyframe(0f, 1.0f),
+                new Keyframe(0.45f, 0.52f),
+                new Keyframe(1.0f, 0.02f));
+
+            Gradient grad = new Gradient();
+            grad.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(0.48f, 0.98f, 1.00f), 0f),
+                    new GradientColorKey(new Color(1.00f, 0.88f, 0.56f), 0.55f),
+                    new GradientColorKey(new Color(0.68f, 0.96f, 1.00f), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0.84f, 0f),
+                    new GradientAlphaKey(0.46f, 0.52f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            tr.colorGradient = grad;
+            tr.sharedMaterial = wingTrailMaterial;
+            tr.shadowCastingMode = ShadowCastingMode.Off;
+            tr.receiveShadows = false;
+            tr.lightProbeUsage = LightProbeUsage.Off;
+            tr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            tr.emitting = false;
+            return tr;
+        }
+
+        private void BuildLowSkimmingVfxRig()
+        {
+            lowSkimRoot = CreateOwnedObject("Vfx_LowSkimEffectsRoot", followRoot);
+
+            Shader psShader = FindShaderSafe("Universal Render Pipeline/Particles/Unlit");
+
+            // 1. Low-skimming meadow flower petal pickup particles
+            Texture2D petalTex = CreateProceduralPetalTexture(24);
+            ownedTextures.Add(petalTex);
+            Material petalMat = CreateOwnedMaterial(psShader, "M_Vfx_LowSkimPetals");
+            if (petalMat.HasProperty("_BaseMap")) petalMat.SetTexture("_BaseMap", petalTex);
+            SetMaterialColor(petalMat, BaseColorId, Color.white);
+            if (petalMat.HasProperty("_Surface")) petalMat.SetFloat("_Surface", 1f);
+            if (petalMat.HasProperty("_SrcBlend")) petalMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (petalMat.HasProperty("_DstBlend")) petalMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (petalMat.HasProperty("_ZWrite")) petalMat.SetFloat("_ZWrite", 0f);
+            petalMat.renderQueue = (int)RenderQueue.Transparent;
+
+            GameObject petalGo = CreateOwnedObject("LowSkimPetalPickup", lowSkimRoot.transform);
+            petalGo.transform.localPosition = new Vector3(0f, 0.28f, 0.05f);
+            lowSkimPetalSystem = petalGo.AddComponent<ParticleSystem>();
+            lowSkimPetalSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var pMain = lowSkimPetalSystem.main;
+            pMain.simulationSpace = ParticleSystemSimulationSpace.World;
+            pMain.loop = true;
+            pMain.playOnAwake = false;
+            pMain.startLifetime = new ParticleSystem.MinMaxCurve(1.05f, 1.65f);
+            pMain.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 2.5f);
+            pMain.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.18f);
+            pMain.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(1.00f, 0.78f, 0.86f, 0.94f),
+                new Color(1.00f, 0.90f, 0.56f, 0.92f));
+            pMain.maxParticles = 96;
+
+            var pEmission = lowSkimPetalSystem.emission;
+            pEmission.enabled = false;
+            pEmission.rateOverTime = 0f;
+
+            var pShape = lowSkimPetalSystem.shape;
+            pShape.shapeType = ParticleSystemShapeType.Circle;
+            pShape.radius = 1.15f;
+            pShape.rotation = new Vector3(-90f, 0f, 0f);
+
+            var pVel = lowSkimPetalSystem.velocityOverLifetime;
+            pVel.enabled = true;
+            pVel.space = ParticleSystemSimulationSpace.Local;
+            pVel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
+            pVel.y = new ParticleSystem.MinMaxCurve(0.8f, 2.0f);
+            pVel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+            pVel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f);
+            pVel.orbitalY = new ParticleSystem.MinMaxCurve(1.6f, 3.0f);
+            pVel.orbitalZ = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+            var pPr = lowSkimPetalSystem.GetComponent<ParticleSystemRenderer>();
+            pPr.sharedMaterial = petalMat;
+            pPr.shadowCastingMode = ShadowCastingMode.Off;
+            pPr.receiveShadows = false;
+
+            // 2. Low-skimming Dusk Lake mist spray
+            Texture2D mistTex = CreateProceduralMistTexture(24);
+            ownedTextures.Add(mistTex);
+            Material mistMat = CreateOwnedMaterial(psShader, "M_Vfx_LowSkimLakeMist");
+            if (mistMat.HasProperty("_BaseMap")) mistMat.SetTexture("_BaseMap", mistTex);
+            SetMaterialColor(mistMat, BaseColorId, new Color(0.84f, 0.98f, 1.00f, 0.72f));
+            if (mistMat.HasProperty("_Surface")) mistMat.SetFloat("_Surface", 1f);
+            if (mistMat.HasProperty("_SrcBlend")) mistMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (mistMat.HasProperty("_DstBlend")) mistMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (mistMat.HasProperty("_ZWrite")) mistMat.SetFloat("_ZWrite", 0f);
+            mistMat.renderQueue = (int)RenderQueue.Transparent;
+
+            GameObject mistGo = CreateOwnedObject("LowSkimLakeMist", lowSkimRoot.transform);
+            mistGo.transform.localPosition = new Vector3(0f, 0.16f, -0.20f);
+            lowSkimLakeMistSystem = mistGo.AddComponent<ParticleSystem>();
+            lowSkimLakeMistSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var mMain = lowSkimLakeMistSystem.main;
+            mMain.simulationSpace = ParticleSystemSimulationSpace.World;
+            mMain.loop = true;
+            mMain.playOnAwake = false;
+            mMain.startLifetime = new ParticleSystem.MinMaxCurve(0.75f, 1.30f);
+            mMain.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 3.1f);
+            mMain.startSize = new ParticleSystem.MinMaxCurve(0.24f, 0.56f);
+            mMain.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(0.78f, 0.97f, 1.00f, 0.65f),
+                new Color(0.98f, 1.00f, 1.00f, 0.52f));
+            mMain.maxParticles = 96;
+
+            var mEmission = lowSkimLakeMistSystem.emission;
+            mEmission.enabled = false;
+            mEmission.rateOverTime = 0f;
+
+            var mShape = lowSkimLakeMistSystem.shape;
+            mShape.shapeType = ParticleSystemShapeType.Cone;
+            mShape.angle = 36f;
+            mShape.radius = 0.62f;
+            mShape.rotation = new Vector3(-28f, 180f, 0f);
+
+            var mSize = lowSkimLakeMistSystem.sizeOverLifetime;
+            mSize.enabled = true;
+            mSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(1f, 1.45f)));
+
+            var mCol = lowSkimLakeMistSystem.colorOverLifetime;
+            mCol.enabled = true;
+            Gradient mGrad = new Gradient();
+            mGrad.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.84f, 0.98f, 1f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.68f, 0.18f), new GradientAlphaKey(0f, 1f) });
+            mCol.color = new ParticleSystem.MinMaxGradient(mGrad);
+
+            var mPr = lowSkimLakeMistSystem.GetComponent<ParticleSystemRenderer>();
+            mPr.sharedMaterial = mistMat;
+            mPr.shadowCastingMode = ShadowCastingMode.Off;
+            mPr.receiveShadows = false;
+        }
+
+        private void ApplyLowSkimmingVisuals()
+        {
+            if (lowSkimPetalSystem != null)
+            {
+                bool emitPetals = lowSkimActive && !lowSkimOverWater;
+                var em = lowSkimPetalSystem.emission;
+                em.enabled = emitPetals;
+                em.rateOverTime = emitPetals ? Mathf.Lerp(14f, 40f, lowSkimSpeed01) : 0f;
+                if (emitPetals && !lowSkimPetalSystem.isPlaying) lowSkimPetalSystem.Play();
+                else if (!emitPetals && lowSkimPetalSystem.isPlaying) lowSkimPetalSystem.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+
+            if (lowSkimLakeMistSystem != null)
+            {
+                bool emitMist = lowSkimActive && lowSkimOverWater;
+                var em = lowSkimLakeMistSystem.emission;
+                em.enabled = emitMist;
+                em.rateOverTime = emitMist ? Mathf.Lerp(18f, 52f, lowSkimSpeed01) : 0f;
+                if (emitMist && !lowSkimLakeMistSystem.isPlaying) lowSkimLakeMistSystem.Play();
+                else if (!emitMist && lowSkimLakeMistSystem.isPlaying) lowSkimLakeMistSystem.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+
+        private void SetWingtipTrailsEmitting(bool emit, bool clear)
+        {
+            if (leftWingTipTrail != null)
+            {
+                leftWingTipTrail.emitting = emit;
+                if (clear) leftWingTipTrail.Clear();
+            }
+            if (rightWingTipTrail != null)
+            {
+                rightWingTipTrail.emitting = emit;
+                if (clear) rightWingTipTrail.Clear();
+            }
+        }
+
+        private static Texture2D CreateProceduralPetalTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y - half) / half;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x - half) / half;
+                    float widthScale = Mathf.Lerp(0.55f, 1.05f, Mathf.Clamp01((ny + 1f) * 0.5f));
+                    float ex = nx / Mathf.Max(0.25f, widthScale * 0.68f);
+                    float d = Mathf.Sqrt(ex * ex + ny * ny);
+                    float a = Mathf.SmoothStep(1f, 0.22f, d);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D CreateProceduralMistTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y - half) / half;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x - half) / half;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    float a = Mathf.Pow(Mathf.Clamp01(1f - d), 1.85f);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply();
+            return tex;
         }
 
         private void BuildWorldEffectsRig(Shader ribbonShader, Shader unlitShader)
@@ -720,6 +1041,8 @@ namespace EmoReg
             float sweepAngle = 14f + Mathf.Cos(time * 1.7f) * 3.5f;
             float unfoldScale = Mathf.Lerp(0.55f, 1.0f, wingsCurrentOpacity);
 
+            glideWingsRoot.transform.localRotation = Quaternion.Euler(0f, 0f, -glideBankAngleDeg * 0.65f);
+
             if (leftWingPivot != null)
             {
                 leftWingPivot.localRotation = Quaternion.Euler(6f, sweepAngle, -flapAngle);
@@ -730,6 +1053,15 @@ namespace EmoReg
             {
                 rightWingPivot.localRotation = Quaternion.Euler(6f, -sweepAngle, flapAngle);
                 rightWingPivot.localScale = Vector3.one * unfoldScale;
+            }
+
+            bool trailsOn = Application.isPlaying && glideWingsActive && wingsCurrentOpacity > 0.35f;
+            SetWingtipTrailsEmitting(trailsOn, clear: false);
+            if (trailsOn)
+            {
+                float trailTime = lowSkimActive ? Mathf.Lerp(0.72f, 0.92f, lowSkimSpeed01) : 0.64f;
+                if (leftWingTipTrail != null) leftWingTipTrail.time = trailTime;
+                if (rightWingTipTrail != null) rightWingTipTrail.time = trailTime;
             }
 
             SetMaterialFloat(wingPrimaryMaterial, OpacityId, wingsCurrentOpacity * 0.98f);
