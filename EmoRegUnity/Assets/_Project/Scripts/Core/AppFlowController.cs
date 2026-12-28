@@ -119,14 +119,33 @@ namespace EmoReg
 
         public void StartDirectDemoScene(RegulationRouteConfig route)
         {
+            if (route == null) return;
             Session.Reset(RunMode.Demo);
-            Session.studyGroup = StudyGroup.Experimental;
+            Session.studyGroup = route.pathId == RegulationPathId.Control_FreeRoam
+                ? StudyGroup.Control
+                : StudyGroup.Experimental;
             Session.recognitionMode = RecognitionMode.Preset;
             Session.manualEmotionHint = route.primaryEmotion;
             Session.recognitionResult = new PresetEmotionRecognizer().Recognize(Session.participantId, route.primaryEmotion);
             for (int i = 0; i < PanasScaleConfig.ItemCount; i++) Session.preSurvey.answers[i] = 3;
             Session.preSurvey.durationSeconds = 15f;
             LaunchRegulationScene(route);
+        }
+
+        public void StartDirectDemoControlScene()
+        {
+            RegulationRouteConfig ctrlRoute = configRegistry != null
+                ? configRegistry.GetRoute(RegulationPathId.Control_FreeRoam)
+                : null;
+            if (ctrlRoute == null) return;
+            Session.Reset(RunMode.Demo);
+            Session.studyGroup = StudyGroup.Control;
+            Session.recognitionMode = RecognitionMode.Preset;
+            Session.manualEmotionHint = EmotionCategory.Happy;
+            Session.recognitionResult = new PresetEmotionRecognizer().Recognize(Session.participantId, EmotionCategory.Happy);
+            for (int i = 0; i < PanasScaleConfig.ItemCount; i++) Session.preSurvey.answers[i] = 3;
+            Session.preSurvey.durationSeconds = 15f;
+            LaunchRegulationScene(ctrlRoute);
         }
 
         public void LaunchRegulationScene(RegulationRouteConfig route)

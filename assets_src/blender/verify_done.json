@@ -7,7 +7,7 @@
   "use_image_search": false
  },
  "summary": {
-  "fbx_count": 17,
+  "fbx_count": 27,
   "all_pass": true,
   "failed": {},
   "tris": {
@@ -25,9 +25,19 @@
    "SM_Flower_White": 530,
    "SM_Flower_Yellow": 530,
    "SM_ResonanceStaff": 1340,
-   "SM_FlowerFairy": 3696,
+   "SM_FlowerFairy": 5992,
    "SM_HangingLantern": 966,
-   "SM_LakeFloatLantern": 892
+   "SM_LakeFloatLantern": 892,
+   "SK_SylvaTraveler": 6812,
+   "SM_GlowMote": 812,
+   "SM_MemoryLantern": 712,
+   "SM_EchoPillar": 666,
+   "SM_ScenicStone": 948,
+   "SM_DawnValleyArch": 4446,
+   "SM_DuskLakePavilionPier": 1092,
+   "SM_RainForestShrine": 518,
+   "SM_FireflyGorgeGate": 1364,
+   "SM_CentralPlazaRing": 1624
   }
  }
 }

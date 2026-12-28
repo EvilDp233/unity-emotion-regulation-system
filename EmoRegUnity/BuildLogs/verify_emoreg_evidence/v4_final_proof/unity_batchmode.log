@@ -1,0 +1,751 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.23f1 (09d2ecc7fb28) revision 643820'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-hyr doesn't exist
+OS: 'Windows 11  (10.0.22631) CoreCountrySpecific' Language: 'zh' Physical Memory: 15557 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-28T13:58:59Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 6168)
+
+COMMAND LINE ARGUMENTS:
+E:\unity\6000.3.23f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+E:\Uni-Emo-Reg_Sys\EmoRegUnity
+-executeMethod
+EmoReg.EditorTools.EmoRegValidationRunner.RunAllChecksBatchmode
+-logFile
+E:\Uni-Emo-Reg_Sys\EmoRegUnity\BuildLogs\verify_emoreg_evidence\v4_final_proof\unity_batchmode.log
+Successfully changed project path to: E:\Uni-Emo-Reg_Sys\EmoRegUnity
+E:/Uni-Emo-Reg_Sys/EmoRegUnity
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [7840]  Target information:
+
+Player connection [7840]  * "[IP] 169.254.44.104 [Port] 55504 [Flags] 2 [Guid] 3798671144 [EditorId] 3798671144 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7840]  * "[IP] 192.168.72.1 [Port] 55504 [Flags] 2 [Guid] 3798671144 [EditorId] 3798671144 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7840]  * "[IP] 26.133.21.81 [Port] 55504 [Flags] 2 [Guid] 3798671144 [EditorId] 3798671144 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7840]  * "[IP] 192.168.56.1 [Port] 55504 [Flags] 2 [Guid] 3798671144 [EditorId] 3798671144 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7840]  * "[IP] 192.168.10.54 [Port] 55504 [Flags] 2 [Guid] 3798671144 [EditorId] 3798671144 [Version] 1048832 [Id] WindowsEditor(7,Leveno) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7840] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [7840] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-hyr" at "2026-12-28T13:59:00.4866726Z"
+[Package Manager] Connected to IPC stream "Upm-22252" after 0.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 6168, path: "E:/unity/6000.3.23f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              2a2870688b3f4fe485de9f986fc206f2
+  Correlation Id:          c8653a39286543f5eb2f407f692bdd94
+  External correlation Id: 6498233685624803862
+  Machine Id:              z1VpgcQr2wHEuMSxtd5PDVvc1UU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-hyr" (connect: 0.56s, validation: 0.52s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-hyr-notifications" at "2026-12-28T13:59:01.1005583Z"
+[Licensing::Module] Connected to LicensingClient (PId: 6168, launch time: 0.01, total connection time: 1.18s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 18968496838398-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 1.25s
+[Licensing::Module] Licensing is initialized (took 0.58s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.3.23f1 (09d2ecc7fb28)
+[Subsystems] Discovering subsystems at path E:/unity/6000.3.23f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path E:/Uni-Emo-Reg_Sys/EmoRegUnity/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:          NVIDIA
+    VRAM:            7956 MB
+    App VRAM Budget: 7188 MB
+    Driver:          32.0.16.1714
+Initialize mono
+Mono path[0] = 'E:/unity/6000.3.23f1/Editor/Data/Managed'
+Mono path[1] = 'E:/unity/6000.3.23f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'E:/unity/6000.3.23f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56252
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: E:/unity/6000.3.23f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002313 seconds.
+- Loaded All Assemblies, in  0.546 seconds
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.371 seconds
+Domain Reload Profiling: 917ms
+	BeginReloadAssembly (280ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (21ms)
+	RebuildCommonClasses (40ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (41ms)
+	LoadAllAssembliesAndSetupDomain (173ms)
+		LoadAssemblies (260ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (168ms)
+			TypeCache.Refresh (166ms)
+				TypeCache.ScanAssembly (151ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (372ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (336ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (42ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (74ms)
+			ProcessInitializeOnLoadAttributes (132ms)
+			ProcessInitializeOnLoadMethodAttributes (84ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 54 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ide.rider@3.0.40 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ide.rider@e4950c6d131b)
+    com.unity.ide.visualstudio@2.0.26 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f)
+    com.unity.inputsystem@1.20.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.inputsystem@7a4e1a2a8194)
+    com.unity.searcher@4.9.5 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.searcher@a463122f2c00)
+    com.unity.burst@1.8.30 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.burst@2f3d916873ea)
+    com.unity.mathematics@1.3.3 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.collections@2.6.8 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.collections@84e8eb3fc12e)
+    com.unity.nuget.mono-cecil@1.11.6 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.5.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.test-framework.performance@8b56083ec0f0)
+  Built-in packages:
+    com.unity.2d.sprite@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.2d.sprite@5b922524bd83)
+    com.unity.multiplayer.center@1.0.1 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.3.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.render-pipelines.universal@7865b6b91f8a)
+    com.unity.test-framework@1.6.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.test-framework@bd7f943e9647)
+    com.unity.ugui@2.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ugui@27635d171b1a)
+    com.unity.modules.accessibility@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.3.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.render-pipelines.core@0bb36005e9ba)
+    com.unity.shadergraph@17.3.0 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.shadergraph@b4b75cc00891)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: E:\Uni-Emo-Reg_Sys\EmoRegUnity\Library\PackageCache\com.unity.render-pipelines.universal-config@8dc1aab4af1d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.05 seconds
+Starting: E:\unity\6000.3.23f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: E:/Uni-Emo-Reg_Sys/EmoRegUnity
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s285ms
+[545/678    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.24 seconds), 1 items updated, 678 evaluated
+AssetDatabase: script compilation time: 0.816163s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.855 seconds
+Refreshing native plugins compatible for Editor in 0.42 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.724 seconds
+Domain Reload Profiling: 3578ms
+	BeginReloadAssembly (425ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (38ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (140ms)
+	RebuildCommonClasses (35ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (24ms)
+	LoadAllAssembliesAndSetupDomain (357ms)
+		LoadAssemblies (439ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (137ms)
+			TypeCache.Refresh (93ms)
+				TypeCache.ScanAssembly (85ms)
+			BuildScriptInfoCaches (33ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2725ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2307ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (16ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (126ms)
+			ProcessInitializeOnLoadAttributes (2086ms)
+			ProcessInitializeOnLoadMethodAttributes (72ms)
+			AfterProcessingInitializeOnLoad (3ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (73ms)
+Asset Pipeline Refresh (id=473ba2a0c602115449687dfc4649f661): Total: 5.002 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=3191 ms
+		Asset DB Callback time: managed=56 ms, native=50 ms
+		Scripting: domain reloads=1, domain reload time=855 ms, compile time=818 ms, other=30 ms
+		Project Asset Count: scripts=1143, non-scripts=3010
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 56.430ms
+	ApplyChangesToAssetFolders: 1.032ms
+	Scan: 150.339ms
+	OnSourceAssetsModified: 0.003ms
+	CategorizeAssetsWithTransientArtifact: 22.708ms
+	ProcessAssetsWithTransientArtifactChanges: 50.318ms
+	CategorizeAssets: 86.115ms
+	ImportOutOfDateAssets: 2732.752ms (1911.726ms without children)
+		CompileScripts: 818.072ms
+		ReloadNativeAssets: 0.035ms
+		UnloadImportedAssets: 1.240ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.733ms
+		InitializingProgressBar: 0.000ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.945ms
+	PostProcessAllAssets: 56.274ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.003ms
+	UnloadStreamsBegin: 1.262ms
+	PersistCurrentRevisions: 0.110ms
+	UnloadStreamsEnd: 0.002ms
+	GenerateScriptTypeHashes: 5.518ms
+	Untracked: 1844.325ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Scanning for USB devices : 4.743ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-EmoRegUnity
+Unloading 70 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3919 unused Assets / (12.5 MB). Loaded Objects now: 4719.
+Memory consumption went from 218.2 MB to 205.8 MB.
+Total: 16.259100 ms (FindLiveObjects: 0.683800 ms CreateObjectMapping: 1.132600 ms MarkObjects: 7.597900 ms  DeleteObjects: 6.843400 ms)
+
+Unloading 37 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (21.9 KB). Loaded Objects now: 4890.
+Memory consumption went from 203.1 MB to 203.0 MB.
+Total: 7.245900 ms (FindLiveObjects: 0.292600 ms CreateObjectMapping: 0.115900 ms MarkObjects: 6.816600 ms  DeleteObjects: 0.019700 ms)
+
+Start importing Assets/_Project/Config/Atmospheres/Atmo_H2_DuskLake.asset using Guid(40df0324f62ebf046a3d4367df40b188) (NativeFormatImporter) -> (artifact id: '6729dc23c67123de231279853d98f305') in 0.0098625 seconds
+Start importing Assets/Resources/EmoReg/AppConfigRegistry.asset using Guid(635e577db3e3cce46842e934df0e413f) (NativeFormatImporter) -> (artifact id: '58faa8fe323bc40c5d922182290d620b') in 0.0025471 seconds
+Start importing Assets/_Project/Config/Routes/Route_S1_SadToCalm.asset using Guid(c3d36a4cc54e9914483725bd11c8a205) (NativeFormatImporter) -> (artifact id: 'a1df3d9790a754a2a2986fd39629afc3') in 0.0022875 seconds
+Start importing Assets/_Project/Config/Routes/Route_C0_ControlFreeRoam.asset using Guid(97cef5861c5b92142af7f8d92668e8b5) (NativeFormatImporter) -> (artifact id: '29d7af6d3954107d442c170ac5aacdbb') in 0.0029998 seconds
+Start importing Assets/_Project/Config/Assessment/PanasScaleConfig.asset using Guid(08a78a3733c27cf4192cfd12ac890822) (NativeFormatImporter) -> (artifact id: '79aa035a40ac87ce91bf7c2e1ee6b79a') in 0.0023862 seconds
+Start importing Assets/_Project/Config/Routes/Route_S2_SadToPositive.asset using Guid(9820ceedadd10914d91f66ad0574f39c) (NativeFormatImporter) -> (artifact id: '1d2d4c9bd067da7f3b0555515af87b2a') in 0.0023845 seconds
+Start importing Assets/_Project/Config/Atmospheres/Atmo_H1_DawnValley.asset using Guid(980a6b80ac4746a4d8e858fbd180acc3) (NativeFormatImporter) -> (artifact id: '9990cb79e4e06f5dbb0c791cf6f077e8') in 0.0024474 seconds
+Start importing Assets/_Project/Config/Routes/Route_H2_HappyCalmDown.asset using Guid(397741cf977f45b49b016d08849edfec) (NativeFormatImporter) -> (artifact id: 'ac2e042bced9ec3d14001a01bad04088') in 0.0030482 seconds
+Start importing Assets/_Project/Config/Catalog/ArtCatalog.asset using Guid(4a3e7150e720304478fbabf66a35ca82) (NativeFormatImporter) -> (artifact id: 'eadda8f8a995ecbbeb73e0ddc1ce7e0b') in 0.0032842 seconds
+Start importing Assets/_Project/Config/Routes/Route_H1_HappyMaintain.asset using Guid(ec609c23334f30b4787059c35b9949f3) (NativeFormatImporter) -> (artifact id: '4404b70b6101655b4b2bef012ab9a393') in 0.0028595 seconds
+Start importing Assets/_Project/Config/Atmospheres/Atmo_S1_RainForest.asset using Guid(1d3a1baedad6e7843b9bff92cb333fdb) (NativeFormatImporter) -> (artifact id: 'c99654bd019ab524c35cc1218a3278ea') in 0.0025666 seconds
+Start importing Assets/_Project/Config/Atmospheres/Atmo_S2_FireflyGorge.asset using Guid(ff155eef640d5fd47887f16739063b76) (NativeFormatImporter) -> (artifact id: 'e028afb6d56ba716de7092fffd4e4af6') in 0.0027856 seconds
+Refreshing native plugins compatible for Editor in 0.71 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=82d231ac973e11a44aa9ad41a7205a82): Total: 0.254 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Scenes/00_Bootstrap_Menu.unity using Guid(c0a9e6b06249ce8419f9e985d3edc605) (DefaultImporter) -> (artifact id: '4c0b7fd966ddaf6cef4e7d5e05f590a7') in 0.0013801 seconds
+Refreshing native plugins compatible for Editor in 0.69 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=33024d8f491bd80479dcb304ecf355f2): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 24 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 311 unused Assets / (0.7 MB). Loaded Objects now: 4736.
+Memory consumption went from 217.1 MB to 216.4 MB.
+Total: 11.805800 ms (FindLiveObjects: 1.117000 ms CreateObjectMapping: 1.018400 ms MarkObjects: 9.278100 ms  DeleteObjects: 0.390800 ms)
+
+Start importing Assets/_Project/Scenes/01_Happy_DawnValley.unity using Guid(ee66995160ee25d499f4ff26dc9f0898) (DefaultImporter) -> (artifact id: '9f4293f940607af40268f2cfa6afc34a') in 0.0058629 seconds
+Refreshing native plugins compatible for Editor in 0.83 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=66683c4fc37dcbc4fb47f09331f93152): Total: 0.063 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 22 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 147 unused Assets / (52.4 KB). Loaded Objects now: 4736.
+Memory consumption went from 219.4 MB to 219.4 MB.
+Total: 7.537900 ms (FindLiveObjects: 0.294100 ms CreateObjectMapping: 0.156000 ms MarkObjects: 6.871700 ms  DeleteObjects: 0.214800 ms)
+
+Start importing Assets/_Project/Scenes/02_Happy_DuskLake.unity using Guid(109088d7e629fc247a4ea40398c1ffac) (DefaultImporter) -> (artifact id: '98b538cc1596e723fb828c443553b6db') in 0.0038262 seconds
+Refreshing native plugins compatible for Editor in 0.41 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5d1e71ca63347fb43a2fcdb6e2498e46): Total: 0.046 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 22 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 147 unused Assets / (52.0 KB). Loaded Objects now: 4736.
+Memory consumption went from 223.3 MB to 223.2 MB.
+Total: 7.591400 ms (FindLiveObjects: 0.276400 ms CreateObjectMapping: 0.141600 ms MarkObjects: 6.939700 ms  DeleteObjects: 0.232200 ms)
+
+Start importing Assets/_Project/Scenes/03_Sad_RainForest.unity using Guid(863d071b586a7cf4e8738e0e68c631a5) (DefaultImporter) -> (artifact id: 'edebff70839bbc541c81a4fb7008cc0e') in 0.0028603 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f26162b264e70ed44b243f07763804b3): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 22 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 147 unused Assets / (51.3 KB). Loaded Objects now: 4736.
+Memory consumption went from 227.1 MB to 227.0 MB.
+Total: 8.011300 ms (FindLiveObjects: 0.177300 ms CreateObjectMapping: 0.085700 ms MarkObjects: 7.512400 ms  DeleteObjects: 0.234900 ms)
+
+Start importing Assets/_Project/Scenes/04_Sad_FireflyGorge.unity using Guid(7daa2c378293d6941ac9925c113a8073) (DefaultImporter) -> (artifact id: '13253d31161ffacebbde0af8555ffdb6') in 0.0031667 seconds
+Refreshing native plugins compatible for Editor in 0.39 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=98b5d1a18aa11ea478c24cd575c0e416): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6db1eca834881174a89f150e651080e7): Total: 0.023 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[EmoReg.Scaffold] Successfully built all ScriptableObject configs, ArtCatalog, and 5 scenes.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.ProjectScaffoldBuilder:BuildAll () (at Assets/_Project/Scripts/Editor/ProjectScaffoldBuilder.cs:79)
+EmoReg.EditorTools.EmoRegValidationRunner:RunAllChecksBatchmode () (at Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs:39)
+
+(Filename: Assets/_Project/Scripts/Editor/ProjectScaffoldBuilder.cs Line: 79)
+
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_BreathArc.png using Guid(6c8fb8fd3740930489cd904ef874e5e9) (TextureImporter) -> (artifact id: 'b4c7a23fa257448adffc7b73712c3edb') in 0.0372722 seconds
+Refreshing native plugins compatible for Editor in 0.46 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8962d8fc93269a3428060360165d5c1a): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_ChapterBanner.png using Guid(ee7fef54fc5bbcb4cb6aee32c30ed427) (TextureImporter) -> (artifact id: 'bc47af9bc80af14eab4247f8960337e5') in 0.0105212 seconds
+Refreshing native plugins compatible for Editor in 0.43 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c485cb8b9e1ea444fae99d4075ff14fa): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_DialogueBox.png using Guid(0933285ff5b051c4b8d5a347c166337c) (TextureImporter) -> (artifact id: 'ef167a736d87a955738bacf43c7d56a4') in 0.0139578 seconds
+Refreshing native plugins compatible for Editor in 0.65 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=6ab36b6adea9a584e91b0e840f3cd9c4): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_EmeraldGlass.png using Guid(adabc5832adcd214da028120c6cb0005) (TextureImporter) -> (artifact id: 'd34c6ea52fcc18e764879be0e56deffa') in 0.0066171 seconds
+Refreshing native plugins compatible for Editor in 0.64 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0c4579d07bce3c844a1cd245b7cbc5f3): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_InteractPill.png using Guid(78a0aac2df106e64b8c255298cffa099) (TextureImporter) -> (artifact id: 'da6af2c255136e157d09a204dd486042') in 0.0054325 seconds
+Refreshing native plugins compatible for Editor in 0.42 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c9acfb7155bb16e4e9ed3bef4e88e8f1): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Frames/Frame_ParchmentCard.png using Guid(a167db4ef35a0564684314f4a3a77e68) (TextureImporter) -> (artifact id: '49f9e8af4203da4adc3ab66777e5ce2b') in 0.0133157 seconds
+Refreshing native plugins compatible for Editor in 0.46 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=753f70ca72bf8b54e85e9c53362b285e): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_CompassTick.png using Guid(927ec8faeba51884f91cd378390aaea0) (TextureImporter) -> (artifact id: '98de0572377f8dda7962a18e21a7a3a7') in 0.0049037 seconds
+Refreshing native plugins compatible for Editor in 0.46 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=93c36e6a342ee98458308a2d551a505e): Total: 0.029 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_QuestNodeActive.png using Guid(f865d977b66fb6f46ab79a8979c24c8a) (TextureImporter) -> (artifact id: '26ec495cdd0989b737623e1e97965549') in 0.0066078 seconds
+Refreshing native plugins compatible for Editor in 0.47 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4b04060e9c320354994c615fe20204c6): Total: 0.029 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_QuestNodeDone.png using Guid(38f16ab495eff53408a2fce6f0dee414) (TextureImporter) -> (artifact id: 'b8ace7d7eb617358af9810fd4692e4fe') in 0.0059865 seconds
+Refreshing native plugins compatible for Editor in 0.44 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4ab63c8d99ec2a042887c2caf3da97c8): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_QuestNodePending.png using Guid(ff6ab88d7b1023941b8b1c60abd6bc6b) (TextureImporter) -> (artifact id: '8acb662ffcf1bf25756723345e7a51c1') in 0.0062427 seconds
+Refreshing native plugins compatible for Editor in 0.67 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e4cc219ac37fceb489fc51e52d2f555a): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealDawn.png using Guid(22001eb56d97991428614e0e0ef1c852) (TextureImporter) -> (artifact id: '9bd3cbfd90444a258f20a34051712bc6') in 0.0063121 seconds
+Refreshing native plugins compatible for Editor in 0.65 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=77a219f48eb07f94e86aaaa69200eb4b): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealDusk.png using Guid(04ddeacdc4ccea044abaae895d0c1b5c) (TextureImporter) -> (artifact id: '3c040eeb998de814b87fcb291fde21d9') in 0.0062476 seconds
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c474bfcbd6415264bb6a9dbbe578bc30): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealFirefly.png using Guid(cdf6972bb96bccc4c9616a7ddf681bb5) (TextureImporter) -> (artifact id: '7a55df09f4d45541c9ee4e832bc6b1b0') in 0.0065078 seconds
+Refreshing native plugins compatible for Editor in 0.59 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b32373a6ade980944b8e7f1473ba0904): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_SealRain.png using Guid(5a27ac57fa3bd2541a2cbdc712b115d9) (TextureImporter) -> (artifact id: '521c94c4d89d6983e6e2d83dc4ea2caf') in 0.0061506 seconds
+Refreshing native plugins compatible for Editor in 0.44 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d211b55c3ecb8f04c9ff83c9dea471c4): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Icons/Icon_WaypointDiamond.png using Guid(0108d3f9725edc04cac74666838a2b16) (TextureImporter) -> (artifact id: '459a6a70232f4243d1dce4c16583a412') in 0.0060719 seconds
+Refreshing native plugins compatible for Editor in 0.71 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e082981a26cc3634aa186310b71fd626): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Calm.png using Guid(662a4e00599fc3a4db168bc5277115e3) (TextureImporter) -> (artifact id: '91f1b186bbb48a90d4606e24fafdb8ad') in 0.015441 seconds
+Refreshing native plugins compatible for Editor in 0.67 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a2871dae768639541bd812db7b7b55ed): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Celebrate.png using Guid(562aab53e9efd0340b7ca2043f8194a0) (TextureImporter) -> (artifact id: '9c9d5a058ab1a47e88baecd27fb27da3') in 0.0178626 seconds
+Refreshing native plugins compatible for Editor in 0.55 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=05cd5808ea4e2ae469843c77dcf47cc7): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Empathy.png using Guid(76511e54651e6e248a96026243fd4451) (TextureImporter) -> (artifact id: '8c5b7d82f3e14008c190a9e8d9f8e4b9') in 0.015835 seconds
+Refreshing native plugins compatible for Editor in 0.48 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b0c985896d2f2014dac8d0dc69168e9a): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Resources/EmoReg/AnimeSylva/Portraits/Fairy_Smile.png using Guid(784765a11f7e9c54fb1d0a65002e18fe) (TextureImporter) -> (artifact id: 'dc71bb0c76ac44ff2f482d0212751920') in 0.0147405 seconds
+Refreshing native plugins compatible for Editor in 0.41 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4feebc9d81352b648b0420106cabe636): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Q2] Configured 19 AnimeSylva PNG sprites (reimported=0, Uncompressed Single Sprite + tuned 9-slice borders/PPU).
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:ConfigureAnimeSylvaSprites () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:166)
+EmoReg.EditorTools.EmoRegValidationRunner:RunAllChecksBatchmode () (at Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs:40)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 166)
+
+Start importing Assets/_Project/Config/Routes/Route_S1_SadToCalm.asset using Guid(c3d36a4cc54e9914483725bd11c8a205) (NativeFormatImporter) -> (artifact id: '60fbab436ecd6bf6bad3b54c0f8d8eea') in 0.0033265 seconds
+Start importing Assets/_Project/Config/Routes/Route_C0_ControlFreeRoam.asset using Guid(97cef5861c5b92142af7f8d92668e8b5) (NativeFormatImporter) -> (artifact id: '47b84b788d06186ae3353a561437b7bc') in 0.0034723 seconds
+Start importing Assets/_Project/Config/Routes/Route_S2_SadToPositive.asset using Guid(9820ceedadd10914d91f66ad0574f39c) (NativeFormatImporter) -> (artifact id: '02c1caf8f8a96375d9adb2c1d7975831') in 0.0030492 seconds
+Start importing Assets/_Project/Config/Routes/Route_H2_HappyCalmDown.asset using Guid(397741cf977f45b49b016d08849edfec) (NativeFormatImporter) -> (artifact id: '0bdc1b8fe212fa7255d8a7c3cd616ed3') in 0.0029345 seconds
+Start importing Assets/_Project/Config/Routes/Route_H1_HappyMaintain.asset using Guid(ec609c23334f30b4787059c35b9949f3) (NativeFormatImporter) -> (artifact id: '1f29b6f1fff368c02f11f871682120e8') in 0.0033703 seconds
+Refreshing native plugins compatible for Editor in 0.48 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=748b298179ef5d64998ece92e0ca3d71): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Q2] Audited 5 RouteConfig assets (updated=5, formal=360s, demo=120s).
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.Q2QuestUiCaptureBuilder:UpdateRouteConfigDurations () (at Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs:208)
+EmoReg.EditorTools.EmoRegValidationRunner:RunAllChecksBatchmode () (at Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs:41)
+
+(Filename: Assets/_Project/Scripts/Editor/Q2QuestUiCaptureBuilder.cs Line: 208)
+
+Opening scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+Unloading 25 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+	Deserialize:            0.945 ms
+	Integration:            181.628 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       25.301 ms
+	Total Operation Time:   207.876 ms
+Unloading 167 unused Assets / (11.7 MB). Loaded Objects now: 4913.
+Memory consumption went from 230.4 MB to 218.7 MB.
+Total: 8.131100 ms (FindLiveObjects: 0.261600 ms CreateObjectMapping: 0.092600 ms MarkObjects: 7.400000 ms  DeleteObjects: 0.376000 ms)
+
+Opening scene 'Assets/_Project/Scenes/01_Happy_DawnValley.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/01_Happy_DawnValley.unity'
+	Deserialize:            1.194 ms
+	Integration:            178.566 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   179.776 ms
+Unloading 165 unused Assets / (40.1 KB). Loaded Objects now: 4747.
+Memory consumption went from 206.6 MB to 206.6 MB.
+Total: 8.625000 ms (FindLiveObjects: 0.270900 ms CreateObjectMapping: 0.228100 ms MarkObjects: 7.901600 ms  DeleteObjects: 0.223000 ms)
+
+Opening scene 'Assets/_Project/Scenes/02_Happy_DuskLake.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/02_Happy_DuskLake.unity'
+	Deserialize:            0.767 ms
+	Integration:            171.156 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   171.936 ms
+Unloading 1 unused Assets / (0.5 KB). Loaded Objects now: 4747.
+Memory consumption went from 206.3 MB to 206.3 MB.
+Total: 7.344700 ms (FindLiveObjects: 0.252500 ms CreateObjectMapping: 0.373900 ms MarkObjects: 6.692400 ms  DeleteObjects: 0.025200 ms)
+
+Opening scene 'Assets/_Project/Scenes/03_Sad_RainForest.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/03_Sad_RainForest.unity'
+	Deserialize:            0.798 ms
+	Integration:            164.858 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.011 ms
+	Total Operation Time:   165.669 ms
+Unloading 1 unused Assets / (0.5 KB). Loaded Objects now: 4747.
+Memory consumption went from 206.4 MB to 206.4 MB.
+Total: 8.196300 ms (FindLiveObjects: 0.241400 ms CreateObjectMapping: 0.446800 ms MarkObjects: 7.480700 ms  DeleteObjects: 0.026300 ms)
+
+Opening scene 'Assets/_Project/Scenes/04_Sad_FireflyGorge.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/04_Sad_FireflyGorge.unity'
+	Deserialize:            0.776 ms
+	Integration:            166.106 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   166.897 ms
+Unloading 1 unused Assets / (0.5 KB). Loaded Objects now: 4747.
+Memory consumption went from 206.4 MB to 206.4 MB.
+Total: 7.605400 ms (FindLiveObjects: 0.233900 ms CreateObjectMapping: 0.081700 ms MarkObjects: 7.256600 ms  DeleteObjects: 0.031400 ms)
+
+Opening scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+Unloading 10 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+	Deserialize:            67.056 ms
+	Integration:            300.784 ms
+	Integration of assets:  1.799 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   369.653 ms
+Unloading 3 unused Assets / (43.1 KB). Loaded Objects now: 10558.
+Memory consumption went from 251.9 MB to 251.8 MB.
+Total: 8.257600 ms (FindLiveObjects: 0.749100 ms CreateObjectMapping: 0.283400 ms MarkObjects: 7.130500 ms  DeleteObjects: 0.093600 ms)
+
+Opening scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+Unloading 205 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+	Deserialize:            54.959 ms
+	Integration:            193.994 ms
+	Integration of assets:  0.014 ms
+	Thread Wait Time:       0.132 ms
+	Total Operation Time:   249.098 ms
+Unloading 60 unused Assets / (29.1 KB). Loaded Objects now: 10691.
+Memory consumption went from 242.2 MB to 242.1 MB.
+Total: 8.048600 ms (FindLiveObjects: 0.695000 ms CreateObjectMapping: 0.166500 ms MarkObjects: 7.043400 ms  DeleteObjects: 0.142800 ms)
+
+Opening scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+Unloading 33 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+	Deserialize:            0.868 ms
+	Integration:            177.969 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   178.855 ms
+Unloading 309 unused Assets / (0.5 MB). Loaded Objects now: 5095.
+Memory consumption went from 244.2 MB to 243.6 MB.
+Total: 8.610600 ms (FindLiveObjects: 0.318600 ms CreateObjectMapping: 0.123300 ms MarkObjects: 7.509200 ms  DeleteObjects: 0.658200 ms)
+
+Opening scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+	Deserialize:            0.832 ms
+	Integration:            199.201 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   200.052 ms
+Unloading 1 unused Assets / (0.5 KB). Loaded Objects now: 5095.
+Memory consumption went from 212.4 MB to 212.4 MB.
+Total: 7.857700 ms (FindLiveObjects: 0.278800 ms CreateObjectMapping: 0.224300 ms MarkObjects: 7.326000 ms  DeleteObjects: 0.027600 ms)
+
+Opening scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+Unloading 9 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity'
+	Deserialize:            64.929 ms
+	Integration:            298.341 ms
+	Integration of assets:  1.755 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   365.041 ms
+Unloading 35 unused Assets / (56.7 KB). Loaded Objects now: 10730.
+Memory consumption went from 257.4 MB to 257.3 MB.
+Total: 9.196300 ms (FindLiveObjects: 0.732500 ms CreateObjectMapping: 0.191300 ms MarkObjects: 8.094500 ms  DeleteObjects: 0.176800 ms)
+
+Opening scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+Unloading 114 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Project/Scenes/00_Bootstrap_Menu.unity'
+	Deserialize:            0.738 ms
+	Integration:            183.924 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   184.680 ms
+Unloading 285 unused Assets / (482.9 KB). Loaded Objects now: 5191.
+Memory consumption went from 249.2 MB to 248.7 MB.
+Total: 9.764100 ms (FindLiveObjects: 0.501700 ms CreateObjectMapping: 0.390200 ms MarkObjects: 8.191900 ms  DeleteObjects: 0.678800 ms)
+
+=== EmoRegUnity v3.0 (Small Magic M1-M3) 自动化体检与全流程回归验证报告 ===
+Unity 版本：6000.3.23f1
+生成时间 (UTC)：2026-12-28T13:59:11.3064300Z
+
+--- 1. 核心配置、字体、开放世界偏好与 PANAS 20 题校验 ---
+[PASS] AppConfigRegistry 加载成功。
+[PASS] 开放世界优先模式校验通过（preferOpenWorldScene=true, openWorldSceneName=05_OpenWorld_SylvaRealm）。
+[PASS] 中文字体 SimHei SDF 动态字形校验通过（覆盖核心 UI、情绪轮盘与 PANAS 20 题全部 98 字）。
+[PASS] PANAS 量表结构正确：20 题（PA 10 题 + NA 10 题）。
+[PASS] 已配置 5 条路线资产（H1/H2/S1/S2/Control）。
+ArtCatalog 槽位审计：已绑定 10 / 10，程序占位 0
+  [已绑定 Prefab] companion.flower_fairy -> PF_SM_FlowerFairy (P0 Blender 林间花精灵（含 Wing_L / Wing_R 骨骼）)
+  [已绑定 Prefab] prop.glow_mote -> PF_SM_GlowMote (P0 Blender 微光种子 / 星粒)
+  [已绑定 Prefab] prop.memory_lantern -> PF_SM_MemoryLantern (P0 Blender 记忆花灯)
+  [已绑定 Prefab] prop.echo_pillar -> PF_SM_EchoPillar (P0 Blender 回声灯柱（S2 萤火幽谷）)
+  [已绑定 Prefab] prop.scenic_stone -> PF_SM_ScenicStone (P0 Blender 静心观景石台)
+  [已绑定 Prefab] landmark.dawn_valley -> PF_SM_DawnValleyArch (P1 Blender H1 晨曦花谷拱门)
+  [已绑定 Prefab] landmark.dusk_lake -> PF_SM_DuskLakePavilionPier (P1 Blender H2 暮色湖畔木栈道与灯台)
+  [已绑定 Prefab] landmark.rain_forest -> PF_SM_RainForestShrine (P1 Blender S1 雨雾石阶与古灯龛)
+  [已绑定 Prefab] landmark.firefly_gorge -> PF_SM_FireflyGorgeGate (P1 Blender S2 萤火幽谷微光拱门)
+  [已绑定 Prefab] character.player -> PF_M2_HeroPlayer (P2 可选旅人主角（未绑定时使用程序极简旅人占位）)
+
+--- 2. 6 个标准与开放世界场景及 BuildSettings 健康检查 ---
+[PASS] EditorBuildSettings 已注册全部 6 个场景（含 05_OpenWorld_SylvaRealm）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/00_Bootstrap_Menu.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/01_Happy_DawnValley.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/02_Happy_DuskLake.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/03_Sad_RainForest.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/04_Sad_FireflyGorge.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 场景体检通过：Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
+[PASS] 开放世界核心组件完整：Terrain/OpenWorldAtmosphere/FoliageInteractionBridge/ThirdPersonMotor/HeroAnimatorDriver/OrbitCameraController 齐全。
+[PASS] 开放世界第三层物理实体齐全：挂灯=14，湖面浮力水灯=12，上升气流区=2。
+[PASS] 开放世界碰撞体审计通过：treeColliders=437 (>50)，rockAndPropColliders=136 (>30)，missingRemoved=0。
+[PASS] 开放世界场景全部 Renderer 材质与着色器健康（0 粉红/缺失 Shader）。
+
+--- 3. M1/M2 美术材质、碰撞与情绪共鸣魔法系统专项审计 ---
+[PASS] M1_SmallMagic 材质库审计通过：共 64 个 URP 17 材质，0 粉红/报错着色器。
+[PASS] FireflyGorge.startSkybox 校验通过：M_SM_FireflyNightSky（Shader=Skybox/Cubemap，非旧版 Mobile/Skybox）。
+[PASS] ArtCatalog.CompanionFlowerFairy 绑定为 BoundPrefab（PF_SM_FlowerFairy [companion.flower_fairy]），含 Wing_L 与 Wing_R 节点。
+[PASS] ArtCatalog.CharacterPlayer 绑定为 BoundPrefab（PF_M2_HeroPlayer [character.player]），含 HeroAnimatorDriver。
+[PASS] 治愈系情绪共鸣魔法 4 槽位（1 微光 / 2 呼吸 / 3 清风 / 4 风翼）与 EmotionResonanceWheelUI 实例化及触发零异常通过。
+[PASS] 开放世界预置 FlowerFairyCompanion 实景初始化校验通过（BoundPrefab、Wing_L/Wing_R、HaloRing、SparkleSystem 全量就绪）。
+[PASS] RegulationStageController.CompleteStage 生命周期锁控通过（体验中解锁，结束后立即锁定 PlayerMotor/OrbitCamera 并清理轮盘 UI）。
+
+--- 4. 情绪识别接口、PANAS 计分与三表 CSV 回归验证 ---
+[PASS] SimulatedEmotionRecognizer 确定性复现通过（P_TEST_01 -> 高兴, conf=0.86）。
+[PASS] WebcamFaceRecognizerStub 接口桩与安全回退校验通过。
+[PASS] PANAS 漏答检测正确拦截第 1 页 5 项漏答。
+[PASS] PANAS 质量校验正确识别直线作答（straight_line）与过快作答（fast_survey）。
+[PASS] 三表 CSV 校验与 Demo 数据隔离全部通过：sessions=5 行 (27 列)，panas_items=200 行，events=15 行，只读解析=5 条。
+[PASS] 林间花精灵控制器 BoundPrefab 与 Wing_L / Wing_R 骨骼契约校验通过。
+
+--- 5. Q1–Q3 主线任务链、2D 动漫化 UI、具身微游玩与扩展事件遥测专项审计 ---
+[PASS] AnimeSylva 全部 19 张 2D 美术贴图（4 立绘 + 6 描金框 + 9 图标）存在且成功以 Unity Sprite 加载，4 项 9-Slice 边框完整生效。
+[PASS] MainQuestCatalog 4+1 契约校验通过：4 条引导路径均精确包含 4 幕（Gross 标签与花精灵对白完整），Control_FreeRoam 严格为 0 幕。
+[PASS] 全部 5 条 RouteConfig 资产时长升级校验通过（formalDurationSeconds=360s, demoDurationSeconds=120s）。
+[PASS] MainQuestDirector 4 幕推进、事件派发与双轨时长控制通过（acts=4/4, banners=5, dialogues=12, 100s未邀/185s邀测/485s上限收官, Demo即刻可后测）。
+[PASS] Control_FreeRoam 对照组严格隔离校验通过（IsControlMode=true, Acts=0, HasActiveTarget=false, 0 寻路/横幅/对白污染；实景 Stage: wheelNull=True, magicIso=True, journalBlocked=True, qdCtrl=True）。
+[PASS] WorldWayfindingGuide 贴地流光轨迹校验通过（LineRenderers=2, segments=36, 启停与清理零异常）。
+[PASS] 全部 5 套具身微游玩组件（美好定格 / 轻放祈愿灯 / 节律呼吸共鸣 / 感官着陆 / 回声灯序）实例化、零失败通关、遥测与清理全部通过。
+[PASS] AnimeQuestHudController + FairyDialoguePanel + JourneyJournalModal 实例化、开关手记与 SimHei SDF 字体绑定校验通过（TMP 组件=56，0 缺字豆腐块）。
+[PASS] EmotionMagicController 已释放 Q/Tab 键位并成功绑定 MainQuestDirector 协同，FlowerFairyController.LeadTowardBriefly 切换至 LeadWayfinding 模式通过。
+[PASS] 10 类新增主线/微游玩 events.csv 遥测全量落盘校验通过（10/10 命中，sessions.csv 严格保持 27 列，Demo 零写入隔离 100% 有效）。
+[PASS] AT-17: ArtCatalog 达成 10/10 BoundPrefab（0 程序占位），原创 Blender 旅人法杖朝上且零破损材质（tier=BoundPrefab, driver=True, staffUp=True (dy=0.90m), zeroBrokenMat=True）。
+[PASS] AT-18: DemoSetup 对照组快捷路径校验通过（RunMode.Demo + Control_FreeRoam 零任务 + 零写入正式 CSV）。
+[PASS] AT-19: StudyDataRepository.ComputeGroupComparison 分组均值聚合校验通过（Exp n=2 ΔPA=+4.00/ΔNA=-4.00, Ctrl n=2 ΔPA=0.00/ΔNA=0.00）。
+[PASS] AT-20: v4 新增 DemoSetup/Records UI 字符 SimHei 字形全覆盖（0 缺字豆腐块）。
+
+统计：PASS=43, FAIL=0
+=== 最终结论：ALL CHECKS PASSED (0 failures) ===
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+EmoReg.EditorTools.EmoRegValidationRunner:RunChecks (bool) (at Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs:416)
+EmoReg.EditorTools.EmoRegValidationRunner:RunAllChecksBatchmode () (at Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs:43)
+
+(Filename: Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs Line: 416)
+
+Clearing [SimHei SDF] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@27635d171b1a/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+EmoReg.EditorTools.EmoRegValidationRunner:RunAllChecksBatchmode () (at Assets/_Project/Scripts/Editor/EmoRegValidationRunner.cs:44)
+
+(Filename: ./Library/PackageCache/com.unity.ugui@27635d171b1a/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/_Project/Art/Fonts/SimHei SDF.asset using Guid(836e39afbf84dfa49b189e6dfb632b70) (NativeFormatImporter) -> (artifact id: 'b882b31aaaa148971f2a835cbf884f38') in 0.0062332 seconds
+Refreshing native plugins compatible for Editor in 0.40 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0aa96e08b9117c7488ae25475733eea1): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-hyr-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-hyr channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1798466355732,"processId":22252,"allocatedMemory":18602270,"memoryLabels":[{"Default":29313},{"Permanent":15236},{"NewDelete":68291},{"Thread":4237960},{"Manager":34493},{"VertexData":8},{"Geometry":816},{"Texture":160},{"Shader":88547},{"Material":24},{"GfxDevice":58168},{"Animation":392},{"Audio":3040},{"FreeType":8},{"FontEngine":736},{"Physics":2146},{"Physics2D":16},{"Serialization":656},{"Input":14984},{"JobScheduler":33024},{"TextLib":280},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155060},{"BaseObject":1638304},{"Resource":1336},{"Renderer":3000},{"Transform":4685},{"File":27381},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":51112},{"DynamicArray":108185},{"HashMap":3887593},{"Utility":2660822},{"Curl":2792},{"PoolAlloc":2152},{"AI":80},{"TypeTree":5341},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7792},{"Director":8240},{"CloudService":16384},{"WebRequest":552},{"VR":47994},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2377},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13112},{"Identifiers":6480},{"Gui":96},{"EditorUtility":108412},{"VersionControl":4},{"Undo":947},{"AssetDatabase":4844271},{"EditorGi":328},{"UnityConnect":29208},{"Upm":1896},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":209},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3494},{"Licensing":1264},{"AssetReference":32},{"IPCStream":32}]}

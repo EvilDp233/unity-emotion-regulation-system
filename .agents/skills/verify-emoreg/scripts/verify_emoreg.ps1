@@ -95,7 +95,7 @@ function Invoke-Doctor {
     }
     Add-Check "core_config_assets" ($missingAssets.Count -eq 0) ("missing=$($missingAssets -join ',')")
 
-    # 5. 17 Blender FBXs, 4 textures, and asset_audit.json
+    # 5. 27 Blender FBXs (17 core + 10 v4 hero/landmarks/props), 4 textures, and asset_audit.json
     $fbxDir = Join-Path $ProjectPath "Assets\_Project\Art\Models\StylizedWorld"
     $fbxCount = if (Test-Path $fbxDir) { (Get-ChildItem -Path $fbxDir -Filter "*.fbx" -File).Count } else { 0 }
     $texDir = Join-Path $fbxDir "Textures"
@@ -108,8 +108,8 @@ function Invoke-Doctor {
         $auditPass = [bool]$auditJson.summary.all_pass
         $auditFbxCount = [int]$auditJson.summary.fbx_count
     }
-    Add-Check "blender_fbx_and_textures" ($fbxCount -eq 17 -and $texCount -eq 4) "fbx=$fbxCount/17, textures=$texCount/4"
-    Add-Check "blender_asset_audit_json" ($auditPass -and $auditFbxCount -eq 17) "all_pass=$auditPass, fbx_count=$auditFbxCount"
+    Add-Check "blender_fbx_and_textures" ($fbxCount -ge 27 -and $texCount -eq 4) "fbx=$fbxCount/27, textures=$texCount/4"
+    Add-Check "blender_asset_audit_json" ($auditPass -and $auditFbxCount -ge 27) "all_pass=$auditPass, fbx_count=$auditFbxCount"
 
     # 6. 19 AnimeSylva 2D UI RGBA PNGs (4 Portraits + 6 Frames + 9 Icons)
     $animeRoot = Join-Path $ProjectPath "Assets\_Project\Resources\EmoReg\AnimeSylva"

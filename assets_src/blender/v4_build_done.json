@@ -1,0 +1,116 @@
+{
+ "ok": true,
+ "version": "5.3.1",
+ "started": "2026-12-28 21:50:26",
+ "exports": {
+  "SK_SylvaTraveler": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SK_SylvaTraveler.fbx",
+   "bytes": 268188,
+   "info": {
+    "kind": "character_hero",
+    "height": 1.68,
+    "tris": 6812,
+    "bones": 22
+   }
+  },
+  "SM_FlowerFairy": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_FlowerFairy.fbx",
+   "bytes": 203004,
+   "info": {
+    "kind": "companion_fairy_v2",
+    "height": 0.7,
+    "tris": 5656
+   }
+  },
+  "SM_GlowMote": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GlowMote.fbx",
+   "bytes": 39180,
+   "info": {
+    "tris": 812
+   }
+  },
+  "SM_MemoryLantern": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_MemoryLantern.fbx",
+   "bytes": 40124,
+   "info": {
+    "tris": 712
+   }
+  },
+  "SM_EchoPillar": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_EchoPillar.fbx",
+   "bytes": 39308,
+   "info": {
+    "tris": 666
+   }
+  },
+  "SM_ScenicStone": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_ScenicStone.fbx",
+   "bytes": 46540,
+   "info": {
+    "tris": 948
+   }
+  },
+  "SM_DawnValleyArch": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_DawnValleyArch.fbx",
+   "bytes": 147100,
+   "info": {
+    "tris": 4446
+   }
+  },
+  "SM_DuskLakePavilionPier": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_DuskLakePavilionPier.fbx",
+   "bytes": 46332,
+   "info": {
+    "tris": 1092
+   }
+  },
+  "SM_RainForestShrine": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_RainForestShrine.fbx",
+   "bytes": 33660,
+   "info": {
+    "tris": 518
+   }
+  },
+  "SM_FireflyGorgeGate": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_FireflyGorgeGate.fbx",
+   "bytes": 58332,
+   "info": {
+    "tris": 1364
+   }
+  },
+  "SM_CentralPlazaRing": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_CentralPlazaRing.fbx",
+   "bytes": 67132,
+   "info": {
+    "tris": 1624
+   }
+  }
+ },
+ "blend": "E:\\Uni-Emo-Reg_Sys\\assets_src\\blender\\v4_characters_landmarks.blend",
+ "elapsed_s": 0.49,
+ "log": [
+  "SK_SylvaTraveler tris 6812 bones 22",
+  "SM_FlowerFairy tris body 5656",
+  "SM_GlowMote tris 812",
+  "SM_MemoryLantern tris 712",
+  "SM_EchoPillar tris 666",
+  "SM_ScenicStone tris 948",
+  "SM_DawnValleyArch tris 4446",
+  "SM_DuskLakePavilionPier tris 1092",
+  "SM_RainForestShrine tris 518",
+  "SM_FireflyGorgeGate tris 1364",
+  "SM_CentralPlazaRing tris 1624",
+  "exported SK_SylvaTraveler 268188 bytes",
+  "exported SM_FlowerFairy 203004 bytes",
+  "exported SM_GlowMote 39180 bytes",
+  "exported SM_MemoryLantern 40124 bytes",
+  "exported SM_EchoPillar 39308 bytes",
+  "exported SM_ScenicStone 46540 bytes",
+  "exported SM_DawnValleyArch 147100 bytes",
+  "exported SM_DuskLakePavilionPier 46332 bytes",
+  "exported SM_RainForestShrine 33660 bytes",
+  "exported SM_FireflyGorgeGate 58332 bytes",
+  "exported SM_CentralPlazaRing 67132 bytes",
+  "ALL V4 ASSETS DONE in 0.5s"
+ ]
+}

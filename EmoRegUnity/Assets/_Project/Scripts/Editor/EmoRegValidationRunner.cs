@@ -397,6 +397,9 @@ namespace EmoReg.EditorTools
                 AuditAnimeQuestHudDialogueAndJournal(registry, Pass, Fail);
                 AuditMagicSynergyAndFairyLead(registry, Pass, Fail);
                 AuditTenNewEventsCsvTelemetry(registry, Pass, Fail);
+                AuditV4TenOfTenArtCatalogAndHero(registry, Pass, Fail);
+                AuditV4ControlDemoAndGroupComparison(registry, Pass, Fail);
+                AuditV4NewUiSimHeiGlyphs(registry, Pass, Fail);
 
                 // Restore Menu scene cleanly after Open World tests
                 EditorSceneManager.OpenScene("Assets/_Project/Scenes/00_Bootstrap_Menu.unity", OpenSceneMode.Single);
@@ -1372,6 +1375,163 @@ namespace EmoReg.EditorTools
                 {
                     try { Directory.Delete(tempDir, true); } catch { }
                 }
+            }
+        }
+
+        private static void AuditV4TenOfTenArtCatalogAndHero(AppConfigRegistry registry, Action<string> pass, Action<string> fail)
+        {
+            if (registry == null || registry.artCatalog == null)
+            {
+                fail("AT-17: AppConfigRegistry 或 ArtCatalog 缺失。");
+                return;
+            }
+
+            ArtCatalog cat = registry.artCatalog;
+            int bound = 0;
+            var missingSlots = new List<string>();
+            foreach (string slotId in ArtSlotIds.AllStandardSlots)
+            {
+                if (cat.TryGetBinding(slotId, out ArtSlotBinding b) && b.prefab != null)
+                {
+                    bound++;
+                }
+                else
+                {
+                    missingSlots.Add(slotId);
+                }
+            }
+
+            var tmp = new GameObject("TempV4HeroAudit");
+            bool heroOk = false;
+            string heroDetail = "";
+            try
+            {
+                GameObject hero = ArtSlotResolver.InstantiateSlot(cat, ArtSlotIds.CharacterPlayer, tmp.transform, Vector3.zero, Quaternion.identity, null, out ArtResolutionTier hTier);
+                HeroAnimatorDriver drv = hero.GetComponentInChildren<HeroAnimatorDriver>(true);
+                if (drv != null)
+                {
+                    drv.Bind(null, null);
+                    drv.SetPreviewPose("Idle");
+                }
+                Transform staffMount = FindChildExact(hero.transform, "ResonanceStaffMount");
+                Transform tip = drv != null ? drv.StaffTipAnchor : FindChildExact(hero.transform, "StaffTipAnchor");
+                bool staffUp = staffMount != null && tip != null && (tip.position.y > staffMount.position.y + 0.35f);
+                bool zeroBrokenMat = true;
+                foreach (Renderer r in hero.GetComponentsInChildren<Renderer>(true))
+                {
+                    foreach (Material m in r.sharedMaterials)
+                    {
+                        if (m == null || IsBrokenShader(m.shader)) zeroBrokenMat = false;
+                    }
+                }
+                heroOk = hTier == ArtResolutionTier.BoundPrefab && drv != null && staffUp && zeroBrokenMat;
+                heroDetail = $"tier={hTier}, driver={drv != null}, staffUp={staffUp}" + (staffMount != null && tip != null ? $" (dy={tip.position.y - staffMount.position.y:F2}m)" : "") + $", zeroBrokenMat={zeroBrokenMat}";
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(tmp);
+            }
+
+            if (bound == ArtSlotIds.AllStandardSlots.Length && heroOk)
+            {
+                pass($"AT-17: ArtCatalog 达成 10/10 BoundPrefab（0 程序占位），原创 Blender 旅人法杖朝上且零破损材质（{heroDetail}）。");
+            }
+            else
+            {
+                fail($"AT-17: ArtCatalog 绑定={bound}/{ArtSlotIds.AllStandardSlots.Length} (missing={string.Join(",", missingSlots)}), heroOk={heroOk} ({heroDetail})。");
+            }
+        }
+
+        private static void AuditV4ControlDemoAndGroupComparison(AppConfigRegistry registry, Action<string> pass, Action<string> fail)
+        {
+            if (registry == null || registry.panasConfig == null)
+            {
+                fail("AT-18/19: registry 或 panasConfig 缺失。");
+                return;
+            }
+
+            // AT-18: Demo Control direct-launch stays isolated and never writes formal CSV
+            string tmpDir = Path.Combine(Path.GetTempPath(), "EmoRegV4Ctrl_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(tmpDir);
+                var ctx = new SessionContext();
+                ctx.Reset(RunMode.Demo);
+                ctx.studyGroup = StudyGroup.Control;
+                ctx.selectedPathId = RegulationPathId.Control_FreeRoam;
+                ctx.activeRoute = registry.GetRoute(RegulationPathId.Control_FreeRoam);
+                for (int i = 0; i < PanasScaleConfig.ItemCount; i++) { ctx.preSurvey.answers[i] = 3; ctx.postSurvey.answers[i] = 3; }
+                bool okSave = StudyDataRepository.SaveFormalSession(ctx, registry.panasConfig, tmpDir);
+                bool noFile = !File.Exists(Path.Combine(tmpDir, StudyDataRepository.SessionsFileName));
+                var ctrlActs = MainQuestCatalog.GetActsForPath(RegulationPathId.Control_FreeRoam);
+
+                if (okSave && noFile && ctx.studyGroup == StudyGroup.Control && ctrlActs.Length == 0)
+                {
+                    pass("AT-18: DemoSetup 对照组快捷路径校验通过（RunMode.Demo + Control_FreeRoam 零任务 + 零写入正式 CSV）。");
+                }
+                else
+                {
+                    fail($"AT-18: okSave={okSave}, noFile={noFile}, group={ctx.studyGroup}, acts={ctrlActs.Length}。");
+                }
+            }
+            finally
+            {
+                if (Directory.Exists(tmpDir)) { try { Directory.Delete(tmpDir, true); } catch { } }
+            }
+
+            // AT-19: Group comparison aggregation math
+            var sample = new List<SavedSessionSummary>
+            {
+                new SavedSessionSummary { group = "Experimental", regulationPath = "Happy_Maintain", deltaPa = "6", deltaNa = "-2" },
+                new SavedSessionSummary { group = "Experimental", regulationPath = "Sad_ToCalm", deltaPa = "2", deltaNa = "-6" },
+                new SavedSessionSummary { group = "Control", regulationPath = "Control_FreeRoam", deltaPa = "1", deltaNa = "-1" },
+                new SavedSessionSummary { group = "Control", regulationPath = "Control_FreeRoam", deltaPa = "-1", deltaNa = "1" }
+            };
+            GroupComparisonStats stats = StudyDataRepository.ComputeGroupComparison(sample);
+            bool mathOk = stats.expCount == 2 && stats.ctrlCount == 2 &&
+                          Mathf.Approximately(stats.expMeanDeltaPa, 4f) &&
+                          Mathf.Approximately(stats.expMeanDeltaNa, -4f) &&
+                          Mathf.Approximately(stats.ctrlMeanDeltaPa, 0f) &&
+                          Mathf.Approximately(stats.ctrlMeanDeltaNa, 0f) &&
+                          stats.happyMaintainCount == 1 && stats.sadCalmCount == 1;
+            if (mathOk)
+            {
+                pass("AT-19: StudyDataRepository.ComputeGroupComparison 分组均值聚合校验通过（Exp n=2 ΔPA=+4.00/ΔNA=-4.00, Ctrl n=2 ΔPA=0.00/ΔNA=0.00）。");
+            }
+            else
+            {
+                fail($"AT-19: 分组聚合异常 exp=({stats.expCount},{stats.expMeanDeltaPa},{stats.expMeanDeltaNa}) ctrl=({stats.ctrlCount},{stats.ctrlMeanDeltaPa},{stats.ctrlMeanDeltaNa})。");
+            }
+        }
+
+        private static void AuditV4NewUiSimHeiGlyphs(AppConfigRegistry registry, Action<string> pass, Action<string> fail)
+        {
+            TMP_FontAsset font = registry != null ? registry.chineseFont : null;
+            if (font == null)
+            {
+                fail("AT-20: SimHei SDF 字体缺失。");
+                return;
+            }
+            const string newUiSample = "◆自由探索对照组一键直达实验组平均暂无正式会话完成后自动统计答辩现场与直观对比";
+            font.TryAddCharacters(newUiSample, out string missingTry);
+            bool hasAll = string.IsNullOrEmpty(missingTry);
+            if (!hasAll && font.sourceFontFile != null)
+            {
+                var stillMissing = new List<char>();
+                foreach (char c in missingTry)
+                {
+                    if (!font.sourceFontFile.HasCharacter(c)) stillMissing.Add(c);
+                }
+                hasAll = stillMissing.Count == 0;
+                missingTry = new string(stillMissing.ToArray());
+            }
+            if (hasAll)
+            {
+                pass("AT-20: v4 新增 DemoSetup/Records UI 字符 SimHei 字形全覆盖（0 缺字豆腐块）。");
+            }
+            else
+            {
+                fail("AT-20: v4 新增 UI 存在缺字：" + missingTry);
             }
         }
 

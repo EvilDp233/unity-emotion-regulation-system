@@ -24,7 +24,10 @@ ASSETS = ["SM_Broadleaf_A", "SM_Broadleaf_B", "SM_Broadleaf_C", "SM_GreatTree_He
           "SM_Conifer_A", "SM_Conifer_B", "SM_Conifer_C",
           "SM_GrassClump_Tall", "SM_GrassClump_Lush",
           "SM_Flower_Blue", "SM_Flower_Red", "SM_Flower_White", "SM_Flower_Yellow",
-          "SM_ResonanceStaff", "SM_FlowerFairy", "SM_HangingLantern", "SM_LakeFloatLantern"]
+          "SM_ResonanceStaff", "SM_FlowerFairy", "SM_HangingLantern", "SM_LakeFloatLantern",
+          "SK_SylvaTraveler", "SM_GlowMote", "SM_MemoryLantern", "SM_EchoPillar", "SM_ScenicStone",
+          "SM_DawnValleyArch", "SM_DuskLakePavilionPier", "SM_RainForestShrine",
+          "SM_FireflyGorgeGate", "SM_CentralPlazaRing"]
 TEXTURES = ["Tex_SM_LeafCluster.png", "Tex_SM_PineNeedle.png", "Tex_SM_Bark.png", "Tex_SM_FairyWing.png"]
 
 CONTRACT = {
@@ -45,6 +48,16 @@ CONTRACT = {
     "SM_FlowerFairy": dict(pivots=["Wing_L", "Wing_R"]),
     "SM_HangingLantern": dict(pivots=["LanternPivot"]),
     "SM_LakeFloatLantern": dict(),
+    "SK_SylvaTraveler": dict(tris=(2500, 15000), height=(1.50, 1.85), pivots=["weapon_r"], bones=["hips", "spine", "chest", "head", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r", "thigh_l", "calf_l", "thigh_r", "calf_r", "CloakBone01", "CloakBone02", "CloakBone03"]),
+    "SM_GlowMote": dict(tris=(200, 3000)),
+    "SM_MemoryLantern": dict(tris=(300, 4000), height=(1.8, 2.3)),
+    "SM_EchoPillar": dict(tris=(300, 4000), height=(2.1, 2.8)),
+    "SM_ScenicStone": dict(tris=(200, 3500), height=(0.5, 1.0)),
+    "SM_DawnValleyArch": dict(tris=(800, 12000), height=(4.2, 5.6)),
+    "SM_DuskLakePavilionPier": dict(tris=(500, 12000), height=(3.8, 5.2)),
+    "SM_RainForestShrine": dict(tris=(500, 12000), height=(3.2, 4.5)),
+    "SM_FireflyGorgeGate": dict(tris=(600, 12000), height=(4.2, 5.8)),
+    "SM_CentralPlazaRing": dict(tris=(300, 8000)),
 }
 
 
@@ -195,6 +208,15 @@ def audit_one(name, kw):
         checks["vc_G_root0_tip1"] = min(r[0][1] for r in rng_R) <= 0.02 and max(r[1][1] for r in rng_R) >= 0.98
     if "pivots" in c:
         checks["pivots_present"] = all(p in names for p in c["pivots"])
+    if "bones" in c:
+        bone_names = set()
+        for o in bpy.data.objects:
+            if o.type == 'ARMATURE' and o.data:
+                bone_names.update(b.name for b in o.data.bones)
+        rec["bones_count"] = len(bone_names)
+        missing_bones = [bn for bn in c["bones"] if bn not in bone_names]
+        rec["missing_bones"] = missing_bones
+        checks["bones_present"] = len(missing_bones) == 0
     checks["custom_normals"] = rec["has_custom_normals"]
     checks["vertex_colors"] = rec["has_vertex_colors"]
     checks["unit_scale_1"] = all(all(abs(s - 1) < 1e-3 for s in o["scale"]) for o in objs)

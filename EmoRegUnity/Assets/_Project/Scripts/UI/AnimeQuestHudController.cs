@@ -440,7 +440,7 @@ namespace EmoReg
         private float ComputeTargetNonEssentialAlpha()
         {
             if (IsJournalOpen) return 0f;
-            if (minigameFocusedFade) return 0.24f;
+            if (minigameFocusedFade) return 0.58f;
             return 1f;
         }
 

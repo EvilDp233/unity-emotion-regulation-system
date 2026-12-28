@@ -1,0 +1,4 @@
+﻿LogFile: E:\Uni-Emo-Reg_Sys\EmoRegUnity\BuildLogs\verify_emoreg_evidence\v4_final_proof\unity_batchmode.log
+TimestampUTC: 2026-12-28T13:59:15.9235812Z
+Pattern: error CS\d+|Shader error|NullReferenceException|UnassignedReferenceException|Hidden/InternalErrorShader|Assertion failed|\[FAIL\] | Missing Script (excluding 0 Missing Scripts)
+BlockingMatchCount: 0

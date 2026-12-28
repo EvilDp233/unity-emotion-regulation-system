@@ -44,6 +44,21 @@ namespace EmoReg
         public string anomalyFlags;
     }
 
+    [Serializable]
+    public struct GroupComparisonStats
+    {
+        public int expCount;
+        public float expMeanDeltaPa;
+        public float expMeanDeltaNa;
+        public int ctrlCount;
+        public float ctrlMeanDeltaPa;
+        public float ctrlMeanDeltaNa;
+        public int happyMaintainCount;
+        public int happyCalmCount;
+        public int sadCalmCount;
+        public int sadPositiveCount;
+    }
+
     public static class StudyDataRepository
     {
         private static readonly UTF8Encoding Utf8Bom = new UTF8Encoding(true);
@@ -252,6 +267,52 @@ namespace EmoReg
             }
 
             return list;
+        }
+
+        public static GroupComparisonStats ComputeGroupComparison(List<SavedSessionSummary> summaries)
+        {
+            var stats = new GroupComparisonStats();
+            if (summaries == null || summaries.Count == 0) return stats;
+
+            float expDpaSum = 0f, expDnaSum = 0f;
+            float ctrlDpaSum = 0f, ctrlDnaSum = 0f;
+
+            for (int i = 0; i < summaries.Count; i++)
+            {
+                SavedSessionSummary s = summaries[i];
+                float.TryParse(s.deltaPa, NumberStyles.Float, CultureInfo.InvariantCulture, out float dpa);
+                float.TryParse(s.deltaNa, NumberStyles.Float, CultureInfo.InvariantCulture, out float dna);
+
+                if (string.Equals(s.group, "Control", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(s.regulationPath, "Control_FreeRoam", StringComparison.OrdinalIgnoreCase))
+                {
+                    stats.ctrlCount++;
+                    ctrlDpaSum += dpa;
+                    ctrlDnaSum += dna;
+                }
+                else
+                {
+                    stats.expCount++;
+                    expDpaSum += dpa;
+                    expDnaSum += dna;
+                    if (s.regulationPath == "Happy_Maintain") stats.happyMaintainCount++;
+                    else if (s.regulationPath == "Happy_CalmDown") stats.happyCalmCount++;
+                    else if (s.regulationPath == "Sad_ToCalm") stats.sadCalmCount++;
+                    else if (s.regulationPath == "Sad_ToPositive") stats.sadPositiveCount++;
+                }
+            }
+
+            if (stats.expCount > 0)
+            {
+                stats.expMeanDeltaPa = expDpaSum / stats.expCount;
+                stats.expMeanDeltaNa = expDnaSum / stats.expCount;
+            }
+            if (stats.ctrlCount > 0)
+            {
+                stats.ctrlMeanDeltaPa = ctrlDpaSum / stats.ctrlCount;
+                stats.ctrlMeanDeltaNa = ctrlDnaSum / stats.ctrlCount;
+            }
+            return stats;
         }
 
         private static void AppendCsv(StringBuilder sb, string value, bool first = false)

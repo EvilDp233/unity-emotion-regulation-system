@@ -21,42 +21,42 @@ MonoBehaviour:
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: prop.glow_mote
     description: "P0 Blender \u5FAE\u5149\u79CD\u5B50 / \u661F\u7C92"
-    prefab: {fileID: 0}
+    prefab: {fileID: 5442521392511880031, guid: aba92abcbe2a0054b99ac0388877e38c, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: prop.memory_lantern
     description: "P0 Blender \u8BB0\u5FC6\u82B1\u706F"
-    prefab: {fileID: 0}
+    prefab: {fileID: 2798863275554584105, guid: 64a06fb7c74fc6b48a8ac36981e62e11, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: prop.echo_pillar
     description: "P0 Blender \u56DE\u58F0\u706F\u67F1\uFF08S2 \u8424\u706B\u5E7D\u8C37\uFF09"
-    prefab: {fileID: 0}
+    prefab: {fileID: 1439192071725367834, guid: 18dc9fe865dd5dd4282945503b39cf5b, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: prop.scenic_stone
     description: "P0 Blender \u9759\u5FC3\u89C2\u666F\u77F3\u53F0"
-    prefab: {fileID: 0}
+    prefab: {fileID: 3738156397021558511, guid: 793fdadad5b7203488480b8c69315c9e, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: landmark.dawn_valley
     description: "P1 Blender H1 \u6668\u66E6\u82B1\u8C37\u62F1\u95E8"
-    prefab: {fileID: 0}
+    prefab: {fileID: 8081027408184612143, guid: 0eb388dddbafd7d41a945c0adc81587d, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: landmark.dusk_lake
     description: "P1 Blender H2 \u66AE\u8272\u6E56\u7554\u6728\u6808\u9053\u4E0E\u706F\u53F0"
-    prefab: {fileID: 0}
+    prefab: {fileID: 1749608564485475660, guid: 3e081faab1d643a45b452db83a7f09e0, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: landmark.rain_forest
     description: "P1 Blender S1 \u96E8\u96FE\u77F3\u9636\u4E0E\u53E4\u706F\u9F9B"
-    prefab: {fileID: 0}
+    prefab: {fileID: 8665149631583992431, guid: 17481fbe78e394a40b3c9d7770277270, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: landmark.firefly_gorge
     description: "P1 Blender S2 \u8424\u706B\u5E7D\u8C37\u5FAE\u5149\u62F1\u95E8"
-    prefab: {fileID: 0}
+    prefab: {fileID: 1134272826567062979, guid: e81192783cba9d043b23634f5e80f604, type: 3}
     scaleMultiplier: {x: 1, y: 1, z: 1}
     localOffset: {x: 0, y: 0, z: 0}
   - slotId: character.player

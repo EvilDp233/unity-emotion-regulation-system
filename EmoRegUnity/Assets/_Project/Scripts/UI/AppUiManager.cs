@@ -689,8 +689,8 @@ namespace EmoReg
             var veil = SylvaTheme.Panel(screenRoot, "DemoVeil", new Color(0.045f, 0.105f, 0.095f, 0.36f));
             SylvaTheme.Stretch(veil);
 
-            RectTransform card = CreateParchmentCard(screenRoot, "DemoSetupCard", 1180f, 780f);
-            SylvaTheme.VStack(card.gameObject, 15f, 52, 36);
+            RectTransform card = CreateParchmentCard(screenRoot, "DemoSetupCard", 1180f, 850f);
+            SylvaTheme.VStack(card.gameObject, 13f, 52, 32);
 
             SylvaTheme.SetLayout(SylvaTheme.Label(card, font, "◆  答辩快捷演示模式 · 严格隔离正式数据", 19f, WarmGoldInk), -1, 26);
             SylvaTheme.SetLayout(SylvaTheme.Label(card, font, "快速体验四幕主线与完整情绪调节闭环", 36f, SylvaAnimeTheme.Ink), -1, 50);
@@ -750,6 +750,18 @@ namespace EmoReg
                     qBox, font, "Quick_" + route.pathId, "立即进入", route.accentColor, IvoryText, 20f,
                     () => flow.StartDirectDemoScene(captured)), -1, 48);
             }
+
+            // Control group direct-launch bar for instant 3-minute defense comparison
+            var ctrlBar = SylvaTheme.Panel(card, "DemoControlRow", SylvaAnimeTheme.ParchmentInset);
+            var ctrlOut = ctrlBar.gameObject.AddComponent<Outline>();
+            ctrlOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.72f);
+            ctrlOut.effectDistance = new Vector2(1.4f, -1.4f);
+            SylvaTheme.HStack(ctrlBar.gameObject, 18f, 22, 10);
+            SylvaTheme.SetLayout(ctrlBar, -1, 68);
+            SylvaTheme.SetLayout(SylvaTheme.Label(ctrlBar, font, "◆  自由探索对照组（Control）：纯净零引导同景漫游 · 答辩现场与实验组直观对比", 19.5f, SylvaAnimeTheme.Ink), -1, 48, 1.8f);
+            SylvaTheme.SetLayout(SylvaAnimeTheme.CreateAnimeButton(
+                ctrlBar, font, "Quick_Control_FreeRoam", "一键直达对照组", MutedSlateBtn, IvoryText, 19.5f,
+                () => flow.StartDirectDemoControlScene()), 240f, 46);
 
             var footer = SylvaTheme.Panel(card, "DemoFooter", Color.clear);
             SylvaTheme.HStack(footer.gameObject, 20f);
@@ -1371,12 +1383,30 @@ namespace EmoReg
 
             CreateGoldDivider(card);
 
+            // Read-only Experimental vs Control comparison summary strip
+            GroupComparisonStats cmp = StudyDataRepository.ComputeGroupComparison(summaries);
+            var cmpRow = SylvaTheme.Panel(card, "RecordsGroupSummary", SylvaAnimeTheme.ParchmentInset);
+            var cmpOut = cmpRow.gameObject.AddComponent<Outline>();
+            cmpOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.72f);
+            cmpOut.effectDistance = new Vector2(1.4f, -1.4f);
+            SylvaTheme.HStack(cmpRow.gameObject, 22f, 22, 10);
+            SylvaTheme.SetLayout(cmpRow, -1, 76);
+
+            string expText = cmp.expCount > 0
+                ? $"实验组（n={cmp.expCount}）  平均 ΔPA: {cmp.expMeanDeltaPa:+0.00;-0.00;0.00}  |  平均 ΔNA: {cmp.expMeanDeltaNa:+0.00;-0.00;0.00}"
+                : "实验组（n=0）  暂无正式会话（完成后自动统计）";
+            string ctrlText = cmp.ctrlCount > 0
+                ? $"对照组（n={cmp.ctrlCount}）  平均 ΔPA: {cmp.ctrlMeanDeltaPa:+0.00;-0.00;0.00}  |  平均 ΔNA: {cmp.ctrlMeanDeltaNa:+0.00;-0.00;0.00}"
+                : "对照组（n=0）  暂无正式会话（完成后自动统计）";
+            SylvaTheme.SetLayout(SylvaTheme.Label(cmpRow, font, "◆ " + expText, 19f, SylvaAnimeTheme.MeadowEmerald), -1, 52, 1f);
+            SylvaTheme.SetLayout(SylvaTheme.Label(cmpRow, font, "◆ " + ctrlText, 19f, WarmGoldInk), -1, 52, 1f);
+
             var listPanel = SylvaTheme.Panel(card, "RecordsList", SylvaAnimeTheme.ParchmentInset);
             var listOut = listPanel.gameObject.AddComponent<Outline>();
             listOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.6f);
             listOut.effectDistance = new Vector2(1.2f, -1.2f);
             SylvaTheme.VStack(listPanel.gameObject, 8f, 20, 14);
-            SylvaTheme.SetLayout(listPanel, -1, 430);
+            SylvaTheme.SetLayout(listPanel, -1, 340);
 
             if (summaries.Count == 0)
             {

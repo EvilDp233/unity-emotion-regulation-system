@@ -126,6 +126,16 @@ namespace EmoReg.EditorTools
             public GameObject HangingLantern;
             public GameObject LakeFloatLantern;
             public GameObject HeroPlayer;
+            // v4 ArtCatalog 10/10 + Open World Landmark prefabs
+            public GameObject GlowMote;
+            public GameObject MemoryLantern;
+            public GameObject EchoPillar;
+            public GameObject ScenicStone;
+            public GameObject DawnValleyArch;
+            public GameObject DuskLakePavilionPier;
+            public GameObject RainForestShrine;
+            public GameObject FireflyGorgeGate;
+            public GameObject CentralPlazaRing;
         }
 
         [MenuItem("EmoReg/Sandbox/M1-M3 升级 Small Magic 开放世界并拍摄 16 张图")]
@@ -171,11 +181,11 @@ namespace EmoReg.EditorTools
             if (terrain == null)
                 throw new Exception("World_Terrain not found in " + ScenePath);
 
-            // Step C: Build URP 17 materials, all 17+ Blender prefabs, Hero AnimatorController, Hero prefab & ArtCatalog
+            // Step C: Build URP 17 materials, all 27 Blender prefabs, Original Hero prefab & ArtCatalog 10/10
             M1Materials mats = BuildM1Materials();
             M1Prefabs prefabs = BuildM1Prefabs(mats);
-            AnimatorController heroController = BuildHeroAnimatorController();
-            prefabs.HeroPlayer = BuildHeroPlayerPrefab(heroController, prefabs.ResonanceStaff);
+            BuildV4PropsAndLandmarks(prefabs);
+            prefabs.HeroPlayer = BuildOriginalHeroPlayerPrefab(prefabs.ResonanceStaff);
             UpdateArtCatalog(prefabs);
             AssetDatabase.SaveAssets();
 
@@ -187,6 +197,7 @@ namespace EmoReg.EditorTools
             var rng = new System.Random(20261229);
             FixOverhangingCanyonRocks(terrain);
             UpgradeLandmarksAndLanterns(terrain, prefabs, rng);
+            BuildOuterHorizonRim(terrain, prefabs, rng);
             RebuildForestsWithBlenderTrees(terrain, prefabs, mats, rng);
             BuildLakeFloatingLanterns(prefabs);
             BuildUpdraftZones(terrain, mats);
@@ -453,11 +464,11 @@ namespace EmoReg.EditorTools
                 shadowTint: new Color(0.24f, 0.18f, 0.24f, 1f), upBlend: 0.80f, rimStr: 0.10f,
                 windStr: 0.14f, windH: 0.74f, playerBend: 1.25f, pulseBend: 1.15f, gustStr: 0.02f, aoStr: 0.20f);
 
-            // Single-submesh Terrain Detail Flower Materials (100% compatible with URP GPU Instanced Terrain Details!)
-            Texture2D palBlue = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Blue", Hex("#349B50"), Hex("#387CFF"), Hex("#FFD859"));
-            Texture2D palRed = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Red", Hex("#349B50"), Hex("#F25749"), Hex("#2F2028"));
-            Texture2D palWhite = CreateFlowerPaletteTex("Tex_SM_FlowerPal_White", Hex("#349B50"), Hex("#FFFDF5"), Hex("#FFD859"));
-            Texture2D palYellow = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Yellow", Hex("#349B50"), Hex("#FFD859"), Hex("#E59420"));
+            // Harmonized Ghibli pastel micro-wildflower palettes (softer saturation, less confetti noise!)
+            Texture2D palBlue = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Blue", Hex("#349052"), Hex("#5A8CD8"), Hex("#F0CE6E"));
+            Texture2D palRed = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Red", Hex("#349052"), Hex("#DC7668"), Hex("#432E34"));
+            Texture2D palWhite = CreateFlowerPaletteTex("Tex_SM_FlowerPal_White", Hex("#349052"), Hex("#F5F1E6"), Hex("#ECCB6A"));
+            Texture2D palYellow = CreateFlowerPaletteTex("Tex_SM_FlowerPal_Yellow", Hex("#349052"), Hex("#EDCB68"), Hex("#C98E34"));
 
             mats.DetailFlowerBlue = MakeInteractiveFoliageMat("M_SM_DetailFlowerBlue", foliageSh, palBlue,
                 new Color(0.92f, 0.94f, 0.98f, 1f), new Color(1.06f, 1.06f, 1.08f, 1f), 0.78f,
@@ -1068,6 +1079,199 @@ namespace EmoReg.EditorTools
             return saved;
         }
 
+        private static void BuildV4PropsAndLandmarks(M1Prefabs prefabs)
+        {
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new Exception("Missing URP/Lit");
+            var v4Mats = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "M_GlowMote_Core", MakeSimpleLit("M_V4_GlowMote_Core", urpLit, Hex("#FFF0A8"), 0.55f, 0.05f, new Color(1.0f, 0.86f, 0.44f) * 2.8f) },
+                { "M_GlowMote_Gold", MakeSimpleLit("M_V4_GlowMote_Gold", urpLit, Hex("#E8C46B"), 0.62f, 0.55f, new Color(0.75f, 0.58f, 0.22f) * 0.45f) },
+                { "M_Stone_Warm", MakeSimpleLit("M_V4_Stone_Warm", urpLit, Hex("#A8A397"), 0.14f, 0f, null) },
+                { "M_Stone_Moss", MakeSimpleLit("M_V4_Stone_Moss", urpLit, Hex("#628C5C"), 0.18f, 0f, null) },
+                { "M_Stone_Dark", MakeSimpleLit("M_V4_Stone_Dark", urpLit, Hex("#64696C"), 0.16f, 0f, null) },
+                { "M_Wood_Cedar", MakeSimpleLit("M_V4_Wood_Cedar", urpLit, Hex("#754E31"), 0.20f, 0f, null) },
+                { "M_Wood_Dark", MakeSimpleLit("M_V4_Wood_Dark", urpLit, Hex("#4C3424"), 0.18f, 0f, null) },
+                { "M_Roof_Teal", MakeSimpleLit("M_V4_Roof_Teal", urpLit, Hex("#3C6268"), 0.28f, 0f, null) },
+                { "M_Roof_Slate", MakeSimpleLit("M_V4_Roof_Slate", urpLit, Hex("#485860"), 0.24f, 0f, null) },
+                { "M_Gold_Carved", MakeSimpleLit("M_V4_Gold_Carved", urpLit, Hex("#DCB35C"), 0.64f, 0.48f, new Color(0.78f, 0.62f, 0.28f) * 0.22f) },
+                { "M_Lantern_Emissive", MakeSimpleLit("M_V4_Lantern_Emissive", urpLit, Hex("#FFDF94"), 0.25f, 0f, new Color(1.0f, 0.80f, 0.44f) * 2.4f) },
+                { "M_Echo_Crystal", MakeSimpleLit("M_V4_Echo_Crystal", urpLit, Hex("#8EE6F0"), 0.78f, 0.1f, new Color(0.45f, 0.88f, 0.94f) * 2.5f) },
+                { "M_Vine_Leaf", MakeSimpleLit("M_V4_Vine_Leaf", urpLit, Hex("#549650"), 0.22f, 0f, null) },
+                { "M_Blossom_Warm", MakeSimpleLit("M_V4_Blossom_Warm", urpLit, Hex("#F8CFBA"), 0.22f, 0f, new Color(0.95f, 0.70f, 0.60f) * 0.25f) },
+                { "M_Blossom_Gold", MakeSimpleLit("M_V4_Blossom_Gold", urpLit, Hex("#FCE084"), 0.22f, 0f, new Color(0.95f, 0.82f, 0.40f) * 0.25f) },
+                { "M_Gorge_Root", MakeSimpleLit("M_V4_Gorge_Root", urpLit, Hex("#574338"), 0.14f, 0f, null) },
+            };
+
+            prefabs.GlowMote = BuildV4Prefab("SM_GlowMote", "PF_SM_GlowMote", v4Mats, addCollider: false, pointLightColor: new Color(1.0f, 0.88f, 0.50f), pointLightIntensity: 1.6f, pointLightRange: 5.5f);
+            prefabs.MemoryLantern = BuildV4Prefab("SM_MemoryLantern", "PF_SM_MemoryLantern", v4Mats, addCollider: true, pointLightColor: new Color(1.0f, 0.80f, 0.44f), pointLightIntensity: 4.0f, pointLightRange: 14f, lightLocalPos: new Vector3(0f, 1.66f, 0.34f));
+            prefabs.EchoPillar = BuildV4Prefab("SM_EchoPillar", "PF_SM_EchoPillar", v4Mats, addCollider: true, pointLightColor: new Color(0.48f, 0.90f, 0.95f), pointLightIntensity: 3.4f, pointLightRange: 12f, lightLocalPos: new Vector3(0f, 2.26f, 0f));
+            prefabs.ScenicStone = BuildV4Prefab("SM_ScenicStone", "PF_SM_ScenicStone", v4Mats, addCollider: true);
+            prefabs.DawnValleyArch = BuildV4Prefab("SM_DawnValleyArch", "PF_SM_DawnValleyArch", v4Mats, addCollider: false);
+            prefabs.DuskLakePavilionPier = BuildV4Prefab("SM_DuskLakePavilionPier", "PF_SM_DuskLakePavilionPier", v4Mats, addCollider: false, pointLightColor: new Color(1.0f, 0.80f, 0.48f), pointLightIntensity: 4.5f, pointLightRange: 16f, lightLocalPos: new Vector3(0f, 2.55f, 0f));
+            prefabs.RainForestShrine = BuildV4Prefab("SM_RainForestShrine", "PF_SM_RainForestShrine", v4Mats, addCollider: false, pointLightColor: new Color(1.0f, 0.82f, 0.50f), pointLightIntensity: 4.8f, pointLightRange: 16f, lightLocalPos: new Vector3(0f, 1.66f, -0.35f));
+            prefabs.FireflyGorgeGate = BuildV4Prefab("SM_FireflyGorgeGate", "PF_SM_FireflyGorgeGate", v4Mats, addCollider: false, pointLightColor: new Color(0.45f, 0.86f, 0.92f), pointLightIntensity: 2.2f, pointLightRange: 14f, lightLocalPos: new Vector3(0f, 4.18f, 0f));
+            prefabs.CentralPlazaRing = BuildV4Prefab("SM_CentralPlazaRing", "PF_SM_CentralPlazaRing", v4Mats, addCollider: false);
+        }
+
+        private static GameObject BuildV4Prefab(string fbxBaseName, string prefabName, Dictionary<string, Material> matMap,
+            bool addCollider, Color? pointLightColor = null, float pointLightIntensity = 3.0f, float pointLightRange = 12f, Vector3? lightLocalPos = null)
+        {
+            string fbxPath = ModelRoot + "/" + fbxBaseName + ".fbx";
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (src == null) throw new Exception("Missing V4 Blender FBX: " + fbxPath);
+
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.name = prefabName;
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+
+            Material fallbackStone = matMap["M_Stone_Warm"];
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                var orig = r.sharedMaterials;
+                var mapped = new Material[orig.Length];
+                for (int i = 0; i < orig.Length; i++)
+                {
+                    string slot = orig[i] != null ? orig[i].name : "";
+                    Material found = null;
+                    foreach (var kv in matMap)
+                    {
+                        if (slot.IndexOf(kv.Key, StringComparison.OrdinalIgnoreCase) >= 0) { found = kv.Value; break; }
+                    }
+                    mapped[i] = found != null ? found : fallbackStone;
+                }
+                r.sharedMaterials = mapped;
+            }
+
+            if (addCollider)
+            {
+                foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (mf.sharedMesh == null || mf.GetComponent<Collider>() != null) continue;
+                    var mc = mf.gameObject.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mf.sharedMesh;
+                }
+            }
+
+            if (pointLightColor.HasValue)
+            {
+                var lGo = new GameObject("V4AccentLight");
+                lGo.transform.SetParent(inst.transform, false);
+                lGo.transform.localPosition = lightLocalPos ?? new Vector3(0f, 1.5f, 0f);
+                var pt = lGo.AddComponent<Light>();
+                pt.type = LightType.Point;
+                pt.color = pointLightColor.Value;
+                pt.intensity = pointLightIntensity;
+                pt.range = pointLightRange;
+            }
+
+            string outPath = M1PrefabDir + "/" + prefabName + ".prefab";
+            var saved = PrefabUtility.SaveAsPrefabAsset(inst, outPath);
+            Object.DestroyImmediate(inst);
+            Debug.Log($"[V4] Built {outPath}");
+            return saved;
+        }
+
+        private static GameObject BuildOriginalHeroPlayerPrefab(GameObject staffPrefab)
+        {
+            string fbxPath = ModelRoot + "/SK_SylvaTraveler.fbx";
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (src == null) throw new Exception("Missing original Blender hero FBX: " + fbxPath);
+
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new Exception("Missing URP/Lit");
+            var heroMats = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "M_Hero_Skin", MakeSimpleLit("M_V4_Hero_Skin", urpLit, Hex("#F2D4BC"), 0.22f, 0f, null) },
+                { "M_Hero_Hair", MakeSimpleLit("M_V4_Hero_Hair", urpLit, Hex("#5E3D29"), 0.28f, 0f, null) },
+                { "M_Hero_Tunic", MakeSimpleLit("M_V4_Hero_Tunic", urpLit, Hex("#EFE9D8"), 0.16f, 0f, null) },
+                { "M_Hero_CloakInner", MakeSimpleLit("M_V4_Hero_CloakInner", urpLit, Hex("#385E4C"), 0.16f, 0f, null) },
+                { "M_Hero_Cloak", MakeSimpleLit("M_V4_Hero_Cloak", urpLit, Hex("#4A7A63"), 0.18f, 0f, null) },
+                { "M_Hero_Leather", MakeSimpleLit("M_V4_Hero_Leather", urpLit, Hex("#4F3624"), 0.26f, 0f, null) },
+                { "M_Hero_GoldTrim", MakeSimpleLit("M_V4_Hero_GoldTrim", urpLit, Hex("#D9B05B"), 0.62f, 0.55f, new Color(0.85f, 0.68f, 0.30f) * 0.22f) },
+                { "M_Hero_Eye", MakeSimpleLit("M_V4_Hero_Eye", urpLit, Hex("#241C19"), 0.85f, 0f, null) },
+                { "M_Hero_Glow", MakeSimpleLit("M_V4_Hero_Glow", urpLit, Hex("#FFF8E8"), 0.35f, 0f, new Color(1.0f, 0.94f, 0.80f) * 2.2f) },
+            };
+
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.name = "PF_M2_HeroPlayer";
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                var orig = r.sharedMaterials;
+                var mapped = new Material[orig.Length];
+                for (int i = 0; i < orig.Length; i++)
+                {
+                    string slot = orig[i] != null ? orig[i].name : "";
+                    Material found = null;
+                    foreach (var kv in heroMats)
+                    {
+                        if (slot.IndexOf(kv.Key, StringComparison.OrdinalIgnoreCase) >= 0) { found = kv.Value; break; }
+                    }
+                    mapped[i] = found != null ? found : heroMats["M_Hero_Cloak"];
+                }
+                r.sharedMaterials = mapped;
+            }
+
+            // Normalize height to ~1.72m
+            var rends = inst.GetComponentsInChildren<Renderer>(false);
+            if (rends.Length > 0)
+            {
+                Bounds b = GetCombinedBounds(rends);
+                if (b.size.y > 0.1f)
+                {
+                    inst.transform.localScale = Vector3.one * (1.72f / b.size.y);
+                }
+            }
+
+            // Disable any empty Animator so HeroAnimatorDriver cleanly drives rig-independent smooth non-combat poses
+            var anim = inst.GetComponentInChildren<Animator>(true);
+            if (anim != null)
+            {
+                anim.runtimeAnimatorController = null;
+                anim.applyRootMotion = false;
+                anim.enabled = false;
+            }
+
+            var driver = GetOrAdd<HeroAnimatorDriver>(inst);
+            driver.fallbackHandEuler = new Vector3(-115f, 15f, -15f);
+            driver.Bind(null, staffPrefab);
+            driver.SetPreviewPose("Idle");
+            // Guarantee mathematically in Idle pose that the Resonance Staff crystal points gracefully UP above the hand!
+            Transform staffMount = FindChildRecursive(inst.transform, "ResonanceStaffMount");
+            if (staffMount != null && driver.StaffTipAnchor != null)
+            {
+                Vector3 handToTip = driver.StaffTipAnchor.position - staffMount.position;
+                if (handToTip.sqrMagnitude > 0.01f)
+                {
+                    Vector3 desiredDir = (inst.transform.up * 0.92f + inst.transform.right * 0.22f + inst.transform.forward * 0.30f).normalized;
+                    Quaternion fix = Quaternion.FromToRotation(handToTip.normalized, desiredDir);
+                    staffMount.rotation = fix * staffMount.rotation;
+                    driver.fallbackHandEuler = staffMount.localRotation.eulerAngles;
+                    Transform refSock = FindChildRecursive(inst.transform, "weapon_r");
+                    if (refSock != null) refSock.localRotation = staffMount.localRotation;
+                }
+            }
+
+            if (inst.GetComponent<SecondarySpringSway>() == null)
+            {
+                var sway = inst.AddComponent<SecondarySpringSway>();
+                Transform c1 = FindChildRecursive(inst.transform, "CloakBone01");
+                Transform c2 = FindChildRecursive(inst.transform, "CloakBone02");
+                Transform c3 = FindChildRecursive(inst.transform, "CloakBone03");
+                var cloakList = new List<Transform>();
+                if (c1 != null) cloakList.Add(c1);
+                if (c2 != null) cloakList.Add(c2);
+                if (c3 != null) cloakList.Add(c3);
+                if (cloakList.Count > 0) sway.boneChain = cloakList.ToArray();
+            }
+
+            string outPath = M2HeroDir + "/PF_M2_HeroPlayer.prefab";
+            var saved = PrefabUtility.SaveAsPrefabAsset(inst, outPath);
+            Object.DestroyImmediate(inst);
+            Debug.Log($"[V4] Built ORIGINAL Blender hero {outPath} (ZERO StoreImported dependency!).");
+            return saved;
+        }
+
         private static void UpdateArtCatalog(M1Prefabs prefabs)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ArtCatalog>(ArtCatalogPath);
@@ -1076,10 +1280,18 @@ namespace EmoReg.EditorTools
 
             SetCatalogSlot(catalog, ArtSlotIds.CompanionFlowerFairy, prefabs.FlowerFairy, Vector3.one, Vector3.zero);
             SetCatalogSlot(catalog, ArtSlotIds.CharacterPlayer, prefabs.HeroPlayer, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.PropGlowMote, prefabs.GlowMote, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.PropMemoryLantern, prefabs.MemoryLantern, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.PropEchoPillar, prefabs.EchoPillar, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.PropScenicStone, prefabs.ScenicStone, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.LandmarkDawnValley, prefabs.DawnValleyArch, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.LandmarkDuskLake, prefabs.DuskLakePavilionPier, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.LandmarkRainForest, prefabs.RainForestShrine, Vector3.one, Vector3.zero);
+            SetCatalogSlot(catalog, ArtSlotIds.LandmarkFireflyGorge, prefabs.FireflyGorgeGate, Vector3.one, Vector3.zero);
 
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Debug.Log("[M1] Updated ArtCatalog.asset: CompanionFlowerFairy -> PF_SM_FlowerFairy, CharacterPlayer -> PF_M2_HeroPlayer.");
+            Debug.Log("[V4] Updated ArtCatalog.asset: ALL 10 / 10 standard slots bound to real Blender BoundPrefabs!");
         }
 
         private static void SetCatalogSlot(ArtCatalog catalog, string slotId, GameObject prefab, Vector3 scale, Vector3 offset)
@@ -1287,7 +1499,7 @@ namespace EmoReg.EditorTools
             {
                 string n = ch.name;
                 if (n == "Landmark_GreatTree" || n.Contains("Lantern") || n.Contains("EchoPillar") || n.Contains("Beacon")
-                    || n.Contains("TwistedTree") || n.Contains("CommonTree") || n.StartsWith("PF_SM_"))
+                    || n.Contains("TwistedTree") || n.Contains("CommonTree") || n.StartsWith("PF_SM_") || n.StartsWith("V4_"))
                 {
                     toRemove.Add(ch.gameObject);
                 }
@@ -1312,9 +1524,17 @@ namespace EmoReg.EditorTools
                     DuskPierStart + new Vector2(1.2f, -2.6f), 210f, 1.0f, pierObj.transform, 3.6f, 15f);
             }
 
-            // 1. Monumental Blender Great Tree Hero at (200, 208)
+            // 1. Monumental Blender Great Tree Hero at (200, 208) + Central Stone Plaza Ring
             var greatTree = SpawnTreeGrounded(prefabs.GreatTreeHero, t, GreatTreePos, 23.0f, 34f, 0.95f, lmRoot);
             if (greatTree != null) greatTree.name = "Landmark_GreatTree";
+
+            SpawnStaticLandmarkGrounded(prefabs.CentralPlazaRing, "V4_CentralPlazaRing", t, GreatTreePos, 0f, 1.0f, 0.26f, lmRoot);
+            SpawnStaticLandmarkGrounded(prefabs.DawnValleyArch, "V4_DawnValleyArch", t, new Vector2(SouthRoadCenterX(130f), 130f), 0f, 1.05f, -0.08f, lmRoot);
+            SpawnStaticLandmarkGrounded(prefabs.ScenicStone, "V4_DawnScenicStone", t, new Vector2(SouthRoadCenterX(92f) - 4.4f, 92f), 25f, 1.05f, -0.05f, lmRoot);
+            SpawnStaticLandmarkGrounded(prefabs.MemoryLantern, "V4_DawnMemoryLantern", t, new Vector2(202.0f, 106.5f), 195f, 1.0f, -0.05f, lmRoot);
+            SpawnStaticLandmarkGrounded(prefabs.DuskLakePavilionPier, "V4_DuskLakePavilion", t, new Vector2(142.5f, 200f), 90f, 1.0f, -0.10f, lmRoot);
+            SpawnStaticLandmarkGrounded(prefabs.RainForestShrine, "V4_RainForestShrine", t, new Vector2(198f, 326f), 0f, 1.05f, -0.06f, lmRoot);
+            SpawnStaticLandmarkGrounded(prefabs.FireflyGorgeGate, "V4_FireflyGorgeGate", t, new Vector2(274f, EastRoadCenterZ(274f)), 90f, 1.05f, -0.10f, lmRoot);
 
             // 2. Firefly Overlook Golden Guardian Broadleaf Tree
             var overlookTree = SpawnTreeGrounded(prefabs.BroadleafGolden, t, FireflyOverlook + new Vector2(5f, 5f), 14.5f, 125f, 0.55f, lmRoot);
@@ -1350,6 +1570,123 @@ namespace EmoReg.EditorTools
             }
             SpawnHangingLanternGrounded(prefabs.HangingLantern, "FireflyGorge_OverlookBeacon", t,
                 FireflyOverlook + new Vector2(0f, -2.2f), 0f, 1.22f, lmRoot, 9.5f, 28f);
+        }
+
+        private static void SpawnStaticLandmarkGrounded(GameObject prefab, string name, Terrain t, Vector2 xz,
+            float yaw, float scale, float sink, Transform parent)
+        {
+            if (prefab == null) return;
+            Vector3 g = OnGround(t, xz);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = name;
+            go.transform.position = new Vector3(g.x, g.y + sink, g.z);
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            go.transform.localScale = Vector3.one * scale;
+        }
+
+        private static void BuildOuterHorizonRim(Terrain t, M1Prefabs prefabs, System.Random rng)
+        {
+            DestroyExistingByName("World_HorizonRim");
+            var root = new GameObject("World_HorizonRim");
+
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Material rimMat = CreateOrUpdateMat("M_V4_HorizonMountain", urpLit, m =>
+            {
+                m.SetColor("_BaseColor", Hex("#6A849E"));
+                m.SetFloat("_Smoothness", 0.06f);
+                m.SetFloat("_Metallic", 0f);
+                m.enableInstancing = true;
+            });
+
+            // Sculpt a continuous stylized low-poly distant mountain skirt around (200, 200)
+            // completely concealing the 400x400m terrain border corners in overview & ground views!
+            const int segs = 96;
+            const int rings = 4;
+            float[] radii = { 178f, 228f, 305f, 460f };
+            float[] baseH = { 2.0f, 34.0f, 64.0f, -35.0f };
+
+            var verts = new List<Vector3>((segs + 1) * rings);
+            var uvs = new List<Vector2>((segs + 1) * rings);
+            var cols = new List<Color>((segs + 1) * rings);
+            var tris = new List<int>(segs * (rings - 1) * 6);
+
+            for (int r = 0; r < rings; r++)
+            {
+                for (int s = 0; s <= segs; s++)
+                {
+                    float u = s / (float)segs;
+                    float ang = u * Mathf.PI * 2f;
+                    float radJitter = r == 0 ? 0f : (Mathf.Sin(ang * 5f + 0.7f) * 14f + Mathf.Cos(ang * 9f) * 8f);
+                    float rad = radii[r] + radJitter;
+                    float wx = 200f + Mathf.Cos(ang) * rad;
+                    float wz = 200f + Mathf.Sin(ang) * rad;
+                    float peakNoise = (Mathf.Sin(ang * 7f + 0.4f) * 0.35f + Mathf.Cos(ang * 13f + 1.1f) * 0.25f + Mathf.Sin(ang * 3f) * 0.20f);
+                    float wy = baseH[r] + (r == 0 ? 0f : peakNoise * baseH[r] * 0.65f);
+                    if (r == 0)
+                    {
+                        float cx = Mathf.Clamp(wx, 1f, WorldSize - 1f);
+                        float cz = Mathf.Clamp(wz, 1f, WorldSize - 1f);
+                        wy = t.SampleHeight(new Vector3(cx, 0f, cz)) + t.transform.position.y - 3.5f;
+                    }
+                    verts.Add(new Vector3(wx, wy, wz));
+                    uvs.Add(new Vector2(u * 6f, r / (float)(rings - 1)));
+                    cols.Add(r == 0 ? new Color(0.55f, 0.72f, 0.62f) : (r == 2 ? new Color(0.76f, 0.84f, 0.94f) : new Color(0.62f, 0.74f, 0.86f)));
+                }
+            }
+
+            int stride = segs + 1;
+            for (int r = 0; r < rings - 1; r++)
+            {
+                for (int s = 0; s < segs; s++)
+                {
+                    int i0 = r * stride + s;
+                    int i1 = i0 + 1;
+                    int i2 = (r + 1) * stride + s;
+                    int i3 = i2 + 1;
+                    tris.Add(i0); tris.Add(i2); tris.Add(i1);
+                    tris.Add(i1); tris.Add(i2); tris.Add(i3);
+                }
+            }
+
+            string meshPath = M1MeshDir + "/M_V4_HorizonMountainSkirt.asset";
+            var mesh = new Mesh { name = "HorizonMountainSkirt" };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetColors(cols);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(meshPath) != null) AssetDatabase.DeleteAsset(meshPath);
+            AssetDatabase.CreateAsset(mesh, meshPath);
+
+            var skirtGo = new GameObject("HorizonMountainSkirt");
+            skirtGo.transform.SetParent(root.transform, false);
+            skirtGo.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = skirtGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = rimMat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+
+            // Broad low valley-mist apron below y=6m in deep twilight slate so zero light slab shows outside mountains
+            Material mistApronMat = CreateOrUpdateMat("M_V4_HorizonMistApron", urpLit, m =>
+            {
+                m.SetColor("_BaseColor", Hex("#2C3E56"));
+                m.SetFloat("_Smoothness", 0.04f);
+                m.SetFloat("_Metallic", 0f);
+                m.enableInstancing = true;
+            });
+            var apron = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            apron.name = "HorizonValleyMistApron";
+            apron.transform.SetParent(root.transform, false);
+            apron.transform.position = new Vector3(200f, 5.2f, 200f);
+            apron.transform.localScale = new Vector3(1300f, 0.35f, 1300f);
+            var apronCol = apron.GetComponent<Collider>();
+            if (apronCol != null) Object.DestroyImmediate(apronCol);
+            var apronMr = apron.GetComponent<MeshRenderer>();
+            apronMr.sharedMaterial = mistApronMat;
+            apronMr.shadowCastingMode = ShadowCastingMode.Off;
+
+            // Note: Keep outer mountain skirt clean (no steep-slope perimeter trees that appear floating against sky/mountains).
+            Debug.Log("[V4] Built continuous World_HorizonRim mountain skirt + valley-mist apron (zero floating slope conifers).");
         }
 
         private static void SpawnHangingLanternGrounded(GameObject prefab, string name, Terrain t, Vector2 xz,

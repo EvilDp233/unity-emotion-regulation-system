@@ -1,6 +1,6 @@
 ﻿=== EmoRegUnity v3.0 (Small Magic M1-M3) 自动化体检与全流程回归验证报告 ===
 Unity 版本：6000.3.23f1
-生成时间 (UTC)：2026-12-27T14:15:16.2589643Z
+生成时间 (UTC)：2026-12-28T13:59:11.3064300Z
 
 --- 1. 核心配置、字体、开放世界偏好与 PANAS 20 题校验 ---
 [PASS] AppConfigRegistry 加载成功。
@@ -8,16 +8,16 @@ Unity 版本：6000.3.23f1
 [PASS] 中文字体 SimHei SDF 动态字形校验通过（覆盖核心 UI、情绪轮盘与 PANAS 20 题全部 98 字）。
 [PASS] PANAS 量表结构正确：20 题（PA 10 题 + NA 10 题）。
 [PASS] 已配置 5 条路线资产（H1/H2/S1/S2/Control）。
-ArtCatalog 槽位审计：已绑定 2 / 10，程序占位 8
+ArtCatalog 槽位审计：已绑定 10 / 10，程序占位 0
   [已绑定 Prefab] companion.flower_fairy -> PF_SM_FlowerFairy (P0 Blender 林间花精灵（含 Wing_L / Wing_R 骨骼）)
-  [程序占位回退] prop.glow_mote -> ProceduralFallback (P0 Blender 微光种子 / 星粒)
-  [程序占位回退] prop.memory_lantern -> ProceduralFallback (P0 Blender 记忆花灯)
-  [程序占位回退] prop.echo_pillar -> ProceduralFallback (P0 Blender 回声灯柱（S2 萤火幽谷）)
-  [程序占位回退] prop.scenic_stone -> ProceduralFallback (P0 Blender 静心观景石台)
-  [程序占位回退] landmark.dawn_valley -> ProceduralFallback (P1 Blender H1 晨曦花谷拱门)
-  [程序占位回退] landmark.dusk_lake -> ProceduralFallback (P1 Blender H2 暮色湖畔木栈道与灯台)
-  [程序占位回退] landmark.rain_forest -> ProceduralFallback (P1 Blender S1 雨雾石阶与古灯龛)
-  [程序占位回退] landmark.firefly_gorge -> ProceduralFallback (P1 Blender S2 萤火幽谷微光拱门)
+  [已绑定 Prefab] prop.glow_mote -> PF_SM_GlowMote (P0 Blender 微光种子 / 星粒)
+  [已绑定 Prefab] prop.memory_lantern -> PF_SM_MemoryLantern (P0 Blender 记忆花灯)
+  [已绑定 Prefab] prop.echo_pillar -> PF_SM_EchoPillar (P0 Blender 回声灯柱（S2 萤火幽谷）)
+  [已绑定 Prefab] prop.scenic_stone -> PF_SM_ScenicStone (P0 Blender 静心观景石台)
+  [已绑定 Prefab] landmark.dawn_valley -> PF_SM_DawnValleyArch (P1 Blender H1 晨曦花谷拱门)
+  [已绑定 Prefab] landmark.dusk_lake -> PF_SM_DuskLakePavilionPier (P1 Blender H2 暮色湖畔木栈道与灯台)
+  [已绑定 Prefab] landmark.rain_forest -> PF_SM_RainForestShrine (P1 Blender S1 雨雾石阶与古灯龛)
+  [已绑定 Prefab] landmark.firefly_gorge -> PF_SM_FireflyGorgeGate (P1 Blender S2 萤火幽谷微光拱门)
   [已绑定 Prefab] character.player -> PF_M2_HeroPlayer (P2 可选旅人主角（未绑定时使用程序极简旅人占位）)
 
 --- 2. 6 个标准与开放世界场景及 BuildSettings 健康检查 ---
@@ -30,11 +30,11 @@ ArtCatalog 槽位审计：已绑定 2 / 10，程序占位 8
 [PASS] 场景体检通过：Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity（Camera/Light/Controller 齐全，0 Missing Scripts）。
 [PASS] 开放世界核心组件完整：Terrain/OpenWorldAtmosphere/FoliageInteractionBridge/ThirdPersonMotor/HeroAnimatorDriver/OrbitCameraController 齐全。
 [PASS] 开放世界第三层物理实体齐全：挂灯=14，湖面浮力水灯=12，上升气流区=2。
-[PASS] 开放世界碰撞体审计通过：treeColliders=434 (>50)，rockAndPropColliders=129 (>30)，missingRemoved=0。
+[PASS] 开放世界碰撞体审计通过：treeColliders=437 (>50)，rockAndPropColliders=136 (>30)，missingRemoved=0。
 [PASS] 开放世界场景全部 Renderer 材质与着色器健康（0 粉红/缺失 Shader）。
 
 --- 3. M1/M2 美术材质、碰撞与情绪共鸣魔法系统专项审计 ---
-[PASS] M1_SmallMagic 材质库审计通过：共 37 个 URP 17 材质，0 粉红/报错着色器。
+[PASS] M1_SmallMagic 材质库审计通过：共 64 个 URP 17 材质，0 粉红/报错着色器。
 [PASS] FireflyGorge.startSkybox 校验通过：M_SM_FireflyNightSky（Shader=Skybox/Cubemap，非旧版 Mobile/Skybox）。
 [PASS] ArtCatalog.CompanionFlowerFairy 绑定为 BoundPrefab（PF_SM_FlowerFairy [companion.flower_fairy]），含 Wing_L 与 Wing_R 节点。
 [PASS] ArtCatalog.CharacterPlayer 绑定为 BoundPrefab（PF_M2_HeroPlayer [character.player]），含 HeroAnimatorDriver。
@@ -61,6 +61,10 @@ ArtCatalog 槽位审计：已绑定 2 / 10，程序占位 8
 [PASS] AnimeQuestHudController + FairyDialoguePanel + JourneyJournalModal 实例化、开关手记与 SimHei SDF 字体绑定校验通过（TMP 组件=56，0 缺字豆腐块）。
 [PASS] EmotionMagicController 已释放 Q/Tab 键位并成功绑定 MainQuestDirector 协同，FlowerFairyController.LeadTowardBriefly 切换至 LeadWayfinding 模式通过。
 [PASS] 10 类新增主线/微游玩 events.csv 遥测全量落盘校验通过（10/10 命中，sessions.csv 严格保持 27 列，Demo 零写入隔离 100% 有效）。
+[PASS] AT-17: ArtCatalog 达成 10/10 BoundPrefab（0 程序占位），原创 Blender 旅人法杖朝上且零破损材质（tier=BoundPrefab, driver=True, staffUp=True (dy=0.90m), zeroBrokenMat=True）。
+[PASS] AT-18: DemoSetup 对照组快捷路径校验通过（RunMode.Demo + Control_FreeRoam 零任务 + 零写入正式 CSV）。
+[PASS] AT-19: StudyDataRepository.ComputeGroupComparison 分组均值聚合校验通过（Exp n=2 ΔPA=+4.00/ΔNA=-4.00, Ctrl n=2 ΔPA=0.00/ΔNA=0.00）。
+[PASS] AT-20: v4 新增 DemoSetup/Records UI 字符 SimHei 字形全覆盖（0 缺字豆腐块）。
 
-统计：PASS=39, FAIL=0
+统计：PASS=43, FAIL=0
 === 最终结论：ALL CHECKS PASSED (0 failures) ===
