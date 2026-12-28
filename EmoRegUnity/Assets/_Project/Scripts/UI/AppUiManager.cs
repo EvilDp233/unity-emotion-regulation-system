@@ -46,6 +46,22 @@ namespace EmoReg
         private float surveyStartRealtime;
         private string currentNotice = "";
 
+        // Records interactive chart & session list state
+        private EmotionChartMode recordsChartMode = EmotionChartMode.IndividualPrePost;
+        private int recordsSelectedIndex = -1;
+        private int recordsListPage;
+        private bool recordsExplicitSelectionPending;
+        private IReadOnlyList<SavedSessionSummary> recordsPreviewOverride;
+        private EmotionChartView recordsChartView;
+        private List<SavedSessionSummary> activeRecordsSummaries;
+        private TextMeshProUGUI recordsInsightLabel;
+        private RectTransform recordsListContainer;
+        private TextMeshProUGUI recordsPageLabel;
+        private Button recordsPrevPageBtn;
+        private Button recordsNextPageBtn;
+        private readonly Dictionary<EmotionChartMode, Button> recordsTabButtons = new Dictionary<EmotionChartMode, Button>();
+        private const int RecordsRowsPerPage = 6;
+
         public void Initialize(AppFlowController owner, TMP_FontAsset chineseFont)
         {
             flow = owner;
@@ -139,6 +155,22 @@ namespace EmoReg
             currentNotice = noticeText ?? "";
         }
 
+        /// <summary>
+        /// Deterministic helper for QA/capture scripts to preview the Records screen in a specific chart tab
+        /// and optional sample dataset (pass null overrideSummaries to restore live disk reading).
+        /// </summary>
+        public void SetRecordsPreviewStateForCapture(
+            EmotionChartMode mode,
+            int selectedIndex = -1,
+            IReadOnlyList<SavedSessionSummary> overrideSummaries = null)
+        {
+            recordsChartMode = mode;
+            recordsSelectedIndex = selectedIndex;
+            recordsListPage = 0;
+            recordsExplicitSelectionPending = selectedIndex >= 0;
+            recordsPreviewOverride = overrideSummaries;
+        }
+
         private void EnsureEventSystem()
         {
             if (FindFirstObjectByType<EventSystem>() != null) return;
@@ -171,6 +203,13 @@ namespace EmoReg
             hudFairyBubble = null;
             hudProgressFill = null;
             hudFairyBubbleCard = null;
+            recordsChartView = null;
+            recordsInsightLabel = null;
+            recordsListContainer = null;
+            recordsPageLabel = null;
+            recordsPrevPageBtn = null;
+            recordsNextPageBtn = null;
+            recordsTabButtons.Clear();
         }
 
         /// <summary>
@@ -1269,99 +1308,182 @@ namespace EmoReg
             int preNa = PanasScorer.ComputeNegativeScore(session.preSurvey.answers, config);
             int postPa = PanasScorer.ComputePositiveScore(session.postSurvey.answers, config);
             int postNa = PanasScorer.ComputeNegativeScore(session.postSurvey.answers, config);
+            int dPa = postPa - prePa;
+            int dNa = postNa - preNa;
             string match = session.EvaluateEmotionPanasMatch(config);
             string interp = PanasScorer.BuildPathInterpretation(session.activeRoute, session.studyGroup, prePa, preNa, postPa, postNa, match);
 
             var veil = SylvaTheme.Panel(screenRoot, "ResultVeil", new Color(0.045f, 0.105f, 0.095f, 0.38f));
             SylvaTheme.Stretch(veil);
 
-            RectTransform card = CreateParchmentCard(screenRoot, "ResultCard", 1240f, 850f);
-            SylvaTheme.VStack(card.gameObject, 15f, 52, 34);
+            RectTransform card = CreateParchmentCard(screenRoot, "ResultCard", 1280f, 890f);
+            SylvaTheme.VStack(card.gameObject, 12f, 44, 28);
 
             // Header with Biome Seal + Title + Fairy Celebrate Portrait
             var headRow = SylvaTheme.Panel(card, "ResultHeaderRow", Color.clear);
-            SylvaTheme.HStack(headRow.gameObject, 18f);
-            SylvaTheme.SetLayout(headRow, -1, 102);
+            var headRowH = SylvaTheme.HStack(headRow.gameObject, 18f);
+            headRowH.childForceExpandWidth = false;
+            SylvaTheme.SetLayout(headRow, -1, 92f);
 
             RegulationPathId sealPath = session.activeRoute != null ? session.activeRoute.pathId : session.selectedPathId;
-            SylvaTheme.SetLayout(CreateSealBadge(headRow, sealPath, 82f), 82f, 82f);
+            SylvaTheme.SetLayout(CreateSealBadge(headRow, sealPath, 78f), 78f, 78f);
 
             var headMid = SylvaTheme.Panel(headRow, "ResultHeadMid", Color.clear);
-            SylvaTheme.VStack(headMid.gameObject, 6f, 0, 8);
-            SylvaTheme.SetLayout(headMid, -1, 96f, 1f);
-            SylvaTheme.SetLayout(SylvaTheme.Label(headMid, font, "情绪调节体验反馈报告", 38f, SylvaAnimeTheme.Ink, TextAlignmentOptions.Center), -1, 50);
-            string meta = $"会话 {session.sessionId}  ·  匿名编号 {session.participantId}  ·  {EmoRegLabels.GroupZh(session.studyGroup)}  ·  路径：{(session.activeRoute != null ? session.activeRoute.displayName : session.selectedPathId.ToString())}";
-            SylvaTheme.SetLayout(SylvaTheme.Label(headMid, font, meta, 18.5f, WarmGoldInk, TextAlignmentOptions.Center), -1, 30);
+            SylvaTheme.VStack(headMid.gameObject, 4f, 0, 6);
+            SylvaTheme.SetLayout(headMid, -1, 88f, 1f);
+            SylvaTheme.SetLayout(SylvaTheme.Label(headMid, font, "情绪调节体验反馈报告", 36f, SylvaAnimeTheme.Ink, TextAlignmentOptions.Center), -1, 46f);
+            string pathDisplay = session.activeRoute != null
+                ? session.activeRoute.displayName
+                : StudyDataRepository.FormatShortPathLabel(session.selectedPathId.ToString());
+            string meta = $"会话 {session.sessionId}  ·  匿名编号 {session.participantId}  ·  {EmoRegLabels.GroupZh(session.studyGroup)}  ·  路径：{pathDisplay}";
+            var metaLbl = SylvaTheme.Label(headMid, font, meta, 17.5f, WarmGoldInk, TextAlignmentOptions.Center);
+            metaLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            metaLbl.enableAutoSizing = true;
+            metaLbl.fontSizeMin = 13.5f;
+            metaLbl.fontSizeMax = 17.5f;
+            SylvaTheme.SetLayout(metaLbl, -1, 28f);
 
-            SylvaTheme.SetLayout(CreatePortraitBadge(headRow, FairyMood.Celebrate, 94f), 94f, 94f);
+            SylvaTheme.SetLayout(CreatePortraitBadge(headRow, FairyMood.Celebrate, 86f), 86f, 86f);
 
             CreateGoldDivider(card);
 
-            DrawScoreBarRow(card, "积极情感 PA（10–50）", prePa, postPa, WarmBrassAccent);
-            DrawScoreBarRow(card, "消极情感 NA（10–50）", preNa, postNa, SylvaAnimeTheme.MeadowEmerald);
+            // Middle visual showcase row: Compact embedded EmotionChartView (left) + Signed Delta Badges (right)
+            var visualRow = SylvaTheme.Panel(card, "ResultVisualRow", Color.clear);
+            var visualRowH = SylvaTheme.HStack(visualRow.gameObject, 18f);
+            visualRowH.childForceExpandWidth = false;
+            SylvaTheme.SetLayout(visualRow, -1, 322f);
 
+            var chartHost = SylvaTheme.Panel(visualRow, "ResultChartHost", Color.clear);
+            SylvaTheme.SetLayout(chartHost, 796f, 320f, 1.35f);
+            var resultChart = chartHost.gameObject.AddComponent<EmotionChartView>();
+            resultChart.ConfigureResolution(1200, 480);
+            string chartTitle = $"◆ 本次 PANAS 前后测变化 · {pathDisplay}";
+            resultChart.RenderSingleSessionPrePost(prePa, postPa, preNa, postNa, chartTitle, font);
+
+            var badgesCol = SylvaTheme.Panel(visualRow, "ResultDeltaBadgesCol", Color.clear);
+            SylvaTheme.VStack(badgesCol.gameObject, 14f, 0, 0);
+            SylvaTheme.SetLayout(badgesCol, 378f, 320f, 0.65f);
+
+            BuildResultDeltaBadgeCard(
+                badgesCol,
+                "ResultPaBadge",
+                "◆ 积极情感 PA（10–50）",
+                prePa,
+                postPa,
+                dPa,
+                WarmBrassAccent,
+                new Color(0.976f, 0.937f, 0.835f, 1f),
+                WarmGoldInk,
+                "PA");
+
+            BuildResultDeltaBadgeCard(
+                badgesCol,
+                "ResultNaBadge",
+                "◆ 消极情感 NA（10–50）",
+                preNa,
+                postNa,
+                dNa,
+                SylvaAnimeTheme.MeadowEmerald,
+                new Color(0.875f, 0.941f, 0.918f, 1f),
+                SylvaAnimeTheme.MeadowEmerald,
+                "NA");
+
+            // Path focus & interpretation box
             var box = SylvaTheme.Panel(card, "InterpretationBox", SylvaAnimeTheme.ParchmentInset);
             var boxOut = box.gameObject.AddComponent<Outline>();
             boxOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.75f);
             boxOut.effectDistance = new Vector2(1.5f, -1.5f);
-            SylvaTheme.VStack(box.gameObject, 8f, 26, 18);
-            SylvaTheme.SetLayout(box, -1, 190);
+            SylvaTheme.VStack(box.gameObject, 6f, 24, 14);
+            SylvaTheme.SetLayout(box, -1, 174f);
             if (session.activeRoute != null)
             {
-                SylvaTheme.SetLayout(SylvaTheme.Label(box, font, "◆ " + session.activeRoute.resultFocusTitle, 22f, WarmGoldInk), -1, 34);
+                SylvaTheme.SetLayout(SylvaTheme.Label(box, font, "◆ " + session.activeRoute.resultFocusTitle, 20.5f, WarmGoldInk), -1, 30f);
             }
-            SylvaTheme.SetLayout(SylvaTheme.Label(box, font, interp, 19.5f, SylvaAnimeTheme.Ink), -1, 126);
+            var interpLbl = SylvaTheme.Label(box, font, interp, 18.5f, SylvaAnimeTheme.Ink);
+            interpLbl.enableAutoSizing = true;
+            interpLbl.fontSizeMin = 14.5f;
+            interpLbl.fontSizeMax = 18.5f;
+            SylvaTheme.SetLayout(interpLbl, -1, 114f);
 
+            // Stats line
             string statsLine = $"有效时长：{session.experienceElapsedSeconds:F1} 秒  ·  互动次数：{session.interactionCount}  ·  任务完成：{session.tasksCompleted}/{session.tasksTotal}  ·  数据质量标记：{session.BuildAnomalyFlags()}";
-            SylvaTheme.SetLayout(SylvaTheme.Label(card, font, statsLine, 18.5f, SylvaAnimeTheme.MutedInk, TextAlignmentOptions.Center), -1, 28);
+            var statsLbl = SylvaTheme.Label(card, font, statsLine, 17.5f, SylvaAnimeTheme.MutedInk, TextAlignmentOptions.Center);
+            statsLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            statsLbl.enableAutoSizing = true;
+            statsLbl.fontSizeMin = 14f;
+            statsLbl.fontSizeMax = 17.5f;
+            SylvaTheme.SetLayout(statsLbl, -1, 26f);
 
-            var statusPill = SylvaTheme.Panel(card, "SaveStatusPill", new Color(SylvaAnimeTheme.DeepGlass.r, SylvaAnimeTheme.DeepGlass.g, SylvaAnimeTheme.DeepGlass.b, 0.88f));
-            SylvaTheme.SetLayout(statusPill, -1, 36);
-            var statusLbl = SylvaTheme.Label(statusPill, font,
-                string.IsNullOrEmpty(session.saveStatusMessage) ? "非临床研究自评报告 · 仅供科研与体验参考" : session.saveStatusMessage,
-                18f,
+            // Non-clinical & zero-PII save status pill
+            var statusPill = SylvaTheme.Panel(card, "SaveStatusPill", new Color(SylvaAnimeTheme.DeepGlass.r, SylvaAnimeTheme.DeepGlass.g, SylvaAnimeTheme.DeepGlass.b, 0.90f));
+            SylvaTheme.SetLayout(statusPill, -1, 40f);
+            string statusMsg = string.IsNullOrEmpty(session.saveStatusMessage)
+                ? "◆ 非临床研究自评报告 · 匿名编号留存（零 PII），不构成医学诊断或专业心理治疗建议"
+                : $"◆ {session.saveStatusMessage}  ·  非临床研究匿名自评（零 PII，非医疗诊断）";
+            var statusLbl = SylvaTheme.Label(
+                statusPill,
+                font,
+                statusMsg,
+                16.5f,
                 session.savedToDisk ? SylvaAnimeTheme.DewCyan : SylvaAnimeTheme.CelestialGold,
                 TextAlignmentOptions.Center);
-            SylvaTheme.Stretch(statusLbl.rectTransform, 6f);
+            statusLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            statusLbl.enableAutoSizing = true;
+            statusLbl.fontSizeMin = 13f;
+            statusLbl.fontSizeMax = 16.5f;
+            SylvaTheme.Stretch(statusLbl.rectTransform, 10f);
 
             var footer = SylvaTheme.Panel(card, "ResultFooter", Color.clear);
-            SylvaTheme.HStack(footer.gameObject, 20f, 220, 0);
-            SylvaTheme.SetLayout(footer, -1, 64);
+            SylvaTheme.HStack(footer.gameObject, 20f, 260, 0);
+            SylvaTheme.SetLayout(footer, -1, 58f);
             SylvaTheme.SetLayout(SylvaAnimeTheme.CreateAnimeButton(footer, font, "BackToMain", "完成并返回主菜单", SylvaAnimeTheme.MeadowEmerald, IvoryText, 23f,
-                () => flow.ReturnToMainHub()), -1, 60, 1f);
+                () => flow?.ReturnToMainHub()), -1, 56f, 1f);
         }
 
-        private void DrawScoreBarRow(Transform parent, string title, int pre, int post, Color accent)
+        private void BuildResultDeltaBadgeCard(
+            Transform parent,
+            string name,
+            string eyebrow,
+            int pre,
+            int post,
+            int delta,
+            Color accentColor,
+            Color pillBg,
+            Color pillInk,
+            string metricCode)
         {
-            var row = SylvaTheme.Panel(parent, title + "_Row", SylvaAnimeTheme.ParchmentInset);
-            var rowOut = row.gameObject.AddComponent<Outline>();
-            rowOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.52f);
-            rowOut.effectDistance = new Vector2(1.2f, -1.2f);
-            SylvaTheme.HStack(row.gameObject, 18f, 24, 14);
-            SylvaTheme.SetLayout(row, -1, 88);
+            var card = SylvaTheme.Panel(parent, name, SylvaAnimeTheme.ParchmentInset);
+            var outline = card.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(accentColor.r, accentColor.g, accentColor.b, 0.72f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+            SylvaTheme.VStack(card.gameObject, 7f, 18, 10);
+            SylvaTheme.SetLayout(card, -1, 153f);
 
-            SylvaTheme.SetLayout(SylvaTheme.Label(row, font, title, 22f, SylvaAnimeTheme.Ink), 250f, 58);
+            var strip = SylvaTheme.Panel(card, "AccentStrip", accentColor);
+            SylvaTheme.SetLayout(strip, -1, 5f);
 
-            var barsCol = SylvaTheme.Panel(row, "Bars", Color.clear);
-            SylvaTheme.VStack(barsCol.gameObject, 10f, 0, 8);
-            SylvaTheme.SetLayout(barsCol, -1, 58, 1f);
+            SylvaTheme.SetLayout(SylvaTheme.Label(card, font, eyebrow, 17f, pillInk, TextAlignmentOptions.MidlineLeft), -1, 24f);
 
-            BuildSingleBar(barsCol, pre / 50f, MutedSlateBtn);
-            BuildSingleBar(barsCol, post / 50f, accent);
+            var scoreLbl = SylvaTheme.Label(card, font, $"前测 {pre}  →  后测 {post}", 22f, SylvaAnimeTheme.Ink, TextAlignmentOptions.Center);
+            scoreLbl.fontStyle = FontStyles.Bold;
+            SylvaTheme.SetLayout(scoreLbl, -1, 32f);
 
-            int delta = post - pre;
-            SylvaTheme.SetLayout(SylvaTheme.Label(row, font, $"前测 {pre} → 后测 {post}\nΔ = {PanasScorer.Signed(delta)}", 21f, SylvaAnimeTheme.Ink, TextAlignmentOptions.MidlineRight), 240f, 58);
-        }
+            var deltaPill = SylvaTheme.Panel(card, "DeltaPill", pillBg);
+            var pillOut = deltaPill.gameObject.AddComponent<Outline>();
+            pillOut.effectColor = new Color(accentColor.r, accentColor.g, accentColor.b, 0.75f);
+            pillOut.effectDistance = new Vector2(1.2f, -1.2f);
+            SylvaTheme.SetLayout(deltaPill, -1, 46f);
 
-        private void BuildSingleBar(Transform parent, float ratio, Color fillCol)
-        {
-            var bg = SylvaTheme.Panel(parent, "BarTrack", new Color(0.82f, 0.84f, 0.78f, 1f));
-            SylvaTheme.SetLayout(bg, -1, 15);
-            var fill = SylvaTheme.Panel(bg, "BarFill", fillCol);
-            fill.anchorMin = Vector2.zero;
-            fill.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
-            fill.offsetMin = Vector2.zero;
-            fill.offsetMax = Vector2.zero;
+            string arrow = delta > 0 ? "↑" : (delta < 0 ? "↓" : "→");
+            var deltaLbl = SylvaTheme.Label(
+                deltaPill,
+                font,
+                $"Δ{metricCode} = {PanasScorer.Signed(delta)}  {arrow}",
+                23f,
+                pillInk,
+                TextAlignmentOptions.Center);
+            deltaLbl.fontStyle = FontStyles.Bold;
+            SylvaTheme.Stretch(deltaLbl.rectTransform, 6f);
         }
 
         // ---------------------------------------------------------------- Screen 10: Records
@@ -1369,73 +1491,477 @@ namespace EmoReg
         private void DrawRecords()
         {
             string dir = StoragePathProvider.GetFormalRecordsDirectory();
-            List<SavedSessionSummary> summaries = StudyDataRepository.LoadSessionSummaries();
+            activeRecordsSummaries = recordsPreviewOverride != null
+                ? new List<SavedSessionSummary>(recordsPreviewOverride)
+                : StudyDataRepository.LoadSessionSummaries();
+
+            if (activeRecordsSummaries.Count == 0)
+            {
+                recordsSelectedIndex = -1;
+                recordsListPage = 0;
+                recordsExplicitSelectionPending = false;
+            }
+            else
+            {
+                if (!recordsExplicitSelectionPending || recordsSelectedIndex < 0 || recordsSelectedIndex >= activeRecordsSummaries.Count)
+                {
+                    recordsSelectedIndex = activeRecordsSummaries.Count - 1;
+                    recordsListPage = 0;
+                }
+                else
+                {
+                    int visualIdx = activeRecordsSummaries.Count - 1 - recordsSelectedIndex;
+                    recordsListPage = visualIdx / RecordsRowsPerPage;
+                }
+                recordsExplicitSelectionPending = false;
+                int totalPages = Mathf.Max(1, Mathf.CeilToInt((float)activeRecordsSummaries.Count / RecordsRowsPerPage));
+                recordsListPage = Mathf.Clamp(recordsListPage, 0, totalPages - 1);
+            }
+
+            GroupComparisonStats cmp = StudyDataRepository.ComputeGroupComparison(activeRecordsSummaries);
 
             var veil = SylvaTheme.Panel(screenRoot, "RecordsVeil", new Color(0.045f, 0.105f, 0.095f, 0.38f));
             SylvaTheme.Stretch(veil);
 
-            RectTransform card = CreateParchmentCard(screenRoot, "RecordsCard", 1220f, 800f);
-            SylvaTheme.VStack(card.gameObject, 14f, 48, 34);
+            RectTransform card = CreateParchmentCard(screenRoot, "RecordsCard", 1380f, 820f);
+            SylvaTheme.VStack(card.gameObject, 12f, 38, 26);
 
-            SylvaTheme.SetLayout(SylvaTheme.Label(card, font, "◆  本地研究数据归档 · 只读视图", 19f, WarmGoldInk), -1, 26);
-            SylvaTheme.SetLayout(SylvaTheme.Label(card, font, "本地实验数据记录（三表 UTF-8 BOM）", 36f, SylvaAnimeTheme.Ink), -1, 48);
-            SylvaTheme.SetLayout(SylvaTheme.Label(card, font, $"正式数据目录：{dir}\n已保存正式会话总数：{summaries.Count} 条（sessions.csv / panas_items.csv / events.csv）", 19.5f, SylvaAnimeTheme.MutedInk), -1, 56);
+            // Compact top header
+            var headerRow = SylvaTheme.Panel(card, "RecordsHeaderRow", Color.clear);
+            var headerRowH = SylvaTheme.HStack(headerRow.gameObject, 18f);
+            headerRowH.childForceExpandWidth = false;
+            SylvaTheme.SetLayout(headerRow, -1, 56f);
+
+            var titleCol = SylvaTheme.Panel(headerRow, "RecordsTitleCol", Color.clear);
+            SylvaTheme.VStack(titleCol.gameObject, 2f, 0, 0);
+            SylvaTheme.SetLayout(titleCol, -1, 56f, 1.3f);
+            SylvaTheme.SetLayout(SylvaTheme.Label(titleCol, font, "◆  本地研究数据归档 · 只读可视化面板", 16.5f, WarmGoldInk), -1, 20f);
+            SylvaTheme.SetLayout(SylvaTheme.Label(titleCol, font, "本地实验数据记录（三表 UTF-8 BOM）", 30f, SylvaAnimeTheme.Ink), -1, 34f);
+
+            var countBadge = SylvaTheme.Panel(headerRow, "RecordsCountBadge", SylvaAnimeTheme.ParchmentInset);
+            var cbOut = countBadge.gameObject.AddComponent<Outline>();
+            cbOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.72f);
+            cbOut.effectDistance = new Vector2(1.2f, -1.2f);
+            SylvaTheme.SetLayout(countBadge, 370f, 48f);
+            var countLbl = SylvaTheme.Label(
+                countBadge,
+                font,
+                $"◆ 已保存正式会话：{activeRecordsSummaries.Count} 条 · 零 PII 匿名编号",
+                16.5f,
+                SylvaAnimeTheme.Ink,
+                TextAlignmentOptions.Center);
+            countLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            countLbl.enableAutoSizing = true;
+            countLbl.fontSizeMin = 13f;
+            countLbl.fontSizeMax = 16.5f;
+            SylvaTheme.Stretch(countLbl.rectTransform, 8f);
 
             CreateGoldDivider(card);
 
-            // Read-only Experimental vs Control comparison summary strip
-            GroupComparisonStats cmp = StudyDataRepository.ComputeGroupComparison(summaries);
-            var cmpRow = SylvaTheme.Panel(card, "RecordsGroupSummary", SylvaAnimeTheme.ParchmentInset);
-            var cmpOut = cmpRow.gameObject.AddComponent<Outline>();
-            cmpOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.72f);
-            cmpOut.effectDistance = new Vector2(1.4f, -1.4f);
-            SylvaTheme.HStack(cmpRow.gameObject, 22f, 22, 10);
-            SylvaTheme.SetLayout(cmpRow, -1, 76);
+            // Two-column main workspace (~62% interactive chart panel | ~38% clickable session list)
+            var bodyRow = SylvaTheme.Panel(card, "RecordsBodyRow", Color.clear);
+            var bodyRowH = SylvaTheme.HStack(bodyRow.gameObject, 20f);
+            bodyRowH.childForceExpandWidth = false;
+            SylvaTheme.SetLayout(bodyRow, -1, 578f);
 
-            string expText = cmp.expCount > 0
-                ? $"实验组（n={cmp.expCount}）  平均 ΔPA: {cmp.expMeanDeltaPa:+0.00;-0.00;0.00}  |  平均 ΔNA: {cmp.expMeanDeltaNa:+0.00;-0.00;0.00}"
-                : "实验组（n=0）  暂无正式会话（完成后自动统计）";
-            string ctrlText = cmp.ctrlCount > 0
-                ? $"对照组（n={cmp.ctrlCount}）  平均 ΔPA: {cmp.ctrlMeanDeltaPa:+0.00;-0.00;0.00}  |  平均 ΔNA: {cmp.ctrlMeanDeltaNa:+0.00;-0.00;0.00}"
-                : "对照组（n=0）  暂无正式会话（完成后自动统计）";
-            SylvaTheme.SetLayout(SylvaTheme.Label(cmpRow, font, "◆ " + expText, 19f, SylvaAnimeTheme.MeadowEmerald), -1, 52, 1f);
-            SylvaTheme.SetLayout(SylvaTheme.Label(cmpRow, font, "◆ " + ctrlText, 19f, WarmGoldInk), -1, 52, 1f);
+            // ---------------- Left Column: Interactive Chart Panel (~62%) ----------------
+            var leftCol = SylvaTheme.Panel(bodyRow, "RecordsChartColumn", SylvaAnimeTheme.ParchmentInset);
+            var leftOut = leftCol.gameObject.AddComponent<Outline>();
+            leftOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.78f);
+            leftOut.effectDistance = new Vector2(1.5f, -1.5f);
+            SylvaTheme.VStack(leftCol.gameObject, 10f, 18, 14);
+            SylvaTheme.SetLayout(leftCol, 796f, 576f, 0.62f);
 
-            var listPanel = SylvaTheme.Panel(card, "RecordsList", SylvaAnimeTheme.ParchmentInset);
-            var listOut = listPanel.gameObject.AddComponent<Outline>();
-            listOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.6f);
-            listOut.effectDistance = new Vector2(1.2f, -1.2f);
-            SylvaTheme.VStack(listPanel.gameObject, 8f, 20, 14);
-            SylvaTheme.SetLayout(listPanel, -1, 340);
+            // 3 Crisp Chart Tab Buttons
+            var tabRow = SylvaTheme.Panel(leftCol, "RecordsChartTabs", Color.clear);
+            SylvaTheme.HStack(tabRow.gameObject, 12f);
+            SylvaTheme.SetLayout(tabRow, -1, 46f);
 
-            if (summaries.Count == 0)
-            {
-                SylvaTheme.SetLayout(SylvaTheme.Label(listPanel, font, "暂无正式研究记录。完成一次「正式研究体验」后将自动落盘并在此显示。", 21f, SylvaAnimeTheme.MutedInk, TextAlignmentOptions.Center), -1, 100);
-            }
-            else
-            {
-                int shown = 0;
-                for (int i = summaries.Count - 1; i >= 0 && shown < 8; i--, shown++)
+            recordsTabButtons.Clear();
+            CreateRecordsTabButton(tabRow, EmotionChartMode.IndividualPrePost, "个人前后测");
+            CreateRecordsTabButton(tabRow, EmotionChartMode.SessionTrend, "历次趋势");
+            CreateRecordsTabButton(tabRow, EmotionChartMode.GroupComparison, "实验vs对照");
+
+            // Live EmotionChartView Container (2:1 aspect matching 1200x600 2x supersampled backing)
+            var chartHost = SylvaTheme.Panel(leftCol, "RecordsEmotionChartHost", Color.clear);
+            SylvaTheme.SetLayout(chartHost, -1, 382f);
+            recordsChartView = chartHost.gameObject.AddComponent<EmotionChartView>();
+            recordsChartView.ConfigureResolution(1200, 600);
+
+            // Compact Live Insight Strip
+            var insightBar = SylvaTheme.Panel(leftCol, "RecordsInsightStrip", new Color(0.985f, 0.978f, 0.942f, 1f));
+            var inOut = insightBar.gameObject.AddComponent<Outline>();
+            inOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.50f);
+            inOut.effectDistance = new Vector2(1.0f, -1.0f);
+            SylvaTheme.SetLayout(insightBar, -1, 36f);
+            recordsInsightLabel = SylvaTheme.Label(insightBar, font, "", 15.5f, SylvaAnimeTheme.Ink, TextAlignmentOptions.MidlineLeft);
+            recordsInsightLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            recordsInsightLabel.enableAutoSizing = true;
+            recordsInsightLabel.fontSizeMin = 12.5f;
+            recordsInsightLabel.fontSizeMax = 15.5f;
+            SylvaTheme.Stretch(recordsInsightLabel.rectTransform, 10f);
+
+            // Compact Non-Clinical Research & Zero-PII Disclaimer Strip
+            var disclaimerStrip = SylvaTheme.Panel(leftCol, "RecordsDisclaimerStrip", new Color(SylvaAnimeTheme.DeepGlass.r, SylvaAnimeTheme.DeepGlass.g, SylvaAnimeTheme.DeepGlass.b, 0.90f));
+            SylvaTheme.SetLayout(disclaimerStrip, -1, 38f);
+            var discLbl = SylvaTheme.Label(
+                disclaimerStrip,
+                font,
+                "◆ 非临床研究与零 PII 声明：仅汇总匿名编号与 PANAS 自评，不收集姓名/学号，不构成医学诊断或心理治疗建议。",
+                14.5f,
+                SylvaAnimeTheme.CelestialGold,
+                TextAlignmentOptions.Center);
+            discLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            discLbl.enableAutoSizing = true;
+            discLbl.fontSizeMin = 11.5f;
+            discLbl.fontSizeMax = 14.5f;
+            SylvaTheme.Stretch(discLbl.rectTransform, 8f);
+
+            // ---------------- Right Column: Clickable Session List (~38%) ----------------
+            var rightCol = SylvaTheme.Panel(bodyRow, "RecordsListColumn", SylvaAnimeTheme.ParchmentInset);
+            var rightOut = rightCol.gameObject.AddComponent<Outline>();
+            rightOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.78f);
+            rightOut.effectDistance = new Vector2(1.5f, -1.5f);
+            SylvaTheme.VStack(rightCol.gameObject, 8f, 14, 14);
+            SylvaTheme.SetLayout(rightCol, 488f, 576f, 0.38f);
+
+            // Group Summary Pill
+            var groupPill = SylvaTheme.Panel(rightCol, "RecordsGroupSummaryPill", new Color(SylvaAnimeTheme.DeepGlass.r, SylvaAnimeTheme.DeepGlass.g, SylvaAnimeTheme.DeepGlass.b, 0.90f));
+            SylvaTheme.SetLayout(groupPill, -1, 42f);
+            var grpLbl = SylvaTheme.Label(
+                groupPill,
+                font,
+                $"◆ 实验组 n={cmp.expCount}  |  对照组 n={cmp.ctrlCount}  |  合计 {activeRecordsSummaries.Count} 条",
+                16.5f,
+                SylvaAnimeTheme.CelestialGold,
+                TextAlignmentOptions.Center);
+            grpLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            grpLbl.enableAutoSizing = true;
+            grpLbl.fontSizeMin = 13f;
+            grpLbl.fontSizeMax = 16.5f;
+            SylvaTheme.Stretch(grpLbl.rectTransform, 8f);
+
+            var listHint = SylvaTheme.Label(rightCol, font, "点击任意会话行可立即联动切换左侧「个人前后测」图表：", 14.5f, SylvaAnimeTheme.MutedInk);
+            listHint.textWrappingMode = TextWrappingModes.NoWrap;
+            listHint.enableAutoSizing = true;
+            listHint.fontSizeMin = 12f;
+            listHint.fontSizeMax = 14.5f;
+            SylvaTheme.SetLayout(listHint, -1, 22f);
+
+            // Paginated clickable session rows container
+            recordsListContainer = SylvaTheme.Panel(rightCol, "RecordsSessionRowsHost", Color.clear);
+            SylvaTheme.VStack(recordsListContainer.gameObject, 7f, 0, 0);
+            SylvaTheme.SetLayout(recordsListContainer, -1, 420f);
+
+            // Pagination Bar
+            var pageBar = SylvaTheme.Panel(rightCol, "RecordsPaginationBar", Color.clear);
+            var pageBarH = SylvaTheme.HStack(pageBar.gameObject, 10f);
+            pageBarH.childForceExpandWidth = false;
+            SylvaTheme.SetLayout(pageBar, -1, 36f);
+
+            recordsPrevPageBtn = SylvaAnimeTheme.CreateAnimeButton(
+                pageBar, font, "RecordsPrevPage", "← 上一页", SylvaAnimeTheme.Ink, IvoryText, 15.5f,
+                () =>
                 {
-                    var s = summaries[i];
-                    var itemRow = SylvaTheme.Panel(listPanel, "RecRow_" + shown, shown % 2 == 0 ? new Color(0.985f, 0.980f, 0.945f, 1f) : SylvaAnimeTheme.ParchmentInset);
-                    SylvaTheme.SetLayout(itemRow, -1, 44);
-                    string line = $"{s.participantId}  |  {s.group}  |  {s.regulationPath}  |  PA: {s.prePa}→{s.postPa} ({s.deltaPa})  |  NA: {s.preNa}→{s.postNa} ({s.deltaNa})  |  标记: {s.anomalyFlags}";
-                    var lbl = SylvaTheme.Label(itemRow, font, line, 18.5f, SylvaAnimeTheme.Ink);
-                    SylvaTheme.Stretch(lbl.rectTransform, 10f);
-                }
-            }
+                    if (recordsListPage > 0)
+                    {
+                        recordsListPage--;
+                        RebuildRecordsSessionRows();
+                    }
+                },
+                goldBorder: false);
+            SylvaTheme.SetLayout(recordsPrevPageBtn, 114f, 34f);
 
+            recordsPageLabel = SylvaTheme.Label(pageBar, font, "第 1 / 1 页", 15f, SylvaAnimeTheme.MutedInk, TextAlignmentOptions.Center);
+            SylvaTheme.SetLayout(recordsPageLabel, -1, 34f, 1f);
+
+            recordsNextPageBtn = SylvaAnimeTheme.CreateAnimeButton(
+                pageBar, font, "RecordsNextPage", "下一页 →", SylvaAnimeTheme.Ink, IvoryText, 15.5f,
+                () =>
+                {
+                    int totalPages = activeRecordsSummaries != null
+                        ? Mathf.Max(1, Mathf.CeilToInt((float)activeRecordsSummaries.Count / RecordsRowsPerPage))
+                        : 1;
+                    if (recordsListPage < totalPages - 1)
+                    {
+                        recordsListPage++;
+                        RebuildRecordsSessionRows();
+                    }
+                },
+                goldBorder: false);
+            SylvaTheme.SetLayout(recordsNextPageBtn, 114f, 34f);
+
+            // ---------------- Footer ----------------
             var footer = SylvaTheme.Panel(card, "RecordsFooter", Color.clear);
-            SylvaTheme.HStack(footer.gameObject, 20f);
-            SylvaTheme.SetLayout(footer, -1, 64);
-            SylvaTheme.SetLayout(SylvaAnimeTheme.CreateAnimeButton(footer, font, "OpenDir", "打开数据文件夹", WarmBrassAccent, IvoryText, 22f, () =>
+            var footerH = SylvaTheme.HStack(footer.gameObject, 16f);
+            footerH.childForceExpandWidth = false;
+            SylvaTheme.SetLayout(footer, -1, 56f);
+
+            SylvaTheme.SetLayout(SylvaAnimeTheme.CreateAnimeButton(footer, font, "OpenDir", "打开数据文件夹", WarmBrassAccent, IvoryText, 20f, () =>
             {
                 System.IO.Directory.CreateDirectory(dir);
                 Application.OpenURL("file://" + dir.Replace('\\', '/'));
-            }), -1, 58, 1f);
-            SylvaTheme.SetLayout(SylvaAnimeTheme.CreateAnimeButton(footer, font, "RecordsBack", "返回主菜单", SylvaAnimeTheme.MeadowEmerald, IvoryText, 22f,
-                () => flow.ReturnToMainHub()), -1, 58, 1f);
+            }), 210f, 52f);
+
+            var footInfoCol = SylvaTheme.Panel(footer, "RecordsFooterMeta", Color.clear);
+            SylvaTheme.VStack(footInfoCol.gameObject, 2f, 4, 2);
+            SylvaTheme.SetLayout(footInfoCol, -1, 52f, 1f);
+
+            var scriptTip = SylvaTheme.Label(
+                footInfoCol,
+                font,
+                "◆ 离线 300 DPI 论文出图与假设检验（Cronbach's α / Shapiro-Wilk / t / Wilcoxon）：tools/analyze_study_csv.py",
+                14.5f,
+                WarmGoldInk,
+                TextAlignmentOptions.Center);
+            scriptTip.textWrappingMode = TextWrappingModes.NoWrap;
+            scriptTip.enableAutoSizing = true;
+            scriptTip.fontSizeMin = 11.5f;
+            scriptTip.fontSizeMax = 14.5f;
+            SylvaTheme.SetLayout(scriptTip, -1, 24f);
+
+            var dirTip = SylvaTheme.Label(
+                footInfoCol,
+                font,
+                $"正式三表目录（sessions / panas_items / events）：{dir}",
+                13.5f,
+                SylvaAnimeTheme.MutedInk,
+                TextAlignmentOptions.Center);
+            dirTip.textWrappingMode = TextWrappingModes.NoWrap;
+            dirTip.enableAutoSizing = true;
+            dirTip.fontSizeMin = 11f;
+            dirTip.fontSizeMax = 13.5f;
+            SylvaTheme.SetLayout(dirTip, -1, 22f);
+
+            SylvaTheme.SetLayout(SylvaAnimeTheme.CreateAnimeButton(footer, font, "RecordsBack", "返回主菜单", SylvaAnimeTheme.MeadowEmerald, IvoryText, 20f,
+                () => flow?.ReturnToMainHub()), 210f, 52f);
+
+            // Initial synchronized render of tabs, clickable rows, and live chart
+            RefreshRecordsInteractivePanels();
+        }
+
+        private void CreateRecordsTabButton(Transform parent, EmotionChartMode mode, string label)
+        {
+            var btn = SylvaAnimeTheme.CreateAnimeButton(
+                parent,
+                font,
+                "RecordsTab_" + mode,
+                label,
+                InactiveOptionBg,
+                SylvaAnimeTheme.Ink,
+                19f,
+                () =>
+                {
+                    recordsChartMode = mode;
+                    RefreshRecordsInteractivePanels();
+                },
+                goldBorder: true);
+            SylvaTheme.SetLayout(btn, -1, 44f, 1f);
+            recordsTabButtons[mode] = btn;
+        }
+
+        private void RefreshRecordsInteractivePanels()
+        {
+            // 1. Update tab button active highlights
+            foreach (var kv in recordsTabButtons)
+            {
+                if (kv.Value == null) continue;
+                bool active = kv.Key == recordsChartMode;
+                var img = kv.Value.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.color = active
+                        ? (kv.Key == EmotionChartMode.GroupComparison ? WarmBrassAccent : SylvaAnimeTheme.MeadowEmerald)
+                        : InactiveOptionBg;
+                }
+                var lbl = kv.Value.GetComponentInChildren<TextMeshProUGUI>();
+                if (lbl != null)
+                {
+                    lbl.color = active ? IvoryText : SylvaAnimeTheme.Ink;
+                    lbl.fontStyle = active ? FontStyles.Bold : FontStyles.Normal;
+                }
+                Transform rim = kv.Value.transform.Find("GoldRim");
+                if (rim != null)
+                {
+                    rim.gameObject.SetActive(active);
+                }
+            }
+
+            // 2. Re-render live EmotionChartView
+            if (recordsChartView != null)
+            {
+                recordsChartView.RenderChart(recordsChartMode, activeRecordsSummaries, recordsSelectedIndex, font);
+            }
+
+            // 3. Update live insight strip
+            if (recordsInsightLabel != null)
+            {
+                recordsInsightLabel.text = BuildRecordsInsightText();
+            }
+
+            // 4. Rebuild clickable session rows with updated selection highlight
+            RebuildRecordsSessionRows();
+            Canvas.ForceUpdateCanvases();
+        }
+
+        private string BuildRecordsInsightText()
+        {
+            if (activeRecordsSummaries == null || activeRecordsSummaries.Count == 0)
+            {
+                return "◆ 提示：完成一次「正式研究体验」后将自动落盘并在此实时展示图表与会话详情。";
+            }
+
+            if (recordsChartMode == EmotionChartMode.GroupComparison)
+            {
+                GroupComparisonStats cmp = StudyDataRepository.ComputeGroupComparison(activeRecordsSummaries);
+                string expPart = cmp.expCount > 0
+                    ? $"实验组(n={cmp.expCount}) 均值 ΔPA {StudyDataRepository.FormatSignedFloat(cmp.expMeanDeltaPa)} / ΔNA {StudyDataRepository.FormatSignedFloat(cmp.expMeanDeltaNa)}"
+                    : "实验组(n=0) 暂无";
+                string ctrlPart = cmp.ctrlCount > 0
+                    ? $"对照组(n={cmp.ctrlCount}) 均值 ΔPA {StudyDataRepository.FormatSignedFloat(cmp.ctrlMeanDeltaPa)} / ΔNA {StudyDataRepository.FormatSignedFloat(cmp.ctrlMeanDeltaNa)}"
+                    : "对照组(n=0) 暂无";
+                return $"◆ {expPart}   |   {ctrlPart}";
+            }
+
+            int idx = Mathf.Clamp(recordsSelectedIndex, 0, activeRecordsSummaries.Count - 1);
+            SavedSessionSummary s = activeRecordsSummaries[idx];
+            StudyDataRepository.ResolveSessionScores(s, out int prePa, out int postPa, out int dPa, out int preNa, out int postNa, out int dNa);
+            string pid = string.IsNullOrWhiteSpace(s.participantId) ? $"#{idx + 1}" : s.participantId.Trim();
+            string grp = StudyDataRepository.FormatShortGroupLabel(s);
+            string pathZh = StudyDataRepository.FormatShortPathLabel(s.regulationPath);
+            string flags = string.IsNullOrWhiteSpace(s.anomalyFlags) ? "none" : s.anomalyFlags;
+            return $"◆ 当前选中 #{idx + 1} {pid}（{grp} · {pathZh}）  |  PA {prePa}→{postPa} ({StudyDataRepository.FormatSignedInt(dPa)})  |  NA {preNa}→{postNa} ({StudyDataRepository.FormatSignedInt(dNa)})  |  标记: {flags}";
+        }
+
+        private void RebuildRecordsSessionRows()
+        {
+            if (recordsListContainer == null) return;
+            for (int i = recordsListContainer.childCount - 1; i >= 0; i--)
+            {
+                SafeDestroy(recordsListContainer.GetChild(i).gameObject);
+            }
+
+            int totalCount = activeRecordsSummaries != null ? activeRecordsSummaries.Count : 0;
+            int totalPages = Mathf.Max(1, Mathf.CeilToInt((float)totalCount / RecordsRowsPerPage));
+            recordsListPage = Mathf.Clamp(recordsListPage, 0, totalPages - 1);
+
+            if (recordsPageLabel != null)
+            {
+                recordsPageLabel.text = totalCount > 0
+                    ? $"第 {recordsListPage + 1} / {totalPages} 页（共 {totalCount} 条）"
+                    : "暂无正式记录";
+            }
+            if (recordsPrevPageBtn != null) recordsPrevPageBtn.interactable = recordsListPage > 0;
+            if (recordsNextPageBtn != null) recordsNextPageBtn.interactable = recordsListPage < totalPages - 1;
+
+            if (totalCount == 0)
+            {
+                var emptyCard = SylvaTheme.Panel(recordsListContainer, "RecordsEmptyState", new Color(0.985f, 0.980f, 0.945f, 1f));
+                var eOut = emptyCard.gameObject.AddComponent<Outline>();
+                eOut.effectColor = new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.55f);
+                eOut.effectDistance = new Vector2(1.2f, -1.2f);
+                SylvaTheme.SetLayout(emptyCard, -1, 180f);
+                var emptyLbl = SylvaTheme.Label(
+                    emptyCard,
+                    font,
+                    "暂无正式研究记录。\n完成一次「正式研究体验」后将自动写入三表 CSV，\n并可在此点击任意会话查看图表对比。",
+                    17.5f,
+                    SylvaAnimeTheme.MutedInk,
+                    TextAlignmentOptions.Center);
+                SylvaTheme.Stretch(emptyLbl.rectTransform, 18f);
+                return;
+            }
+
+            // Newest-first visual ordering while mapping each row directly back to its chronological index in activeRecordsSummaries
+            int startVisual = recordsListPage * RecordsRowsPerPage;
+            int endVisual = Mathf.Min(totalCount, startVisual + RecordsRowsPerPage);
+
+            for (int v = startVisual; v < endVisual; v++)
+            {
+                int actualIdx = totalCount - 1 - v;
+                SavedSessionSummary s = activeRecordsSummaries[actualIdx];
+                bool isSelected = actualIdx == recordsSelectedIndex;
+                bool isControl = StudyDataRepository.IsControlSession(s);
+
+                Color rowBg = isSelected
+                    ? new Color(0.845f, 0.922f, 0.892f, 1f)
+                    : ((v - startVisual) % 2 == 0 ? new Color(0.988f, 0.980f, 0.945f, 1f) : new Color(0.955f, 0.943f, 0.898f, 1f));
+
+                var rowRt = SylvaTheme.Panel(recordsListContainer, "RecSessionRow_" + actualIdx, rowBg);
+                var rowImg = rowRt.GetComponent<Image>();
+                rowImg.raycastTarget = true;
+
+                var rowOutline = rowRt.gameObject.AddComponent<Outline>();
+                rowOutline.effectColor = isSelected
+                    ? SylvaAnimeTheme.MeadowEmerald
+                    : new Color(SylvaAnimeTheme.CelestialGold.r, SylvaAnimeTheme.CelestialGold.g, SylvaAnimeTheme.CelestialGold.b, 0.45f);
+                rowOutline.effectDistance = isSelected ? new Vector2(2.0f, -2.0f) : new Vector2(1.0f, -1.0f);
+
+                var btn = rowRt.gameObject.AddComponent<Button>();
+                btn.targetGraphic = rowImg;
+                ColorBlock cb = btn.colors;
+                cb.normalColor = Color.white;
+                cb.highlightedColor = new Color(1.03f, 1.02f, 0.98f, 1f);
+                cb.pressedColor = new Color(0.90f, 0.93f, 0.91f, 1f);
+                cb.selectedColor = Color.white;
+                cb.fadeDuration = 0.06f;
+                btn.colors = cb;
+
+                int capturedIdx = actualIdx;
+                btn.onClick.AddListener(() =>
+                {
+                    recordsSelectedIndex = capturedIdx;
+                    recordsChartMode = EmotionChartMode.IndividualPrePost;
+                    RefreshRecordsInteractivePanels();
+                });
+
+                SylvaTheme.VStack(rowRt.gameObject, 2f, 12, 7);
+                SylvaTheme.SetLayout(rowRt, -1, 63f);
+
+                StudyDataRepository.ResolveSessionScores(s, out int prePa, out int postPa, out int dPa, out int preNa, out int postNa, out int dNa);
+                string pid = string.IsNullOrWhiteSpace(s.participantId) ? $"#{actualIdx + 1}" : s.participantId.Trim();
+                string grpZh = isControl ? "对照组" : "实验组";
+                string pathZh = StudyDataRepository.FormatShortPathLabel(s.regulationPath);
+                string timeStr = StudyDataRepository.FormatShortTimestamp(s.startUtc);
+                string rightTag = string.IsNullOrEmpty(timeStr) ? $"#{actualIdx + 1}" : timeStr;
+
+                // Top line: indicator + participant + group + path | timestamp
+                var topLine = SylvaTheme.Panel(rowRt, "RowTop", Color.clear);
+                var topLineH = SylvaTheme.HStack(topLine.gameObject, 8f);
+                topLineH.childForceExpandWidth = false;
+                SylvaTheme.SetLayout(topLine, -1, 24f);
+
+                string prefix = isSelected ? "◆ " : "○ ";
+                var topLeftLbl = SylvaTheme.Label(
+                    topLine,
+                    font,
+                    $"{prefix}{pid}  ·  {grpZh}  ·  {pathZh}",
+                    16f,
+                    isSelected ? SylvaAnimeTheme.MeadowEmerald : SylvaAnimeTheme.Ink,
+                    TextAlignmentOptions.MidlineLeft);
+                topLeftLbl.fontStyle = isSelected ? FontStyles.Bold : FontStyles.Normal;
+                topLeftLbl.textWrappingMode = TextWrappingModes.NoWrap;
+                topLeftLbl.enableAutoSizing = true;
+                topLeftLbl.fontSizeMin = 12.5f;
+                topLeftLbl.fontSizeMax = 16f;
+                SylvaTheme.SetLayout(topLeftLbl, -1, 24f, 1f);
+
+                var topRightLbl = SylvaTheme.Label(topLine, font, rightTag, 13.5f, SylvaAnimeTheme.MutedInk, TextAlignmentOptions.MidlineRight);
+                topRightLbl.textWrappingMode = TextWrappingModes.NoWrap;
+                SylvaTheme.SetLayout(topRightLbl, 96f, 24f);
+
+                // Bottom line: PA & NA pre->post (delta) + anomaly badge
+                string flagSuffix = (!string.IsNullOrWhiteSpace(s.anomalyFlags) && !string.Equals(s.anomalyFlags.Trim(), "none", StringComparison.OrdinalIgnoreCase))
+                    ? $"  ·  [{s.anomalyFlags.Trim()}]"
+                    : "";
+                string metricsText = $"PA {prePa}→{postPa} ({StudyDataRepository.FormatSignedInt(dPa)})   |   NA {preNa}→{postNa} ({StudyDataRepository.FormatSignedInt(dNa)}){flagSuffix}";
+                var botLbl = SylvaTheme.Label(rowRt, font, metricsText, 14.5f, isSelected ? SylvaAnimeTheme.Ink : SylvaAnimeTheme.MutedInk, TextAlignmentOptions.MidlineLeft);
+                botLbl.textWrappingMode = TextWrappingModes.NoWrap;
+                botLbl.enableAutoSizing = true;
+                botLbl.fontSizeMin = 11.5f;
+                botLbl.fontSizeMax = 14.5f;
+                SylvaTheme.SetLayout(botLbl, -1, 22f);
+            }
         }
 
         // ---------------------------------------------------------------- AnimeSylva Visual Helpers

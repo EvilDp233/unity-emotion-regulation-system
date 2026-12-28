@@ -57,6 +57,14 @@ namespace EmoReg
         public int happyCalmCount;
         public int sadCalmCount;
         public int sadPositiveCount;
+        public float expMeanPrePa;
+        public float expMeanPostPa;
+        public float expMeanPreNa;
+        public float expMeanPostNa;
+        public float ctrlMeanPrePa;
+        public float ctrlMeanPostPa;
+        public float ctrlMeanPreNa;
+        public float ctrlMeanPostNa;
     }
 
     public static class StudyDataRepository
@@ -271,30 +279,48 @@ namespace EmoReg
 
         public static GroupComparisonStats ComputeGroupComparison(List<SavedSessionSummary> summaries)
         {
+            return ComputeGroupComparison((IReadOnlyList<SavedSessionSummary>)summaries);
+        }
+
+        public static GroupComparisonStats ComputeGroupComparison(IReadOnlyList<SavedSessionSummary> summaries)
+        {
             var stats = new GroupComparisonStats();
             if (summaries == null || summaries.Count == 0) return stats;
 
             float expDpaSum = 0f, expDnaSum = 0f;
+            float expPrePaSum = 0f, expPostPaSum = 0f, expPreNaSum = 0f, expPostNaSum = 0f;
             float ctrlDpaSum = 0f, ctrlDnaSum = 0f;
+            float ctrlPrePaSum = 0f, ctrlPostPaSum = 0f, ctrlPreNaSum = 0f, ctrlPostNaSum = 0f;
 
             for (int i = 0; i < summaries.Count; i++)
             {
                 SavedSessionSummary s = summaries[i];
-                float.TryParse(s.deltaPa, NumberStyles.Float, CultureInfo.InvariantCulture, out float dpa);
-                float.TryParse(s.deltaNa, NumberStyles.Float, CultureInfo.InvariantCulture, out float dna);
+                float dpa = ParseFloatMetric(s.deltaPa, 0f);
+                float dna = ParseFloatMetric(s.deltaNa, 0f);
+                float prePa = ParseFloatMetric(s.prePa, 0f);
+                float postPa = ParseFloatMetric(s.postPa, 0f);
+                float preNa = ParseFloatMetric(s.preNa, 0f);
+                float postNa = ParseFloatMetric(s.postNa, 0f);
 
-                if (string.Equals(s.group, "Control", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(s.regulationPath, "Control_FreeRoam", StringComparison.OrdinalIgnoreCase))
+                if (IsControlSession(s))
                 {
                     stats.ctrlCount++;
                     ctrlDpaSum += dpa;
                     ctrlDnaSum += dna;
+                    ctrlPrePaSum += prePa;
+                    ctrlPostPaSum += postPa;
+                    ctrlPreNaSum += preNa;
+                    ctrlPostNaSum += postNa;
                 }
                 else
                 {
                     stats.expCount++;
                     expDpaSum += dpa;
                     expDnaSum += dna;
+                    expPrePaSum += prePa;
+                    expPostPaSum += postPa;
+                    expPreNaSum += preNa;
+                    expPostNaSum += postNa;
                     if (s.regulationPath == "Happy_Maintain") stats.happyMaintainCount++;
                     else if (s.regulationPath == "Happy_CalmDown") stats.happyCalmCount++;
                     else if (s.regulationPath == "Sad_ToCalm") stats.sadCalmCount++;
@@ -306,13 +332,185 @@ namespace EmoReg
             {
                 stats.expMeanDeltaPa = expDpaSum / stats.expCount;
                 stats.expMeanDeltaNa = expDnaSum / stats.expCount;
+                stats.expMeanPrePa = expPrePaSum / stats.expCount;
+                stats.expMeanPostPa = expPostPaSum / stats.expCount;
+                stats.expMeanPreNa = expPreNaSum / stats.expCount;
+                stats.expMeanPostNa = expPostNaSum / stats.expCount;
             }
             if (stats.ctrlCount > 0)
             {
                 stats.ctrlMeanDeltaPa = ctrlDpaSum / stats.ctrlCount;
                 stats.ctrlMeanDeltaNa = ctrlDnaSum / stats.ctrlCount;
+                stats.ctrlMeanPrePa = ctrlPrePaSum / stats.ctrlCount;
+                stats.ctrlMeanPostPa = ctrlPostPaSum / stats.ctrlCount;
+                stats.ctrlMeanPreNa = ctrlPreNaSum / stats.ctrlCount;
+                stats.ctrlMeanPostNa = ctrlPostNaSum / stats.ctrlCount;
             }
             return stats;
+        }
+
+        public static bool IsControlSession(SavedSessionSummary s)
+        {
+            return string.Equals(s.group, "Control", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(s.regulationPath, "Control_FreeRoam", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static float ParseFloatMetric(string raw, float fallback = 0f)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return fallback;
+            if (float.TryParse(raw.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
+            {
+                return v;
+            }
+            return fallback;
+        }
+
+        public static int ParseIntScore(string raw, int fallback = 0)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return fallback;
+            string trimmed = raw.Trim();
+            if (int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int iv))
+            {
+                return iv;
+            }
+            if (float.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out float fv))
+            {
+                return Mathf.RoundToInt(fv);
+            }
+            return fallback;
+        }
+
+        public static void ResolveSessionScores(
+            SavedSessionSummary s,
+            out int prePa,
+            out int postPa,
+            out int deltaPa,
+            out int preNa,
+            out int postNa,
+            out int deltaNa)
+        {
+            bool hasPrePa = !string.IsNullOrWhiteSpace(s.prePa);
+            bool hasPostPa = !string.IsNullOrWhiteSpace(s.postPa);
+            bool hasDeltaPa = !string.IsNullOrWhiteSpace(s.deltaPa);
+            bool hasPreNa = !string.IsNullOrWhiteSpace(s.preNa);
+            bool hasPostNa = !string.IsNullOrWhiteSpace(s.postNa);
+            bool hasDeltaNa = !string.IsNullOrWhiteSpace(s.deltaNa);
+
+            prePa = ParseIntScore(s.prePa, 0);
+            postPa = ParseIntScore(s.postPa, 0);
+            deltaPa = hasDeltaPa ? ParseIntScore(s.deltaPa, postPa - prePa) : (postPa - prePa);
+
+            if (!hasPrePa && !hasPostPa)
+            {
+                prePa = 25;
+                postPa = Mathf.Clamp(prePa + deltaPa, 10, 50);
+            }
+            else if (!hasPostPa)
+            {
+                postPa = Mathf.Clamp(prePa + deltaPa, 10, 50);
+            }
+            else if (!hasPrePa)
+            {
+                prePa = Mathf.Clamp(postPa - deltaPa, 10, 50);
+            }
+
+            preNa = ParseIntScore(s.preNa, 0);
+            postNa = ParseIntScore(s.postNa, 0);
+            deltaNa = hasDeltaNa ? ParseIntScore(s.deltaNa, postNa - preNa) : (postNa - preNa);
+
+            if (!hasPreNa && !hasPostNa)
+            {
+                preNa = 25;
+                postNa = Mathf.Clamp(preNa + deltaNa, 10, 50);
+            }
+            else if (!hasPostNa)
+            {
+                postNa = Mathf.Clamp(preNa + deltaNa, 10, 50);
+            }
+            else if (!hasPreNa)
+            {
+                preNa = Mathf.Clamp(postNa - deltaNa, 10, 50);
+            }
+        }
+
+        public static SavedSessionSummary BuildPreviewSummary(
+            SessionContext session,
+            int prePa,
+            int preNa,
+            int postPa,
+            int postNa)
+        {
+            string groupCode = session != null ? EmoRegLabels.GroupCode(session.studyGroup) : "experimental";
+            string pathCode = session != null ? session.selectedPathId.ToString() : "Happy_Maintain";
+            string emoCode = session != null ? session.recognitionResult.EmotionCode : "happy";
+            string flags = session != null ? session.BuildAnomalyFlags() : "none";
+
+            return new SavedSessionSummary
+            {
+                sessionId = session != null ? (session.sessionId ?? "") : "",
+                participantId = session != null && !string.IsNullOrWhiteSpace(session.participantId) ? session.participantId : "当前体验",
+                group = groupCode,
+                emotion = emoCode,
+                regulationPath = pathCode,
+                startUtc = session != null ? (session.startUtc ?? "") : "",
+                prePa = prePa.ToString(CultureInfo.InvariantCulture),
+                postPa = postPa.ToString(CultureInfo.InvariantCulture),
+                deltaPa = (postPa - prePa).ToString(CultureInfo.InvariantCulture),
+                preNa = preNa.ToString(CultureInfo.InvariantCulture),
+                postNa = postNa.ToString(CultureInfo.InvariantCulture),
+                deltaNa = (postNa - preNa).ToString(CultureInfo.InvariantCulture),
+                anomalyFlags = flags
+            };
+        }
+
+        public static string FormatShortGroupLabel(SavedSessionSummary s)
+        {
+            return IsControlSession(s) ? "对照组" : "实验组";
+        }
+
+        public static string FormatShortPathLabel(string regulationPath)
+        {
+            if (string.IsNullOrWhiteSpace(regulationPath)) return "未指定";
+            switch (regulationPath.Trim())
+            {
+                case "Happy_Maintain": return "晨曦维持";
+                case "Happy_CalmDown": return "暮湖平复";
+                case "Sad_ToCalm": return "雨林平静";
+                case "Sad_ToPositive": return "萤谷积极";
+                case "Control_FreeRoam": return "自由对照";
+                default: return regulationPath.Trim();
+            }
+        }
+
+        public static string FormatShortTimestamp(string startUtc)
+        {
+            if (string.IsNullOrWhiteSpace(startUtc)) return "";
+            string trimmed = startUtc.Trim();
+            if (DateTime.TryParse(
+                trimmed,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+                out DateTime dt))
+            {
+                return dt.ToLocalTime().ToString("MM-dd HH:mm", CultureInfo.InvariantCulture);
+            }
+            return trimmed.Length > 16 ? trimmed.Substring(0, 16) : trimmed;
+        }
+
+        public static string FormatSignedInt(int value)
+        {
+            return value > 0
+                ? "+" + value.ToString(CultureInfo.InvariantCulture)
+                : value.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public static string FormatSignedFloat(float value, string format = "0.00")
+        {
+            if (Mathf.Abs(value) < 0.0005f) value = 0f;
+            string absStr = Mathf.Abs(value).ToString(format, CultureInfo.InvariantCulture);
+            if (value > 0f) return "+" + absStr;
+            if (value < 0f) return "-" + absStr;
+            return absStr;
         }
 
         private static void AppendCsv(StringBuilder sb, string value, bool first = false)
