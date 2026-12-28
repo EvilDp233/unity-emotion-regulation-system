@@ -469,6 +469,40 @@ namespace EmoReg
             }
         }
 
+        /// <summary>
+        /// Deterministic visual preview stepper for EditMode showcase captures (advances crystal awakening,
+        /// chained flower lanterns, spinning pinwheels, temporary updraft helix/particles, and sky wind-rings).
+        /// </summary>
+        public void StepVisualsForPreview(float dt)
+        {
+            if (!initialized || IsSuppressedForControl) return;
+            float safeDt = Mathf.Max(0f, dt);
+            animClock += safeDt;
+
+            TickMemoryCrystals(safeDt);
+            TickWindChimes(safeDt);
+            TickTemporaryUpdrafts(safeDt, allowMotorTriggers: false);
+            TickSkyWindRings(safeDt, allowMotorTriggers: false);
+
+            if (!Application.isPlaying && safeDt > 0f)
+            {
+                for (int i = 0; i < windChimes.Count; i++)
+                {
+                    if (windChimes[i].petalSwirlParticles != null)
+                    {
+                        windChimes[i].petalSwirlParticles.Simulate(safeDt, true, false);
+                    }
+                }
+                for (int i = 0; i < activeUpdrafts.Count; i++)
+                {
+                    if (activeUpdrafts[i].particles != null)
+                    {
+                        activeUpdrafts[i].particles.Simulate(safeDt, true, false);
+                    }
+                }
+            }
+        }
+
         // ------------------------------------------------------------------ Runtime Frame Loop
 
         private void Update()
@@ -481,8 +515,8 @@ namespace EmoReg
 
             TickMemoryCrystals(dt);
             TickWindChimes(dt);
-            TickTemporaryUpdrafts(dt);
-            TickSkyWindRings(dt);
+            TickTemporaryUpdrafts(dt, allowMotorTriggers: true);
+            TickSkyWindRings(dt, allowMotorTriggers: true);
         }
 
         private void TickMemoryCrystals(float dt)
@@ -646,7 +680,7 @@ namespace EmoReg
             }
         }
 
-        private void TickTemporaryUpdrafts(float dt)
+        private void TickTemporaryUpdrafts(float dt, bool allowMotorTriggers)
         {
             for (int i = activeUpdrafts.Count - 1; i >= 0; i--)
             {
@@ -681,7 +715,7 @@ namespace EmoReg
                 SetColorSafe(col.ringMat, new Color(0.55f, 0.98f, 0.90f, alpha * 0.78f));
 
                 // Check if player walked or jumped into this temporary flower-wind updraft column
-                if (playerTransform != null && playerMotor != null && col.motorTriggerCooldown <= 0f)
+                if (allowMotorTriggers && playerTransform != null && playerMotor != null && col.motorTriggerCooldown <= 0f)
                 {
                     Vector3 rel = playerTransform.position - col.worldPos;
                     float horizSq = rel.x * rel.x + rel.z * rel.z;
@@ -708,7 +742,7 @@ namespace EmoReg
             }
         }
 
-        private void TickSkyWindRings(float dt)
+        private void TickSkyWindRings(float dt, bool allowMotorTriggers)
         {
             for (int i = 0; i < skyWindRings.Count; i++)
             {
@@ -734,7 +768,7 @@ namespace EmoReg
                 SetFloatSafe(ring.outerMat, "_Opacity", 0.92f * glowBoost);
                 SetFloatSafe(ring.innerMat, "_Opacity", 0.96f * glowBoost);
 
-                if (playerTransform != null && playerMotor != null && ring.triggerCooldown <= 0f)
+                if (allowMotorTriggers && playerTransform != null && playerMotor != null && ring.triggerCooldown <= 0f)
                 {
                     float distSq = (playerTransform.position + Vector3.up * 0.9f - ring.worldPos).sqrMagnitude;
                     if (distSq <= WindRingTriggerRadius * WindRingTriggerRadius)
