@@ -647,9 +647,13 @@ namespace EmoReg
             if (pMat.HasProperty("_BaseMap")) pMat.SetTexture("_BaseMap", petalTex);
             if (pMat.HasProperty("_BaseColor")) pMat.SetColor("_BaseColor", Color.white);
             if (pMat.HasProperty("_Surface")) pMat.SetFloat("_Surface", 1f);
+            if (pMat.HasProperty("_Blend")) pMat.SetFloat("_Blend", 0f);
             if (pMat.HasProperty("_SrcBlend")) pMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (pMat.HasProperty("_DstBlend")) pMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             if (pMat.HasProperty("_ZWrite")) pMat.SetFloat("_ZWrite", 0f);
+            pMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            pMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            pMat.SetOverrideTag("RenderType", "Transparent");
             pMat.renderQueue = (int)RenderQueue.Transparent;
             ownedMaterials.Add(pMat);
 

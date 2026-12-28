@@ -632,7 +632,7 @@ namespace EmoReg
             SetMaterialColor(wingTrailMaterial, ColorId, new Color(0.55f, 0.98f, 1.00f, 1f) * 1.35f);
             SetMaterialColor(wingTrailMaterial, CoreTintId, new Color(0.96f, 1.00f, 0.94f, 1f) * 1.50f);
             SetMaterialFloat(wingTrailMaterial, FlowSpeedId, 1.65f);
-            SetMaterialFloat(wingTrailMaterial, OpacityId, 0.95f);
+            SetMaterialFloat(wingTrailMaterial, OpacityId, 1.25f);
             SetMaterialFloat(wingTrailMaterial, EdgeSoftnessId, 0.55f);
             SetMaterialFloat(wingTrailMaterial, LoopUvId, 1f);
 
@@ -652,7 +652,7 @@ namespace EmoReg
             tr.numCapVertices = 3;
             tr.numCornerVertices = 2;
             tr.textureMode = LineTextureMode.Stretch;
-            tr.widthMultiplier = 0.16f;
+            tr.widthMultiplier = 0.24f;
             tr.widthCurve = new AnimationCurve(
                 new Keyframe(0f, 1.0f),
                 new Keyframe(0.45f, 0.52f),
@@ -695,9 +695,13 @@ namespace EmoReg
             if (petalMat.HasProperty("_BaseMap")) petalMat.SetTexture("_BaseMap", petalTex);
             SetMaterialColor(petalMat, BaseColorId, Color.white);
             if (petalMat.HasProperty("_Surface")) petalMat.SetFloat("_Surface", 1f);
+            if (petalMat.HasProperty("_Blend")) petalMat.SetFloat("_Blend", 0f);
             if (petalMat.HasProperty("_SrcBlend")) petalMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (petalMat.HasProperty("_DstBlend")) petalMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             if (petalMat.HasProperty("_ZWrite")) petalMat.SetFloat("_ZWrite", 0f);
+            petalMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            petalMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            petalMat.SetOverrideTag("RenderType", "Transparent");
             petalMat.renderQueue = (int)RenderQueue.Transparent;
 
             GameObject petalGo = CreateOwnedObject("LowSkimPetalPickup", lowSkimRoot.transform);
@@ -748,9 +752,13 @@ namespace EmoReg
             if (mistMat.HasProperty("_BaseMap")) mistMat.SetTexture("_BaseMap", mistTex);
             SetMaterialColor(mistMat, BaseColorId, new Color(0.84f, 0.98f, 1.00f, 0.72f));
             if (mistMat.HasProperty("_Surface")) mistMat.SetFloat("_Surface", 1f);
+            if (mistMat.HasProperty("_Blend")) mistMat.SetFloat("_Blend", 0f);
             if (mistMat.HasProperty("_SrcBlend")) mistMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (mistMat.HasProperty("_DstBlend")) mistMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             if (mistMat.HasProperty("_ZWrite")) mistMat.SetFloat("_ZWrite", 0f);
+            mistMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mistMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            mistMat.SetOverrideTag("RenderType", "Transparent");
             mistMat.renderQueue = (int)RenderQueue.Transparent;
 
             GameObject mistGo = CreateOwnedObject("LowSkimLakeMist", lowSkimRoot.transform);

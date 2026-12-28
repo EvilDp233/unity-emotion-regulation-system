@@ -614,7 +614,7 @@ namespace EmoReg
                     if (unit.petals[p] == null) continue;
                     float yaw = p * (360f / Mathf.Max(1, unit.petals.Count));
                     unit.petals[p].localRotation = Quaternion.Euler(openPitch, yaw, 0f);
-                    unit.petals[p].localScale = new Vector3(0.20f * petalScale, 0.34f * petalScale, 0.08f * petalScale);
+                    unit.petals[p].localScale = new Vector3(0.35f * petalScale, 0.52f * petalScale, 0.14f * petalScale);
                 }
 
                 Color budTint = new Color(0.46f, 0.72f, 0.70f, 1f);
@@ -632,7 +632,7 @@ namespace EmoReg
                 float angle = animClock * (0.65f + (m % 3) * 0.22f) + m * (Mathf.PI * 2f / garden.fireflyMotes.Count);
                 float baseRadius = 2.65f + (m % 2) * 0.55f;
                 float radius = Mathf.Lerp(baseRadius, 0.72f + (m % 3) * 0.28f, bloom * Mathf.Lerp(0.45f, 1.0f, breathPhase01));
-                float height = 0.65f + Mathf.Sin(animClock * 1.6f + m * 1.1f) * 0.28f + bloom * 0.35f;
+                float height = 1.05f + Mathf.Sin(animClock * 1.6f + m * 1.1f) * 0.28f + bloom * 0.35f;
                 mote.localPosition = new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
                 mote.localScale = Vector3.one * Mathf.Lerp(0.06f, 0.12f, bloom);
             }
@@ -985,8 +985,8 @@ namespace EmoReg
 
                     GameObject stalk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                     stalk.transform.SetParent(fRoot.transform, false);
-                    stalk.transform.localPosition = new Vector3(0f, 0.24f, 0f);
-                    stalk.transform.localScale = new Vector3(0.07f, 0.24f, 0.07f);
+                    stalk.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+                    stalk.transform.localScale = new Vector3(0.08f, 0.45f, 0.08f);
                     SafeDestroy(stalk.GetComponent<Collider>());
                     stalk.GetComponent<Renderer>().sharedMaterial = stemMat;
 
@@ -995,8 +995,8 @@ namespace EmoReg
 
                     GameObject coreSphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     coreSphere.transform.SetParent(fRoot.transform, false);
-                    coreSphere.transform.localPosition = new Vector3(0f, 0.48f, 0f);
-                    coreSphere.transform.localScale = Vector3.one * 0.16f;
+                    coreSphere.transform.localPosition = new Vector3(0f, 0.90f, 0f);
+                    coreSphere.transform.localScale = Vector3.one * 0.22f;
                     SafeDestroy(coreSphere.GetComponent<Collider>());
                     coreSphere.GetComponent<Renderer>().sharedMaterial = coreMat;
 
@@ -1011,7 +1011,7 @@ namespace EmoReg
                     for (int p = 0; p < 5; p++)
                     {
                         GameObject petal = CreateOwnedObject($"Petal_{p}", fRoot.transform);
-                        petal.transform.localPosition = new Vector3(0f, 0.46f, 0f);
+                        petal.transform.localPosition = new Vector3(0f, 0.88f, 0f);
                         AttachMeshRenderer(petal, sharedPetalMesh, petalMat);
                         unit.petals.Add(petal.transform);
                     }
@@ -1417,21 +1417,36 @@ namespace EmoReg
         private static Mesh BuildPetalMesh()
         {
             Mesh mesh = new Mesh { name = "Procedural_BreathFlowerPetal" };
+            // 8 distinct vertices (4 front + 4 back) so RecalculateNormals() computes crisp outward unit normals on both faces
             Vector3[] verts =
             {
-                new Vector3(0f, 0f, 0f),
-                new Vector3(-0.48f, 0.45f, 0.08f),
-                new Vector3(0.48f, 0.45f, 0.08f),
-                new Vector3(0f, 1.0f, 0.02f)
+                // Front face (0..3)
+                new Vector3(0f, 0f, 0.008f),
+                new Vector3(-0.48f, 0.45f, 0.09f),
+                new Vector3(0.48f, 0.45f, 0.09f),
+                new Vector3(0f, 1.0f, 0.03f),
+                // Back face (4..7)
+                new Vector3(0f, 0f, -0.008f),
+                new Vector3(-0.48f, 0.45f, 0.07f),
+                new Vector3(0.48f, 0.45f, 0.07f),
+                new Vector3(0f, 1.0f, 0.01f)
+            };
+            Vector2[] uvs =
+            {
+                new Vector2(0.5f, 0f), new Vector2(0f, 0.45f), new Vector2(1f, 0.45f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 0f), new Vector2(0f, 0.45f), new Vector2(1f, 0.45f), new Vector2(0.5f, 1f)
             };
             int[] tris =
             {
+                // Front face
                 0, 1, 2,
                 1, 3, 2,
-                0, 2, 1,
-                1, 2, 3
+                // Back face (opposite winding)
+                4, 6, 5,
+                5, 6, 7
             };
             mesh.vertices = verts;
+            mesh.uv = uvs;
             mesh.triangles = tris;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -1631,9 +1646,14 @@ namespace EmoReg
             if (pMat.HasProperty("_BaseMap")) pMat.SetTexture("_BaseMap", petalParticleTex);
             if (pMat.HasProperty("_BaseColor")) pMat.SetColor("_BaseColor", Color.white);
             if (pMat.HasProperty("_Surface")) pMat.SetFloat("_Surface", 1f);
+            if (pMat.HasProperty("_Blend")) pMat.SetFloat("_Blend", 2f);
             if (pMat.HasProperty("_SrcBlend")) pMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (pMat.HasProperty("_DstBlend")) pMat.SetFloat("_DstBlend", (float)BlendMode.One);
             if (pMat.HasProperty("_ZWrite")) pMat.SetFloat("_ZWrite", 0f);
+            pMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            pMat.EnableKeyword("_BLENDMODE_ADD");
+            pMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            pMat.SetOverrideTag("RenderType", "Transparent");
             pMat.renderQueue = (int)RenderQueue.Transparent;
 
             var pr = ps.GetComponent<ParticleSystemRenderer>();
@@ -1756,9 +1776,15 @@ namespace EmoReg
             if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
             if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", additive ? 2f : 0f);
             if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)(additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
             if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            if (additive) mat.EnableKeyword("_BLENDMODE_ADD");
+            else mat.DisableKeyword("_BLENDMODE_ADD");
+            mat.SetOverrideTag("RenderType", "Transparent");
             mat.renderQueue = (int)RenderQueue.Transparent;
             ownedMaterials.Add(mat);
             return mat;
