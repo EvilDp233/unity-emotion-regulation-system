@@ -8,7 +8,8 @@ namespace EmoReg
     {
         MenuIdle = 0,
         FollowPlayer = 1,
-        BreathGuidance = 2
+        BreathGuidance = 2,
+        LeadWayfinding = 3
     }
 
     /// <summary>
@@ -23,7 +24,11 @@ namespace EmoReg
         public float BreathExpansion { get; private set; }
         public Transform LeftWing => leftWing;
         public Transform RightWing => rightWing;
+        public Transform HaloRing => haloRing;
+        public ParticleSystem SparkleSystem => sparkleSystem;
+        public bool IsInitialized => isInitialized && leftWing != null && rightWing != null && haloRing != null && sparkleSystem != null;
 
+        private bool isInitialized;
         private Transform visualRoot;
         private Transform leftWing;
         private Transform rightWing;
@@ -39,9 +44,92 @@ namespace EmoReg
         private Transform followTarget;
         private Transform lookTarget;
         private Vector3 anchorPosition;
+        private Vector3 leadTargetWorldPos;
+        private float leadTimer;
+        private float leadDuration;
         private float clock;
         private float celebrateTimer;
         private int lastWingPulse = -1;
+
+        private void Start()
+        {
+            if (!isInitialized)
+            {
+                EnsureInitialized(null, transform.position, Mode);
+            }
+        }
+
+        public void EnsureInitialized(ArtCatalog catalog, Vector3 startPosition, FairyBehaviorMode initialMode = FairyBehaviorMode.FollowPlayer)
+        {
+            if (IsInitialized)
+            {
+                anchorPosition = startPosition;
+                transform.position = startPosition;
+                Mode = initialMode;
+                return;
+            }
+
+            GameObject existingVisual = FindPreplacedVisualChild();
+            if (existingVisual != null)
+            {
+                BindExistingVisual(existingVisual, startPosition, initialMode);
+                return;
+            }
+
+            Initialize(catalog, startPosition, initialMode);
+        }
+
+        public void BindExistingVisual(GameObject existingModel, Vector3 startPosition, FairyBehaviorMode initialMode = FairyBehaviorMode.FollowPlayer)
+        {
+            anchorPosition = startPosition;
+            transform.position = startPosition;
+            Mode = initialMode;
+
+            visualRoot = existingModel != null ? existingModel.transform : transform;
+            ActiveAssetTier = ArtResolutionTier.BoundPrefab;
+
+            EnsureGlowMaterial();
+
+            if (existingModel != null)
+            {
+                foreach (Collider col in existingModel.GetComponentsInChildren<Collider>(true))
+                {
+                    col.enabled = false;
+                }
+            }
+
+            leftWing = FindChildByName(visualRoot, "Wing_L");
+            rightWing = FindChildByName(visualRoot, "Wing_R");
+            if (leftWing == null) leftWing = BuildButterflyWing(visualRoot, -1);
+            if (rightWing == null) rightWing = BuildButterflyWing(visualRoot, 1);
+
+            if (HasSymmetricYawPreviewPose(leftWing.localRotation, rightWing.localRotation))
+            {
+                leftRest = Quaternion.identity;
+                rightRest = Quaternion.identity;
+            }
+            else
+            {
+                leftRest = leftWing.localRotation;
+                rightRest = rightWing.localRotation;
+            }
+
+            if (haloRing == null)
+            {
+                Transform existingHalo = transform.Find("BreathingHaloRing");
+                if (existingHalo != null) haloRing = existingHalo;
+                else BuildBreathingHalo(transform);
+            }
+
+            if (sparkleSystem == null)
+            {
+                Transform existingSparkles = transform.Find("FairySparkles");
+                if (existingSparkles != null) sparkleSystem = existingSparkles.GetComponent<ParticleSystem>();
+                if (sparkleSystem == null) BuildSparkles(transform);
+            }
+
+            isInitialized = true;
+        }
 
         public void Initialize(ArtCatalog catalog, Vector3 startPosition, FairyBehaviorMode initialMode = FairyBehaviorMode.FollowPlayer)
         {
@@ -53,11 +141,7 @@ namespace EmoReg
             holder.transform.SetParent(transform, false);
             visualRoot = holder.transform;
 
-            glowMaterial = ArtSlotResolver.CreateUrpLitMaterial(
-                new Color(0.96f, 0.98f, 1.0f),
-                0.2f,
-                new Color(0.92f, 0.96f, 1.0f) * 1.15f);
-            ownedMaterials.Add(glowMaterial);
+            EnsureGlowMaterial();
 
             GameObject model = ArtSlotResolver.InstantiateSlot(
                 catalog,
@@ -84,11 +168,58 @@ namespace EmoReg
 
             BuildBreathingHalo(visualRoot);
             BuildSparkles(visualRoot);
+            isInitialized = true;
+        }
+
+        private void EnsureGlowMaterial()
+        {
+            if (glowMaterial != null) return;
+            glowMaterial = ArtSlotResolver.CreateUrpLitMaterial(
+                new Color(0.96f, 0.98f, 1.0f),
+                0.2f,
+                new Color(0.92f, 0.96f, 1.0f) * 1.15f);
+            ownedMaterials.Add(glowMaterial);
+        }
+
+        private GameObject FindPreplacedVisualChild()
+        {
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                Transform child = transform.GetChild(i);
+                if (child == null) continue;
+                if (child.name == "BreathingHaloRing" || child.name == "FairySparkles") continue;
+                if (FindChildByName(child, "Wing_L") != null ||
+                    FindChildByName(child, "Wing_R") != null ||
+                    child.GetComponentInChildren<Renderer>(true) != null)
+                {
+                    return child.gameObject;
+                }
+            }
+            return null;
+        }
+
+        private static bool HasSymmetricYawPreviewPose(Quaternion leftRot, Quaternion rightRot)
+        {
+            Vector3 le = leftRot.eulerAngles;
+            Vector3 re = rightRot.eulerAngles;
+            float lx = Mathf.DeltaAngle(0f, le.x);
+            float lz = Mathf.DeltaAngle(0f, le.z);
+            float rx = Mathf.DeltaAngle(0f, re.x);
+            float rz = Mathf.DeltaAngle(0f, re.z);
+            if (Mathf.Abs(lx) > 2f || Mathf.Abs(lz) > 2f || Mathf.Abs(rx) > 2f || Mathf.Abs(rz) > 2f)
+            {
+                return false;
+            }
+
+            float ly = Mathf.DeltaAngle(0f, le.y);
+            float ry = Mathf.DeltaAngle(0f, re.y);
+            return Mathf.Abs(ly) > 1f && Mathf.Abs(ly + ry) < 3f;
         }
 
         public void SetFollowTarget(Transform player)
         {
             followTarget = player;
+            leadTimer = 0f;
             Mode = FairyBehaviorMode.FollowPlayer;
             BreathExpansion = 0f;
         }
@@ -97,6 +228,7 @@ namespace EmoReg
         {
             anchorPosition = stationAnchor;
             lookTarget = observer;
+            leadTimer = 0f;
             Mode = FairyBehaviorMode.BreathGuidance;
             BreathExpansion = 0f;
         }
@@ -110,8 +242,27 @@ namespace EmoReg
         {
             followTarget = player;
             lookTarget = null;
+            leadTimer = 0f;
             Mode = FairyBehaviorMode.FollowPlayer;
             BreathExpansion = 0f;
+        }
+
+        public void LeadTowardBriefly(Vector3 targetWorldPos, float duration = 4.5f)
+        {
+            if (sparkleSystem != null)
+            {
+                sparkleSystem.Emit(22);
+            }
+
+            if (Mode == FairyBehaviorMode.BreathGuidance)
+            {
+                return;
+            }
+
+            leadTargetWorldPos = targetWorldPos;
+            leadDuration = Mathf.Max(0.5f, duration);
+            leadTimer = leadDuration;
+            Mode = FairyBehaviorMode.LeadWayfinding;
         }
 
         public void Celebrate()
@@ -130,6 +281,14 @@ namespace EmoReg
             {
                 celebrateTimer = Mathf.Max(0f, celebrateTimer - Time.deltaTime);
             }
+            if (leadTimer > 0f)
+            {
+                leadTimer = Mathf.Max(0f, leadTimer - Time.deltaTime);
+                if (leadTimer <= 0f && Mode == FairyBehaviorMode.LeadWayfinding)
+                {
+                    Mode = FairyBehaviorMode.FollowPlayer;
+                }
+            }
 
             UpdatePositionAndFacing(Time.deltaTime);
             UpdateWingsAndHalo();
@@ -137,7 +296,41 @@ namespace EmoReg
 
         private void UpdatePositionAndFacing(float dt)
         {
-            if (Mode == FairyBehaviorMode.FollowPlayer && followTarget != null)
+            if (Mode == FairyBehaviorMode.LeadWayfinding)
+            {
+                Vector3 origin = followTarget != null ? followTarget.position : anchorPosition;
+                Vector3 toTarget = leadTargetWorldPos - origin;
+                Vector3 flatToTarget = new Vector3(toTarget.x, 0f, toTarget.z);
+                float flatDist = flatToTarget.magnitude;
+                Vector3 dir = flatDist > 0.05f
+                    ? flatToTarget / flatDist
+                    : (followTarget != null ? followTarget.forward : transform.forward);
+
+                float leadDist = flatDist < 3.5f
+                    ? Mathf.Max(1.4f, flatDist)
+                    : Mathf.Clamp(flatDist * 0.55f, 3.5f, 5.0f);
+
+                Vector3 side = Vector3.Cross(Vector3.up, dir).normalized;
+                float elapsedLead = Mathf.Max(0f, leadDuration - leadTimer);
+                float loopPhase = elapsedLead * 2.4f;
+                float swayLateral = Mathf.Sin(loopPhase) * 0.52f;
+                float bobHeight = 2.02f + Mathf.Sin(loopPhase * 1.35f) * 0.22f;
+
+                float tElev = flatDist > 0.1f ? Mathf.Clamp01(leadDist / flatDist) : 0f;
+                Vector3 desired = origin + dir * leadDist + side * swayLateral;
+                desired.y = Mathf.Lerp(origin.y, leadTargetWorldPos.y, tElev) + bobHeight;
+                transform.position = Vector3.Lerp(transform.position, desired, Mathf.Clamp01(dt * 3.8f));
+
+                Vector3 lookDir = Vector3.Distance(transform.position, desired) > 0.85f
+                    ? dir
+                    : (followTarget != null ? (followTarget.position - transform.position) : dir);
+                lookDir.y = 0f;
+                if (lookDir.sqrMagnitude > 0.01f)
+                {
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDir), Mathf.Clamp01(dt * 5.5f));
+                }
+            }
+            else if (Mode == FairyBehaviorMode.FollowPlayer && followTarget != null)
             {
                 Vector3 desired = followTarget.position
                     + followTarget.right * 1.15f
@@ -187,7 +380,9 @@ namespace EmoReg
 
         private void UpdateWingsAndHalo()
         {
-            float beatFreq = Mode == FairyBehaviorMode.BreathGuidance ? 1.8f : 2.8f;
+            float beatFreq = Mode == FairyBehaviorMode.BreathGuidance
+                ? 1.8f
+                : (Mode == FairyBehaviorMode.LeadWayfinding ? 3.5f : 2.8f);
             float beatPhase = clock * beatFreq;
             float wingAngle = Mode == FairyBehaviorMode.BreathGuidance
                 ? Mathf.Lerp(58f, 10f, BreathExpansion) + Mathf.Sin(beatPhase * Mathf.PI * 2f) * 9f
@@ -198,7 +393,7 @@ namespace EmoReg
 
             if (haloRing != null)
             {
-                bool showHalo = Mode == FairyBehaviorMode.BreathGuidance || celebrateTimer > 0f;
+                bool showHalo = Mode == FairyBehaviorMode.BreathGuidance || Mode == FairyBehaviorMode.LeadWayfinding || celebrateTimer > 0f;
                 haloRing.gameObject.SetActive(showHalo);
                 float scale = Mode == FairyBehaviorMode.BreathGuidance
                     ? Mathf.Lerp(0.75f, 1.55f, BreathExpansion)
@@ -210,7 +405,7 @@ namespace EmoReg
             {
                 float intensity = Mode == FairyBehaviorMode.BreathGuidance
                     ? Mathf.Lerp(0.55f, 1.85f, BreathExpansion)
-                    : 0.95f;
+                    : (Mode == FairyBehaviorMode.LeadWayfinding ? 1.35f : 0.95f);
                 glowMaterial.SetColor("_EmissionColor", new Color(0.95f, 0.98f, 1.0f) * intensity);
             }
 
@@ -218,7 +413,10 @@ namespace EmoReg
             if (pulse != lastWingPulse && sparkleSystem != null)
             {
                 lastWingPulse = pulse;
-                sparkleSystem.Emit(Mode == FairyBehaviorMode.BreathGuidance ? 4 : 2);
+                int count = Mode == FairyBehaviorMode.BreathGuidance
+                    ? 4
+                    : (Mode == FairyBehaviorMode.LeadWayfinding ? 3 : 2);
+                sparkleSystem.Emit(count);
             }
         }
 
@@ -401,11 +599,18 @@ namespace EmoReg
             return null;
         }
 
+        private static void SafeDestroy(UnityEngine.Object obj)
+        {
+            if (obj == null) return;
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
+        }
+
         private void OnDestroy()
         {
-            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
-            foreach (Mesh mesh in ownedMeshes) if (mesh != null) Destroy(mesh);
-            if (sparkleTexture != null) Destroy(sparkleTexture);
+            foreach (Material m in ownedMaterials) SafeDestroy(m);
+            foreach (Mesh mesh in ownedMeshes) SafeDestroy(mesh);
+            SafeDestroy(sparkleTexture);
             ownedMaterials.Clear();
             ownedMeshes.Clear();
         }

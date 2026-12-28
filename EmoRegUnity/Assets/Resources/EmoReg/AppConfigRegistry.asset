@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5761fc7eb13a4c45aeba32b3e88acfc, type: 3}
+  m_Name: AppConfigRegistry
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.AppConfigRegistry
+  chineseFont: {fileID: 11400000, guid: 836e39afbf84dfa49b189e6dfb632b70, type: 2}
+  panasConfig: {fileID: 11400000, guid: 08a78a3733c27cf4192cfd12ac890822, type: 2}
+  artCatalog: {fileID: 11400000, guid: 4a3e7150e720304478fbabf66a35ca82, type: 2}
+  scenicMusic: {fileID: 8300000, guid: 24eeaf837be868c40b77047156857e8e, type: 3}
+  routes:
+  - {fileID: 11400000, guid: ec609c23334f30b4787059c35b9949f3, type: 2}
+  - {fileID: 11400000, guid: 397741cf977f45b49b016d08849edfec, type: 2}
+  - {fileID: 11400000, guid: c3d36a4cc54e9914483725bd11c8a205, type: 2}
+  - {fileID: 11400000, guid: 9820ceedadd10914d91f66ad0574f39c, type: 2}
+  - {fileID: 11400000, guid: 97cef5861c5b92142af7f8d92668e8b5, type: 2}
+  preferOpenWorldScene: 1
+  openWorldSceneName: 05_OpenWorld_SylvaRealm

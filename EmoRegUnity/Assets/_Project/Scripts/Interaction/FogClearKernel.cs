@@ -39,15 +39,17 @@ namespace EmoReg
             {
                 float x = (i % 2 == 0 ? -1f : 1f) * (2.6f + (i % 3) * 1.4f);
                 float z = 5.5f + i * 3.1f;
-                GameObject cloud = BuildFogCluster(ctx.stageRoot, new Vector3(x, 1.35f, z), i + 1);
+                Vector3 fogPos = ctx.ResolveSpawnLocalPosition(new Vector3(x, 1.35f, z), 1.35f);
+                GameObject cloud = BuildFogCluster(ctx.stageRoot, fogPos, i + 1);
                 fogClusters.Add(cloud);
             }
 
+            Vector3 benchPos = ctx.ResolveSpawnLocalPosition(new Vector3(0f, 0f, 16.5f), 0f);
             ArtSlotResolver.InstantiateSlot(
                 ctx.artCatalog,
                 ArtSlotIds.PropScenicStone,
                 ctx.stageRoot,
-                new Vector3(0f, 0f, 16.5f),
+                benchPos,
                 Quaternion.identity,
                 BuildStoneBenchFallback,
                 out _);
@@ -108,6 +110,22 @@ namespace EmoReg
             }
         }
 
+        public int ClearFogWithinRadius(Vector3 center, float radius)
+        {
+            int clearedNow = 0;
+            float sqrRadius = radius * radius;
+            for (int i = 0; i < fogClusters.Count; i++)
+            {
+                if (fogClusters[i] == null || !fogClusters[i].activeSelf) continue;
+                if ((fogClusters[i].transform.position - center).sqrMagnitude <= sqrRadius)
+                {
+                    ClearFog(i);
+                    clearedNow++;
+                }
+            }
+            return clearedNow;
+        }
+
         private void ClearFog(int index)
         {
             if (index < 0 || index >= fogClusters.Count || fogClusters[index] == null || !fogClusters[index].activeSelf) return;
@@ -115,7 +133,7 @@ namespace EmoReg
             clearedCount++;
             ctx.PlaySoftChime?.Invoke();
             ctx.flowerFairy?.Celebrate();
-            ctx.atmosphere?.SetTargetProgress(Progress);
+            ctx.SetAtmosphereProgress(Progress);
             ctx.LogInteraction?.Invoke("fog_clear", "fog_" + (index + 1), $"{clearedCount}/{totalFog}");
 
             if (ctx.route.progressGuideLines != null && ctx.route.progressGuideLines.Length > 0 && clearedCount % 2 == 0)
@@ -184,7 +202,12 @@ namespace EmoReg
                 puff.transform.SetParent(root.transform, false);
                 puff.transform.localPosition = puffs[i];
                 puff.transform.localScale = new Vector3(scales[i], scales[i] * 0.72f, scales[i]);
-                Destroy(puff.GetComponent<Collider>());
+                var puffCol = puff.GetComponent<Collider>();
+                if (puffCol != null)
+                {
+                    if (Application.isPlaying) Destroy(puffCol);
+                    else DestroyImmediate(puffCol);
+                }
                 var r = puff.GetComponent<Renderer>();
                 r.sharedMaterial = mistMat;
                 r.shadowCastingMode = ShadowCastingMode.Off;
@@ -206,7 +229,12 @@ namespace EmoReg
 
         public void Cleanup()
         {
-            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
+            foreach (Material m in ownedMaterials)
+            {
+                if (m == null) continue;
+                if (Application.isPlaying) Destroy(m);
+                else DestroyImmediate(m);
+            }
             ownedMaterials.Clear();
         }
 

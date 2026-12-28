@@ -63,3 +63,8 @@ Thumbs.db
 Desktop.ini
 .vs/
 .idea/
+
+# === Third-party Asset Store / downloaded packs (licensed, never commit) ===
+EmoRegUnity/Assets/StoreImported/
+EmoRegUnity/Assets/StoreImported.meta
+downloads/

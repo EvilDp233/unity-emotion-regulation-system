@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16d2106db24a4d34e85504a911e650b5, type: 3}
+  m_Name: PanasScaleConfig
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.PanasScaleConfig
+  scaleTitle: "\u6B63\u6027\u8D1F\u6027\u60C5\u7EEA\u91CF\u8868\uFF08PANAS\uFF09"
+  instructionText: "\u8BF7\u6839\u636E\u4F60\u6B64\u65F6\u6B64\u523B\u7684\u771F\u5B9E\u611F\u53D7\uFF0C\u5BF9\u4EE5\u4E0B
+    20 \u4E2A\u60C5\u7EEA\u8BCD\u9010\u9879\u8BC4\u5206\uFF1A1 \u51E0\u4E4E\u6CA1\u6709
+    \xB7 2 \u8F83\u5C11 \xB7 3 \u4E2D\u7B49 \xB7 4 \u8F83\u5F3A \xB7 5 \u975E\u5E38\u5F3A\u70C8"
+  ratingLabels:
+  - "1 \u51E0\u4E4E\u6CA1\u6709"
+  - "2 \u8F83\u5C11"
+  - "3 \u4E2D\u7B49"
+  - "4 \u8F83\u5F3A"
+  - "5 \u975E\u5E38\u5F3A\u70C8"
+  items:
+  - index: 1
+    label: "\u611F\u5174\u8DA3\u7684"
+    englishTerm: Interested
+    isPositive: 1
+  - index: 2
+    label: "\u5FC3\u70E6\u7684"
+    englishTerm: Distressed
+    isPositive: 0
+  - index: 3
+    label: "\u7CBE\u795E\u6D3B\u8DC3\u7684"
+    englishTerm: Excited
+    isPositive: 1
+  - index: 4
+    label: "\u5FC3\u795E\u4E0D\u5B81\u7684"
+    englishTerm: Upset
+    isPositive: 0
+  - index: 5
+    label: "\u52B2\u5934\u8DB3\u7684"
+    englishTerm: Strong
+    isPositive: 1
+  - index: 6
+    label: "\u5185\u759A\u7684"
+    englishTerm: Guilty
+    isPositive: 0
+  - index: 7
+    label: "\u6050\u60E7\u7684"
+    englishTerm: Scared
+    isPositive: 0
+  - index: 8
+    label: "\u654C\u610F\u7684"
+    englishTerm: Hostile
+    isPositive: 0
+  - index: 9
+    label: "\u70ED\u60C5\u7684"
+    englishTerm: Enthusiastic
+    isPositive: 1
+  - index: 10
+    label: "\u81EA\u8C6A\u7684"
+    englishTerm: Proud
+    isPositive: 1
+  - index: 11
+    label: "\u6613\u6012\u7684"
+    englishTerm: Irritable
+    isPositive: 0
+  - index: 12
+    label: "\u8B66\u89C9\u7684"
+    englishTerm: Alert
+    isPositive: 1
+  - index: 13
+    label: "\u5BB3\u7F9E\u7684"
+    englishTerm: Ashamed
+    isPositive: 0
+  - index: 14
+    label: "\u53D7\u9F13\u821E\u7684"
+    englishTerm: Inspired
+    isPositive: 1
+  - index: 15
+    label: "\u7D27\u5F20\u7684"
+    englishTerm: Nervous
+    isPositive: 0
+  - index: 16
+    label: "\u610F\u5FD7\u575A\u5B9A\u7684"
+    englishTerm: Determined
+    isPositive: 1
+  - index: 17
+    label: "\u4E13\u6CE8\u7684"
+    englishTerm: Attentive
+    isPositive: 1
+  - index: 18
+    label: "\u5750\u7ACB\u4E0D\u5B89\u7684"
+    englishTerm: Jittery
+    isPositive: 0
+  - index: 19
+    label: "\u6709\u6D3B\u529B\u7684"
+    englishTerm: Active
+    isPositive: 1
+  - index: 20
+    label: "\u5BB3\u6015\u7684"
+    englishTerm: Afraid
+    isPositive: 0

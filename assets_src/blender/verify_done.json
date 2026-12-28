@@ -1,0 +1,33 @@
+{
+ "ok": true,
+ "version": "5.3.1",
+ "import_kwargs": {
+  "use_custom_normals": true,
+  "colors_type": "LINEAR",
+  "use_image_search": false
+ },
+ "summary": {
+  "fbx_count": 17,
+  "all_pass": true,
+  "failed": {},
+  "tris": {
+   "SM_Broadleaf_A": 2201,
+   "SM_Broadleaf_B": 2399,
+   "SM_Broadleaf_C": 2499,
+   "SM_GreatTree_Hero": 8500,
+   "SM_Conifer_A": 2100,
+   "SM_Conifer_B": 2364,
+   "SM_Conifer_C": 1836,
+   "SM_GrassClump_Tall": 110,
+   "SM_GrassClump_Lush": 170,
+   "SM_Flower_Blue": 530,
+   "SM_Flower_Red": 530,
+   "SM_Flower_White": 530,
+   "SM_Flower_Yellow": 530,
+   "SM_ResonanceStaff": 1340,
+   "SM_FlowerFairy": 3696,
+   "SM_HangingLantern": 966,
+   "SM_LakeFloatLantern": 892
+  }
+ }
+}

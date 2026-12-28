@@ -1,0 +1,587 @@
+{
+ "ok": false,
+ "version": "5.3.1",
+ "started": "2026-12-27 20:07:33",
+ "textures": "kept existing",
+ "exports": {
+  "SM_Broadleaf_A": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Broadleaf_A.fbx",
+   "bytes": 222828
+  },
+  "SM_Broadleaf_B": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Broadleaf_B.fbx",
+   "bytes": 240380
+  },
+  "SM_Broadleaf_C": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Broadleaf_C.fbx",
+   "bytes": 241692
+  },
+  "SM_GreatTree_Hero": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GreatTree_Hero.fbx",
+   "bytes": 654604
+  },
+  "SM_Conifer_A": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Conifer_A.fbx",
+   "bytes": 128332
+  },
+  "SM_Conifer_B": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Conifer_B.fbx",
+   "bytes": 141724
+  },
+  "SM_Conifer_C": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Conifer_C.fbx",
+   "bytes": 114460
+  },
+  "SM_GrassClump_Tall": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GrassClump_Tall.fbx",
+   "bytes": 19932
+  },
+  "SM_GrassClump_Lush": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GrassClump_Lush.fbx",
+   "bytes": 22412
+  },
+  "SM_Flower_Blue": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_Blue.fbx",
+   "bytes": 37948
+  },
+  "SM_Flower_Red": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_Red.fbx",
+   "bytes": 37820
+  },
+  "SM_Flower_White": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_White.fbx",
+   "bytes": 37932
+  },
+  "SM_Flower_Yellow": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_Yellow.fbx",
+   "bytes": 37724
+  },
+  "SM_ResonanceStaff": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_ResonanceStaff.fbx",
+   "bytes": 58716
+  },
+  "SM_FlowerFairy": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_FlowerFairy.fbx",
+   "bytes": 136508
+  },
+  "SM_HangingLantern": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_HangingLantern.fbx",
+   "bytes": 51452
+  },
+  "SM_LakeFloatLantern": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_LakeFloatLantern.fbx",
+   "bytes": 42300
+  }
+ },
+ "source": {
+  "SM_Broadleaf_A": {
+   "info": {
+    "kind": "tree_broadleaf",
+    "height": 8.2,
+    "lobes": 5,
+    "leaf_cards": 880,
+    "wood_tris": 441,
+    "branches": 4,
+    "root_sink": -0.6,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   },
+   "objects": [
+    {
+     "name": "SM_Broadleaf_A",
+     "type": "MESH",
+     "parent": null,
+     "tris": 2201,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Broadleaf_B": {
+   "info": {
+    "kind": "tree_broadleaf",
+    "height": 9.6,
+    "lobes": 6,
+    "leaf_cards": 952,
+    "wood_tris": 495,
+    "branches": 5,
+    "root_sink": -0.6,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   },
+   "objects": [
+    {
+     "name": "SM_Broadleaf_B",
+     "type": "MESH",
+     "parent": null,
+     "tris": 2399,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Broadleaf_C": {
+   "info": {
+    "kind": "tree_broadleaf",
+    "height": 7.4,
+    "lobes": 7,
+    "leaf_cards": 948,
+    "wood_tris": 603,
+    "branches": 7,
+    "root_sink": -0.6,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   },
+   "objects": [
+    {
+     "name": "SM_Broadleaf_C",
+     "type": "MESH",
+     "parent": null,
+     "tris": 2499,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_GreatTree_Hero": {
+   "info": {
+    "kind": "tree_hero",
+    "height": 19.5,
+    "lobes": 18,
+    "leaf_cards": 2324,
+    "wood_tris": 3852,
+    "branches": 36,
+    "root_sink": -1.0,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   },
+   "objects": [
+    {
+     "name": "SM_GreatTree_Hero",
+     "type": "MESH",
+     "parent": null,
+     "tris": 8500,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Conifer_A": {
+   "info": {
+    "kind": "tree_conifer",
+    "height": 11.0,
+    "tiers": 5,
+    "fronds": 163,
+    "wood_tris": 144,
+    "root_sink": -0.6,
+    "canopy_normal_method": "analytic_outward_tilted_cone(+0.62 up)"
+   },
+   "objects": [
+    {
+     "name": "SM_Conifer_A",
+     "type": "MESH",
+     "parent": null,
+     "tris": 2100,
+     "materials": [
+      "M_Bark",
+      "M_Canopy_Conifer"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Conifer_B": {
+   "info": {
+    "kind": "tree_conifer",
+    "height": 14.0,
+    "tiers": 6,
+    "fronds": 185,
+    "wood_tris": 144,
+    "root_sink": -0.6,
+    "canopy_normal_method": "analytic_outward_tilted_cone(+0.62 up)"
+   },
+   "objects": [
+    {
+     "name": "SM_Conifer_B",
+     "type": "MESH",
+     "parent": null,
+     "tris": 2364,
+     "materials": [
+      "M_Bark",
+      "M_Canopy_Conifer"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Conifer_C": {
+   "info": {
+    "kind": "tree_conifer",
+    "height": 8.5,
+    "tiers": 4,
+    "fronds": 141,
+    "wood_tris": 144,
+    "root_sink": -0.6,
+    "canopy_normal_method": "analytic_outward_tilted_cone(+0.62 up)"
+   },
+   "objects": [
+    {
+     "name": "SM_Conifer_C",
+     "type": "MESH",
+     "parent": null,
+     "tris": 1836,
+     "materials": [
+      "M_Bark",
+      "M_Canopy_Conifer"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_GrassClump_Tall": {
+   "info": {
+    "kind": "grass",
+    "blades": 11,
+    "height": 1.05,
+    "segments_per_blade": 3
+   },
+   "objects": [
+    {
+     "name": "SM_GrassClump_Tall",
+     "type": "MESH",
+     "parent": null,
+     "tris": 110,
+     "materials": [
+      "M_Grass"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_GrassClump_Lush": {
+   "info": {
+    "kind": "grass",
+    "blades": 17,
+    "height": 0.82,
+    "segments_per_blade": 3
+   },
+   "objects": [
+    {
+     "name": "SM_GrassClump_Lush",
+     "type": "MESH",
+     "parent": null,
+     "tris": 170,
+     "materials": [
+      "M_Grass"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Flower_Blue": {
+   "info": {
+    "kind": "flower",
+    "color": "Blue",
+    "height": 0.72,
+    "blossoms": 3
+   },
+   "objects": [
+    {
+     "name": "SM_Flower_Blue",
+     "type": "MESH",
+     "parent": null,
+     "tris": 530,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_Blue",
+      "M_FlowerCenter"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Flower_Red": {
+   "info": {
+    "kind": "flower",
+    "color": "Red",
+    "height": 0.72,
+    "blossoms": 3
+   },
+   "objects": [
+    {
+     "name": "SM_Flower_Red",
+     "type": "MESH",
+     "parent": null,
+     "tris": 530,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_Red",
+      "M_FlowerCenter_Dark"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Flower_White": {
+   "info": {
+    "kind": "flower",
+    "color": "White",
+    "height": 0.68,
+    "blossoms": 3
+   },
+   "objects": [
+    {
+     "name": "SM_Flower_White",
+     "type": "MESH",
+     "parent": null,
+     "tris": 530,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_White",
+      "M_FlowerCenter"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_Flower_Yellow": {
+   "info": {
+    "kind": "flower",
+    "color": "Yellow",
+    "height": 0.64,
+    "blossoms": 3
+   },
+   "objects": [
+    {
+     "name": "SM_Flower_Yellow",
+     "type": "MESH",
+     "parent": null,
+     "tris": 530,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_Yellow",
+      "M_FlowerCenter"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_ResonanceStaff": {
+   "info": {
+    "kind": "prop_staff",
+    "length_m": 1.565,
+    "grip_pivot": "origin (Unity Y=0)",
+    "crystal_center_unity": [
+     0.0,
+     0.97,
+     0.0
+    ]
+   },
+   "objects": [
+    {
+     "name": "SM_ResonanceStaff",
+     "type": "MESH",
+     "parent": null,
+     "tris": 1340,
+     "materials": [
+      "M_StaffWood",
+      "M_StaffCrystal",
+      "M_StaffGold"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_FlowerFairy": {
+   "info": {
+    "kind": "companion_fairy",
+    "height": 0.65,
+    "pivots": {
+     "Wing_L": [
+      0.05,
+      0.06,
+      0.155
+     ],
+     "Wing_R": [
+      -0.05,
+      0.06,
+      0.155
+     ]
+    },
+    "wing_flap_axis": "Unity local Y (wing plane = local XY, rest rotation identity)"
+   },
+   "objects": [
+    {
+     "name": "FlowerFairy",
+     "type": "MESH",
+     "parent": null,
+     "tris": 3456,
+     "materials": [
+      "M_FairySkin",
+      "M_FairyHair",
+      "M_FairyEye",
+      "M_FairyDress",
+      "M_FairyPetal",
+      "M_FairyGlow"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    },
+    {
+     "name": "Wing_L",
+     "type": "MESH",
+     "parent": "FlowerFairy",
+     "tris": 120,
+     "materials": [
+      "M_FairyWing"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    },
+    {
+     "name": "Wing_R",
+     "type": "MESH",
+     "parent": "FlowerFairy",
+     "tris": 120,
+     "materials": [
+      "M_FairyWing"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_HangingLantern": {
+   "info": {
+    "kind": "prop_hanging_lantern",
+    "pivots": {
+     "LanternPivot": [
+      0.0,
+      -0.8600000143051147,
+      2.359999895095825
+     ]
+    },
+    "glow_core_local_unity": [
+     0.0,
+     -0.36,
+     0.0
+    ],
+    "lantern_hang_length": 0.59,
+    "post_root_sink": -0.4
+   },
+   "objects": [
+    {
+     "name": "LanternPost",
+     "type": "MESH",
+     "parent": null,
+     "tris": 519,
+     "materials": [
+      "M_LanternWood",
+      "M_LanternMetal"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    },
+    {
+     "name": "LanternPivot",
+     "type": "MESH",
+     "parent": "LanternPost",
+     "tris": 447,
+     "materials": [
+      "M_LanternWood",
+      "M_LanternMetal",
+      "M_LanternPaper",
+      "M_LanternGlow"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  },
+  "SM_LakeFloatLantern": {
+   "info": {
+    "kind": "prop_float_lantern",
+    "waterline_pivot": "origin Y=0",
+    "radius": 0.28
+   },
+   "objects": [
+    {
+     "name": "SM_LakeFloatLantern",
+     "type": "MESH",
+     "parent": null,
+     "tris": 892,
+     "materials": [
+      "M_LotusPetal",
+      "M_LotusPad",
+      "M_LanternGlow"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      "Col"
+     ]
+    }
+   ]
+  }
+ },
+ "blend": "E:\\Uni-Emo-Reg_Sys\\assets_src\\blender\\stylized_world_master.blend"
+}

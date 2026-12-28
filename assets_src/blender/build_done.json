@@ -1,0 +1,108 @@
+{
+ "ok": true,
+ "version": "5.3.1",
+ "started": "2026-12-27 20:07:33",
+ "textures": "kept existing",
+ "exports": {
+  "SM_Broadleaf_A": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Broadleaf_A.fbx",
+   "bytes": 222828
+  },
+  "SM_Broadleaf_B": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Broadleaf_B.fbx",
+   "bytes": 240380
+  },
+  "SM_Broadleaf_C": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Broadleaf_C.fbx",
+   "bytes": 241692
+  },
+  "SM_GreatTree_Hero": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GreatTree_Hero.fbx",
+   "bytes": 654604
+  },
+  "SM_Conifer_A": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Conifer_A.fbx",
+   "bytes": 128332
+  },
+  "SM_Conifer_B": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Conifer_B.fbx",
+   "bytes": 141724
+  },
+  "SM_Conifer_C": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Conifer_C.fbx",
+   "bytes": 114460
+  },
+  "SM_GrassClump_Tall": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GrassClump_Tall.fbx",
+   "bytes": 19932
+  },
+  "SM_GrassClump_Lush": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_GrassClump_Lush.fbx",
+   "bytes": 22412
+  },
+  "SM_Flower_Blue": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_Blue.fbx",
+   "bytes": 37948
+  },
+  "SM_Flower_Red": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_Red.fbx",
+   "bytes": 37820
+  },
+  "SM_Flower_White": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_White.fbx",
+   "bytes": 37932
+  },
+  "SM_Flower_Yellow": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_Flower_Yellow.fbx",
+   "bytes": 37724
+  },
+  "SM_ResonanceStaff": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_ResonanceStaff.fbx",
+   "bytes": 58716
+  },
+  "SM_FlowerFairy": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_FlowerFairy.fbx",
+   "bytes": 136508
+  },
+  "SM_HangingLantern": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_HangingLantern.fbx",
+   "bytes": 51452
+  },
+  "SM_LakeFloatLantern": {
+   "path": "E:\\Uni-Emo-Reg_Sys\\EmoRegUnity\\Assets\\_Project\\Art\\Models\\StylizedWorld\\SM_LakeFloatLantern.fbx",
+   "bytes": 42300
+  }
+ },
+ "blend": "E:\\Uni-Emo-Reg_Sys\\assets_src\\blender\\stylized_world_master.blend",
+ "log": [
+  "textures done 0.0s",
+  "SM_Broadleaf_A transfer agree(metaball)=0.980 same_as_card=0.662",
+  "SM_Broadleaf_A tris 2201 {'kind': 'tree_broadleaf', 'height': 8.2, 'lobes': 5, 'leaf_cards': 880, 'wood_tris': 441, 'branches': 4, 'root_sink': -0.6, 'canopy_normal_method': 'DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy'}",
+  "SM_Broadleaf_B transfer agree(metaball)=0.963 same_as_card=0.620",
+  "SM_Broadleaf_B tris 2399 {'kind': 'tree_broadleaf', 'height': 9.6, 'lobes': 6, 'leaf_cards': 952, 'wood_tris': 495, 'branches': 5, 'root_sink': -0.6, 'canopy_normal_method': 'DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy'}",
+  "SM_Broadleaf_C transfer agree(metaball)=0.981 same_as_card=0.680",
+  "SM_Broadleaf_C tris 2499 {'kind': 'tree_broadleaf', 'height': 7.4, 'lobes': 7, 'leaf_cards': 948, 'wood_tris': 603, 'branches': 7, 'root_sink': -0.6, 'canopy_normal_method': 'DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy'}",
+  "SM_GreatTree_Hero transfer agree(metaball)=0.935 same_as_card=0.575",
+  "SM_GreatTree_Hero tris 8500 {'kind': 'tree_hero', 'height': 19.5, 'lobes': 18, 'leaf_cards': 2324, 'wood_tris': 3852, 'branches': 36, 'root_sink': -1.0, 'canopy_normal_method': 'DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy'}",
+  "SM_Conifer_A tris 2100 {'kind': 'tree_conifer', 'height': 11.0, 'tiers': 5, 'fronds': 163, 'wood_tris': 144, 'root_sink': -0.6, 'canopy_normal_method': 'analytic_outward_tilted_cone(+0.62 up)'}",
+  "SM_Conifer_B tris 2364 {'kind': 'tree_conifer', 'height': 14.0, 'tiers': 6, 'fronds': 185, 'wood_tris': 144, 'root_sink': -0.6, 'canopy_normal_method': 'analytic_outward_tilted_cone(+0.62 up)'}",
+  "SM_Conifer_C tris 1836 {'kind': 'tree_conifer', 'height': 8.5, 'tiers': 4, 'fronds': 141, 'wood_tris': 144, 'root_sink': -0.6, 'canopy_normal_method': 'analytic_outward_tilted_cone(+0.62 up)'}",
+  "SM_GrassClump_Tall tris 110",
+  "SM_GrassClump_Lush tris 170",
+  "SM_Flower_Blue tris 530",
+  "SM_Flower_Red tris 530",
+  "SM_Flower_White tris 530",
+  "SM_Flower_Yellow tris 530",
+  "SM_ResonanceStaff tris 1340",
+  "SM_FlowerFairy tris body 3456",
+  "SM_HangingLantern tris post 519 pivot 447",
+  "SM_LakeFloatLantern tris 892",
+  "geometry done 1.4s",
+  "export done 1.8s",
+  "saved 1.9s"
+ ],
+ "counts": {
+  "assets": 17,
+  "fbx": 17
+ }
+}

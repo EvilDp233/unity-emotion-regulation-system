@@ -148,6 +148,14 @@ namespace EmoReg
                     : "03_Sad_RainForest";
             }
 
+            if (configRegistry != null &&
+                configRegistry.preferOpenWorldScene &&
+                !string.IsNullOrWhiteSpace(configRegistry.openWorldSceneName) &&
+                Application.CanStreamedLevelBeLoaded(configRegistry.openWorldSceneName))
+            {
+                targetScene = configRegistry.openWorldSceneName;
+            }
+
             AsyncOperation op = SceneManager.LoadSceneAsync(targetScene, LoadSceneMode.Single);
             while (op != null && !op.isDone)
             {

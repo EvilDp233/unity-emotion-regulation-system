@@ -1,0 +1,2012 @@
+{
+ "generated": "2026-12-27 20:08:05",
+ "blender": "5.3.1",
+ "coordinate_note": "bbox / positions are in Unity space (x=-bx, y=bz, z=-by), metres; FBX exported -Z forward, Y up, apply_unit_scale, FBX_SCALE_ALL, bake_space_transform (identity root rotation in Unity).",
+ "vertex_color_contract": {
+  "trees": "R=inner->outer AO 0.28..1, G=wind sway 0..1, B=height gradient 0..1, A=1",
+  "grass_flowers": "R=root AO 0.35..1, G=bend weight 0 root->1 tip, B=blade variation, A=1",
+  "props": "RGBA=1 (white)"
+ },
+ "master_blend": "E:\\Uni-Emo-Reg_Sys\\assets_src\\blender\\stylized_world_master.blend",
+ "textures": {
+  "Tex_SM_LeafCluster.png": {
+   "exists": true,
+   "bytes": 365185,
+   "size": [
+    1024,
+    1024
+   ],
+   "channels": 4
+  },
+  "Tex_SM_PineNeedle.png": {
+   "exists": true,
+   "bytes": 321045,
+   "size": [
+    512,
+    1024
+   ],
+   "channels": 4
+  },
+  "Tex_SM_Bark.png": {
+   "exists": true,
+   "bytes": 530448,
+   "size": [
+    1024,
+    1024
+   ],
+   "channels": 4
+  },
+  "Tex_SM_FairyWing.png": {
+   "exists": true,
+   "bytes": 708201,
+   "size": [
+    1024,
+    1024
+   ],
+   "channels": 4
+  }
+ },
+ "assets": {
+  "SM_Broadleaf_A": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Broadleaf_A.fbx",
+   "exists": true,
+   "bytes": 222828,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Broadleaf_A",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 2201,
+     "verts": 3795,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        0.979,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 41.56,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 26.9,
+      "M_Canopy": 45.23
+     }
+    }
+   ],
+   "triangles": 2201,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -4.348,
+    -0.608,
+    -3.844
+   ],
+   "bbox_max_unity": [
+    3.978,
+    8.872,
+    4.544
+   ],
+   "size_unity": [
+    8.326,
+    9.481,
+    8.388
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_broadleaf",
+    "height": 8.2,
+    "lobes": 5,
+    "leaf_cards": 880,
+    "wood_tris": 441,
+    "branches": 4,
+    "root_sink": -0.6,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   }
+  },
+  "SM_Broadleaf_B": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Broadleaf_B.fbx",
+   "exists": true,
+   "bytes": 240380,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Broadleaf_B",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 2399,
+     "verts": 4119,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        0.954,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 44.1,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 27.41,
+      "M_Canopy": 48.44
+     }
+    }
+   ],
+   "triangles": 2399,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -3.937,
+    -0.604,
+    -3.473
+   ],
+   "bbox_max_unity": [
+    3.317,
+    10.101,
+    3.2
+   ],
+   "size_unity": [
+    7.254,
+    10.705,
+    6.673
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_broadleaf",
+    "height": 9.6,
+    "lobes": 6,
+    "leaf_cards": 952,
+    "wood_tris": 495,
+    "branches": 5,
+    "root_sink": -0.6,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   }
+  },
+  "SM_Broadleaf_C": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Broadleaf_C.fbx",
+   "exists": true,
+   "bytes": 241692,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Broadleaf_C",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 2499,
+     "verts": 4175,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        0.984,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 40.05,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 28.49,
+      "M_Canopy": 43.73
+     }
+    }
+   ],
+   "triangles": 2499,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -4.814,
+    -0.604,
+    -5.73
+   ],
+   "bbox_max_unity": [
+    4.976,
+    7.914,
+    5.194
+   ],
+   "size_unity": [
+    9.79,
+    8.519,
+    10.924
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_broadleaf",
+    "height": 7.4,
+    "lobes": 7,
+    "leaf_cards": 948,
+    "wood_tris": 603,
+    "branches": 7,
+    "root_sink": -0.6,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   }
+  },
+  "SM_GreatTree_Hero": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_GreatTree_Hero.fbx",
+   "exists": true,
+   "bytes": 654604,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_GreatTree_Hero",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 8500,
+     "verts": 11700,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        0.932,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 40.83,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 28.18,
+      "M_Canopy": 51.3
+     }
+    }
+   ],
+   "triangles": 8500,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -9.919,
+    -1.124,
+    -10.344
+   ],
+   "bbox_max_unity": [
+    10.029,
+    20.179,
+    11.135
+   ],
+   "size_unity": [
+    19.948,
+    21.303,
+    21.479
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_hero",
+    "height": 19.5,
+    "lobes": 18,
+    "leaf_cards": 2324,
+    "wood_tris": 3852,
+    "branches": 36,
+    "root_sink": -1.0,
+    "canopy_normal_method": "DataTransfer_CUSTOM_NORMAL_from_smoothed_voxel_proxy"
+   }
+  },
+  "SM_Conifer_A": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Conifer_A.fbx",
+   "exists": true,
+   "bytes": 128332,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Conifer_A",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 2100,
+     "verts": 2046,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 32.61,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 22.62,
+      "M_Canopy": 33.35
+     }
+    }
+   ],
+   "triangles": 2100,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -3.069,
+    -0.601,
+    -2.772
+   ],
+   "bbox_max_unity": [
+    2.933,
+    11.358,
+    2.863
+   ],
+   "size_unity": [
+    6.003,
+    11.958,
+    5.635
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_conifer",
+    "height": 11.0,
+    "tiers": 5,
+    "fronds": 163,
+    "wood_tris": 144,
+    "root_sink": -0.6,
+    "canopy_normal_method": "analytic_outward_tilted_cone(+0.62 up)"
+   }
+  },
+  "SM_Conifer_B": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Conifer_B.fbx",
+   "exists": true,
+   "bytes": 141724,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Conifer_B",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 2364,
+     "verts": 2310,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 32.77,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 22.61,
+      "M_Canopy": 33.43
+     }
+    }
+   ],
+   "triangles": 2364,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -3.372,
+    -0.601,
+    -3.368
+   ],
+   "bbox_max_unity": [
+    3.146,
+    14.455,
+    3.282
+   ],
+   "size_unity": [
+    6.519,
+    15.056,
+    6.65
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_conifer",
+    "height": 14.0,
+    "tiers": 6,
+    "fronds": 185,
+    "wood_tris": 144,
+    "root_sink": -0.6,
+    "canopy_normal_method": "analytic_outward_tilted_cone(+0.62 up)"
+   }
+  },
+  "SM_Conifer_C": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Conifer_C.fbx",
+   "exists": true,
+   "bytes": 114460,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Conifer_C",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 1836,
+     "verts": 1782,
+     "materials": [
+      "M_Bark",
+      "M_Canopy"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.3,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 31.99,
+     "normal_dev_deg_by_material": {
+      "M_Bark": 22.61,
+      "M_Canopy": 32.79
+     }
+    }
+   ],
+   "triangles": 1836,
+   "material_slots": [
+    "M_Bark",
+    "M_Canopy"
+   ],
+   "bbox_min_unity": [
+    -2.446,
+    -0.601,
+    -2.573
+   ],
+   "bbox_max_unity": [
+    2.524,
+    8.776,
+    2.345
+   ],
+   "size_unity": [
+    4.971,
+    9.377,
+    4.918
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "tri_budget": true,
+    "material_slots": true,
+    "root_sink": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true,
+    "canopy_normals_soft_transferred(dev>15deg)": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "tree_conifer",
+    "height": 8.5,
+    "tiers": 4,
+    "fronds": 141,
+    "wood_tris": 144,
+    "root_sink": -0.6,
+    "canopy_normal_method": "analytic_outward_tilted_cone(+0.62 up)"
+   }
+  },
+  "SM_GrassClump_Tall": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_GrassClump_Tall.fbx",
+   "exists": true,
+   "bytes": 19932,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_GrassClump_Tall",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 110,
+     "verts": 110,
+     "materials": [
+      "M_Grass"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.35,
+        0.0,
+        0.009,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        0.818,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 84.12,
+     "normal_dev_deg_by_material": {
+      "M_Grass": 84.12
+     }
+    }
+   ],
+   "triangles": 110,
+   "material_slots": [
+    "M_Grass"
+   ],
+   "bbox_min_unity": [
+    -0.333,
+    -0.03,
+    -0.609
+   ],
+   "bbox_max_unity": [
+    0.625,
+    1.054,
+    0.454
+   ],
+   "size_unity": [
+    0.958,
+    1.084,
+    1.063
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "vc_G_root0_tip1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "grass",
+    "blades": 11,
+    "height": 1.05,
+    "segments_per_blade": 3
+   }
+  },
+  "SM_GrassClump_Lush": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_GrassClump_Lush.fbx",
+   "exists": true,
+   "bytes": 22412,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_GrassClump_Lush",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 170,
+     "verts": 170,
+     "materials": [
+      "M_Grass"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.35,
+        0.0,
+        0.033,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        0.942,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 84.07,
+     "normal_dev_deg_by_material": {
+      "M_Grass": 84.07
+     }
+    }
+   ],
+   "triangles": 170,
+   "material_slots": [
+    "M_Grass"
+   ],
+   "bbox_min_unity": [
+    -0.373,
+    -0.03,
+    -0.522
+   ],
+   "bbox_max_unity": [
+    0.354,
+    0.825,
+    0.33
+   ],
+   "size_unity": [
+    0.727,
+    0.855,
+    0.852
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "vc_G_root0_tip1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "grass",
+    "blades": 17,
+    "height": 0.82,
+    "segments_per_blade": 3
+   }
+  },
+  "SM_Flower_Blue": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Flower_Blue.fbx",
+   "exists": true,
+   "bytes": 37948,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Flower_Blue",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 530,
+     "verts": 489,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_Blue",
+      "M_FlowerCenter"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.35,
+        0.0,
+        0.099,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        0.099,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 25.45,
+     "normal_dev_deg_by_material": {
+      "M_FlowerStem": 55.34,
+      "M_Petal_Blue": 11.5,
+      "M_FlowerCenter": 53.93
+     }
+    }
+   ],
+   "triangles": 530,
+   "material_slots": [
+    "M_FlowerStem",
+    "M_Petal_Blue",
+    "M_FlowerCenter"
+   ],
+   "bbox_min_unity": [
+    -0.178,
+    -0.03,
+    -0.115
+   ],
+   "bbox_max_unity": [
+    0.079,
+    0.765,
+    0.056
+   ],
+   "size_unity": [
+    0.257,
+    0.795,
+    0.171
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "flower",
+    "color": "Blue",
+    "height": 0.72,
+    "blossoms": 3
+   }
+  },
+  "SM_Flower_Red": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Flower_Red.fbx",
+   "exists": true,
+   "bytes": 37820,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Flower_Red",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 530,
+     "verts": 489,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_Red",
+      "M_FlowerCenter_Dark"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.35,
+        0.0,
+        0.191,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        0.191,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 29.04,
+     "normal_dev_deg_by_material": {
+      "M_FlowerStem": 55.34,
+      "M_Petal_Red": 16.78,
+      "M_FlowerCenter_Dark": 53.93
+     }
+    }
+   ],
+   "triangles": 530,
+   "material_slots": [
+    "M_FlowerStem",
+    "M_Petal_Red",
+    "M_FlowerCenter_Dark"
+   ],
+   "bbox_min_unity": [
+    -0.099,
+    -0.03,
+    -0.178
+   ],
+   "bbox_max_unity": [
+    0.088,
+    0.783,
+    0.035
+   ],
+   "size_unity": [
+    0.186,
+    0.814,
+    0.213
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "flower",
+    "color": "Red",
+    "height": 0.72,
+    "blossoms": 3
+   }
+  },
+  "SM_Flower_White": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Flower_White.fbx",
+   "exists": true,
+   "bytes": 37932,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Flower_White",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 530,
+     "verts": 489,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_White",
+      "M_FlowerCenter"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.35,
+        0.0,
+        0.084,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        0.084,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 21.41,
+     "normal_dev_deg_by_material": {
+      "M_FlowerStem": 55.34,
+      "M_Petal_White": 5.56,
+      "M_FlowerCenter": 53.93
+     }
+    }
+   ],
+   "triangles": 530,
+   "material_slots": [
+    "M_FlowerStem",
+    "M_Petal_White",
+    "M_FlowerCenter"
+   ],
+   "bbox_min_unity": [
+    -0.182,
+    -0.03,
+    -0.123
+   ],
+   "bbox_max_unity": [
+    0.083,
+    0.716,
+    0.031
+   ],
+   "size_unity": [
+    0.265,
+    0.747,
+    0.154
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "flower",
+    "color": "White",
+    "height": 0.68,
+    "blossoms": 3
+   }
+  },
+  "SM_Flower_Yellow": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_Flower_Yellow.fbx",
+   "exists": true,
+   "bytes": 37724,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_Flower_Yellow",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 530,
+     "verts": 489,
+     "materials": [
+      "M_FlowerStem",
+      "M_Petal_Yellow",
+      "M_FlowerCenter"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        0.35,
+        0.0,
+        0.472,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        0.472,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 30.22,
+     "normal_dev_deg_by_material": {
+      "M_FlowerStem": 55.34,
+      "M_Petal_Yellow": 18.52,
+      "M_FlowerCenter": 53.93
+     }
+    }
+   ],
+   "triangles": 530,
+   "material_slots": [
+    "M_FlowerStem",
+    "M_Petal_Yellow",
+    "M_FlowerCenter"
+   ],
+   "bbox_min_unity": [
+    -0.03,
+    -0.03,
+    -0.084
+   ],
+   "bbox_max_unity": [
+    0.132,
+    0.691,
+    0.123
+   ],
+   "size_unity": [
+    0.162,
+    0.721,
+    0.207
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "height": true,
+    "vc_R_range": true,
+    "vc_A_is_1": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "flower",
+    "color": "Yellow",
+    "height": 0.64,
+    "blossoms": 3
+   }
+  },
+  "SM_ResonanceStaff": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_ResonanceStaff.fbx",
+   "exists": true,
+   "bytes": 58716,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_ResonanceStaff",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 1340,
+     "verts": 951,
+     "materials": [
+      "M_StaffWood",
+      "M_StaffCrystal",
+      "M_StaffGold"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 24.65,
+     "normal_dev_deg_by_material": {
+      "M_StaffWood": 24.23,
+      "M_StaffCrystal": 0.0,
+      "M_StaffGold": 25.48
+     }
+    }
+   ],
+   "triangles": 1340,
+   "material_slots": [
+    "M_StaffWood",
+    "M_StaffCrystal",
+    "M_StaffGold"
+   ],
+   "bbox_min_unity": [
+    -0.107,
+    -0.5,
+    -0.102
+   ],
+   "bbox_max_unity": [
+    0.107,
+    1.065,
+    0.102
+   ],
+   "size_unity": [
+    0.214,
+    1.565,
+    0.204
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "material_slots": true,
+    "length": true,
+    "grip_pivot_at_origin": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "prop_staff",
+    "length_m": 1.565,
+    "grip_pivot": "origin (Unity Y=0)",
+    "crystal_center_unity": [
+     0.0,
+     0.97,
+     0.0
+    ]
+   }
+  },
+  "SM_FlowerFairy": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_FlowerFairy.fbx",
+   "exists": true,
+   "bytes": 136508,
+   "valid": true,
+   "objects": [
+    {
+     "name": "FlowerFairy",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 3456,
+     "verts": 2768,
+     "materials": [
+      "M_FairySkin",
+      "M_FairyHair",
+      "M_FairyEye",
+      "M_FairyDress",
+      "M_FairyPetal",
+      "M_FairyGlow"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 18.21,
+     "normal_dev_deg_by_material": {
+      "M_FairySkin": 17.53,
+      "M_FairyHair": 18.42,
+      "M_FairyEye": 20.99,
+      "M_FairyDress": 15.91,
+      "M_FairyPetal": 15.16,
+      "M_FairyGlow": 43.17
+     }
+    },
+    {
+     "name": "Wing_L",
+     "type": "MESH",
+     "parent": "FlowerFairy",
+     "world_pos_unity": [
+      -0.05,
+      0.155,
+      -0.06
+     ],
+     "local_rot_euler_deg": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 120,
+     "verts": 84,
+     "materials": [
+      "M_FairyWing"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 6.92,
+     "normal_dev_deg_by_material": {
+      "M_FairyWing": 6.92
+     }
+    },
+    {
+     "name": "Wing_R",
+     "type": "MESH",
+     "parent": "FlowerFairy",
+     "world_pos_unity": [
+      0.05,
+      0.155,
+      -0.06
+     ],
+     "local_rot_euler_deg": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 120,
+     "verts": 84,
+     "materials": [
+      "M_FairyWing"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 6.92,
+     "normal_dev_deg_by_material": {
+      "M_FairyWing": 6.92
+     }
+    }
+   ],
+   "triangles": 3696,
+   "material_slots": [
+    "M_FairySkin",
+    "M_FairyHair",
+    "M_FairyEye",
+    "M_FairyDress",
+    "M_FairyPetal",
+    "M_FairyGlow",
+    "M_FairyWing"
+   ],
+   "bbox_min_unity": [
+    -0.511,
+    -0.258,
+    -0.159
+   ],
+   "bbox_max_unity": [
+    0.511,
+    0.551,
+    0.159
+   ],
+   "size_unity": [
+    1.022,
+    0.809,
+    0.318
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {
+    "Wing_L": {
+     "world_pos_unity": [
+      -0.05,
+      0.155,
+      -0.06
+     ],
+     "parent": "FlowerFairy",
+     "local_rot_euler_deg": [
+      0.0,
+      -0.0,
+      0.0
+     ]
+    },
+    "Wing_R": {
+     "world_pos_unity": [
+      0.05,
+      0.155,
+      -0.06
+     ],
+     "parent": "FlowerFairy",
+     "local_rot_euler_deg": [
+      0.0,
+      -0.0,
+      0.0
+     ]
+    }
+   },
+   "checks": {
+    "pivots_present": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "companion_fairy",
+    "height": 0.65,
+    "pivots": {
+     "Wing_L": [
+      0.05,
+      0.06,
+      0.155
+     ],
+     "Wing_R": [
+      -0.05,
+      0.06,
+      0.155
+     ]
+    },
+    "wing_flap_axis": "Unity local Y (wing plane = local XY, rest rotation identity)"
+   }
+  },
+  "SM_HangingLantern": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_HangingLantern.fbx",
+   "exists": true,
+   "bytes": 51452,
+   "valid": true,
+   "objects": [
+    {
+     "name": "LanternPivot",
+     "type": "MESH",
+     "parent": "LanternPost",
+     "world_pos_unity": [
+      -0.0,
+      2.36,
+      0.86
+     ],
+     "local_rot_euler_deg": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 447,
+     "verts": 393,
+     "materials": [
+      "M_LanternWood",
+      "M_LanternMetal",
+      "M_LanternPaper",
+      "M_LanternGlow"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 27.89,
+     "normal_dev_deg_by_material": {
+      "M_LanternWood": 44.87,
+      "M_LanternMetal": 37.56,
+      "M_LanternPaper": 6.18,
+      "M_LanternGlow": 19.26
+     }
+    },
+    {
+     "name": "LanternPost",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 519,
+     "verts": 330,
+     "materials": [
+      "M_LanternWood",
+      "M_LanternMetal"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 29.56,
+     "normal_dev_deg_by_material": {
+      "M_LanternWood": 27.26,
+      "M_LanternMetal": 37.22
+     }
+    }
+   ],
+   "triangles": 966,
+   "material_slots": [
+    "M_LanternWood",
+    "M_LanternMetal",
+    "M_LanternPaper",
+    "M_LanternGlow"
+   ],
+   "bbox_min_unity": [
+    -0.15,
+    -0.4,
+    -0.13
+   ],
+   "bbox_max_unity": [
+    0.15,
+    2.604,
+    1.043
+   ],
+   "size_unity": [
+    0.3,
+    3.004,
+    1.173
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {
+    "LanternPivot": {
+     "world_pos_unity": [
+      -0.0,
+      2.36,
+      0.86
+     ],
+     "parent": "LanternPost",
+     "local_rot_euler_deg": [
+      0.0,
+      -0.0,
+      0.0
+     ]
+    }
+   },
+   "checks": {
+    "pivots_present": true,
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "prop_hanging_lantern",
+    "pivots": {
+     "LanternPivot": [
+      0.0,
+      -0.8600000143051147,
+      2.359999895095825
+     ]
+    },
+    "glow_core_local_unity": [
+     0.0,
+     -0.36,
+     0.0
+    ],
+    "lantern_hang_length": 0.59,
+    "post_root_sink": -0.4
+   }
+  },
+  "SM_LakeFloatLantern": {
+   "file": "Assets/_Project/Art/Models/StylizedWorld/SM_LakeFloatLantern.fbx",
+   "exists": true,
+   "bytes": 42300,
+   "valid": true,
+   "objects": [
+    {
+     "name": "SM_LakeFloatLantern",
+     "type": "MESH",
+     "parent": null,
+     "world_pos_unity": [
+      -0.0,
+      0.0,
+      -0.0
+     ],
+     "local_rot_euler_deg": [
+      90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "tris": 892,
+     "verts": 782,
+     "materials": [
+      "M_LotusPetal",
+      "M_LotusPad",
+      "M_LanternGlow"
+     ],
+     "has_custom_normals": true,
+     "color_attributes": [
+      {
+       "name": "Col",
+       "domain": "CORNER",
+       "type": "FLOAT_COLOR",
+       "min": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "max": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "normal_dev_deg_mean": 39.92,
+     "normal_dev_deg_by_material": {
+      "M_LotusPetal": 44.76,
+      "M_LotusPad": 35.96,
+      "M_LanternGlow": 18.97
+     }
+    }
+   ],
+   "triangles": 892,
+   "material_slots": [
+    "M_LotusPetal",
+    "M_LotusPad",
+    "M_LanternGlow"
+   ],
+   "bbox_min_unity": [
+    -0.27,
+    -0.035,
+    -0.278
+   ],
+   "bbox_max_unity": [
+    0.27,
+    0.176,
+    0.262
+   ],
+   "size_unity": [
+    0.54,
+    0.211,
+    0.54
+   ],
+   "has_custom_normals": true,
+   "has_vertex_colors": true,
+   "special_pivots": {},
+   "checks": {
+    "custom_normals": true,
+    "vertex_colors": true,
+    "unit_scale_1": true
+   },
+   "all_checks_pass": true,
+   "source_info": {
+    "kind": "prop_float_lantern",
+    "waterline_pivot": "origin Y=0",
+    "radius": 0.28
+   }
+  }
+ },
+ "summary": {
+  "fbx_count": 17,
+  "all_pass": true,
+  "failed": {},
+  "tris": {
+   "SM_Broadleaf_A": 2201,
+   "SM_Broadleaf_B": 2399,
+   "SM_Broadleaf_C": 2499,
+   "SM_GreatTree_Hero": 8500,
+   "SM_Conifer_A": 2100,
+   "SM_Conifer_B": 2364,
+   "SM_Conifer_C": 1836,
+   "SM_GrassClump_Tall": 110,
+   "SM_GrassClump_Lush": 170,
+   "SM_Flower_Blue": 530,
+   "SM_Flower_Red": 530,
+   "SM_Flower_White": 530,
+   "SM_Flower_Yellow": 530,
+   "SM_ResonanceStaff": 1340,
+   "SM_FlowerFairy": 3696,
+   "SM_HangingLantern": 966,
+   "SM_LakeFloatLantern": 892
+  }
+ }
+}

@@ -62,11 +62,12 @@ namespace EmoReg
 
             for (int i = 0; i < pillarPositions.Length; i++)
             {
+                Vector3 pillarPos = ctx.ResolveSpawnLocalPosition(pillarPositions[i], 0f);
                 GameObject pillar = ArtSlotResolver.InstantiateSlot(
                     ctx.artCatalog,
                     ArtSlotIds.PropEchoPillar,
                     ctx.stageRoot,
-                    pillarPositions[i],
+                    pillarPos,
                     Quaternion.identity,
                     parent => BuildFallbackEchoPillar(parent, i),
                     out _);
@@ -95,11 +96,12 @@ namespace EmoReg
             {
                 float x = (i % 2 == 0 ? -2.4f : 2.4f);
                 float z = 8.0f + i * 2.8f;
+                Vector3 motePos = ctx.ResolveSpawnLocalPosition(new Vector3(x, 1.15f, z), 1.15f);
                 GameObject mote = ArtSlotResolver.InstantiateSlot(
                     ctx.artCatalog,
                     ArtSlotIds.PropGlowMote,
                     ctx.stageRoot,
-                    new Vector3(x, 1.15f, z),
+                    motePos,
                     Quaternion.identity,
                     parent => BuildFallbackMote(parent, ctx.route.accentColor),
                     out _);
@@ -218,6 +220,43 @@ namespace EmoReg
             }
         }
 
+        public bool TryAwakenOrPullNearest(Vector3 fromPos, float maxRange, out Vector3 targetPos)
+        {
+            if (litPillars < pillars.Count)
+            {
+                Transform nextPillar = pillars[litPillars];
+                if (nextPillar != null && Vector3.Distance(fromPos, nextPillar.position) <= maxRange)
+                {
+                    targetPos = nextPillar.position + Vector3.up * 2.2f;
+                    AwakenNextPillar();
+                    return true;
+                }
+            }
+
+            int bestMote = -1;
+            float bestDist = maxRange;
+            for (int i = 0; i < motes.Count; i++)
+            {
+                if (motes[i] == null || !motes[i].activeSelf) continue;
+                float d = Vector3.Distance(fromPos, motes[i].transform.position);
+                if (d <= bestDist)
+                {
+                    bestDist = d;
+                    bestMote = i;
+                }
+            }
+
+            if (bestMote >= 0)
+            {
+                targetPos = motes[bestMote].transform.position;
+                CollectMote(bestMote);
+                return true;
+            }
+
+            targetPos = Vector3.zero;
+            return false;
+        }
+
         private void AwakenNextPillar()
         {
             int idx = litPillars;
@@ -235,7 +274,7 @@ namespace EmoReg
 
             ctx.PlaySoftChime?.Invoke();
             ctx.flowerFairy?.Celebrate();
-            ctx.atmosphere?.SetTargetProgress(Progress);
+            ctx.SetAtmosphereProgress(Progress);
             ctx.LogInteraction?.Invoke("lamp_lit", "pillar_" + (idx + 1), $"{litPillars}/{pillars.Count}");
 
             if (ctx.route.progressGuideLines != null && idx < ctx.route.progressGuideLines.Length)
@@ -251,7 +290,7 @@ namespace EmoReg
             collectedMotes++;
             ctx.PlaySoftChime?.Invoke();
             ctx.flowerFairy?.Celebrate();
-            ctx.atmosphere?.SetTargetProgress(Progress);
+            ctx.SetAtmosphereProgress(Progress);
             ctx.LogInteraction?.Invoke("mote_collect", "firefly_mote_" + (index + 1), $"{collectedMotes}/{motes.Count}");
         }
 
@@ -272,7 +311,7 @@ namespace EmoReg
             ctx.LogInteraction?.Invoke("reflection_pick", "echo_pillar_final", picked);
             ctx.PlaySoftChime?.Invoke();
             ctx.flowerFairy?.Celebrate();
-            ctx.atmosphere?.SetTargetProgress(1f);
+            ctx.SetAtmosphereProgress(1f);
             ctx.ShowFairyMessage?.Invoke(ctx.route.completeGuideLine);
         }
 
@@ -334,7 +373,12 @@ namespace EmoReg
 
         public void Cleanup()
         {
-            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
+            foreach (Material m in ownedMaterials)
+            {
+                if (m == null) continue;
+                if (Application.isPlaying) Destroy(m);
+                else DestroyImmediate(m);
+            }
             ownedMaterials.Clear();
         }
 

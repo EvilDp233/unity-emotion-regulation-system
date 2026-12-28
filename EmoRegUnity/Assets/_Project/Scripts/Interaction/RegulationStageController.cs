@@ -1,27 +1,53 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace EmoReg
 {
     /// <summary>
-    /// Scene-level coordinator placed inside each of the 4 regulation scenes (01..04).
-    /// Instantiates the Blender/fallback landmark, stylized environment backdrop, player rig,
-    /// Flower Fairy companion, AtmosphereBlender, and the matching IRegulationKernel.
+    /// Scene-level coordinator supporting BOTH the 4 legacy scenes (01..04) AND the 5-region Open World
+    /// (05_OpenWorld_SylvaRealm). Preserves 100% of legacy scene behavior while seamlessly orchestrating
+    /// region spawning, OpenWorldAtmosphereController, full physics/animation, healing magic, and Wheel UI
+    /// when running in Open World mode.
     /// </summary>
     public sealed class RegulationStageController : MonoBehaviour
     {
+        public const string OpenWorldSceneName = "05_OpenWorld_SylvaRealm";
+        public const float OpenWorldWaterLevel = 12.6f;
+
         public RegulationPathId defaultScenePath = RegulationPathId.Happy_Maintain;
 
         public IRegulationKernel ActiveKernel { get; private set; }
+        public MainQuestDirector QuestDirector { get; private set; }
+        public AnimeQuestHudController QuestHud { get; private set; }
         public FlowerFairyController FlowerFairy { get; private set; }
         public AtmosphereBlender Atmosphere { get; private set; }
+        public OpenWorldAtmosphereController OpenWorldAtmosphere { get; private set; }
         public ThirdPersonMotor PlayerMotor { get; private set; }
+        public OrbitCameraController OrbitCamera => orbitCam;
+        public HeroAnimatorDriver HeroAnimator { get; private set; }
+        public EmotionResonanceVfxRig VfxRig { get; private set; }
+        public EmotionMagicController MagicController { get; private set; }
+        public EmotionResonanceWheelUI WheelUI { get; private set; }
+        public bool IsOpenWorldMode { get; private set; }
+        public bool IsJournalOpen => QuestHud != null && QuestHud.IsJournalOpen;
         public float TargetDurationSeconds { get; private set; }
         public float ElapsedSeconds { get; private set; }
         public bool IsRunning { get; private set; }
-        public bool IsPaused { get; set; }
+
+        private bool isPaused;
+        public bool IsPaused
+        {
+            get => isPaused;
+            set
+            {
+                isPaused = value;
+                SyncControlAndUiVisibility();
+            }
+        }
 
         private SessionContext session;
         private RegulationRouteConfig routeConfig;
@@ -30,6 +56,7 @@ namespace EmoReg
         private OrbitCameraController orbitCam;
         private AudioSource sfxSource;
         private AudioClip chimeClip;
+        private GameObject openWorldKernelRoot;
         private readonly List<Material> ownedMaterials = new List<Material>();
         private Action onStageFinished;
         private Action<string> onFairyMessage;
@@ -67,65 +94,175 @@ namespace EmoReg
             if (orbitCam == null) orbitCam = mainCam.gameObject.AddComponent<OrbitCameraController>();
 
             BuildAudio();
-            BuildBackdropAndLandmark();
-            Transform playerTransform = SpawnPlayerAndFairy();
-
-            Atmosphere = gameObject.AddComponent<AtmosphereBlender>();
-            Atmosphere.Initialize(routeConfig != null ? routeConfig.atmosphere : null, mainCam, null);
 
             bool isControl = session.studyGroup == StudyGroup.Control ||
                              (routeConfig != null && routeConfig.pathId == RegulationPathId.Control_FreeRoam);
+            RegulationPathId effectivePath = isControl
+                ? RegulationPathId.Control_FreeRoam
+                : (routeConfig != null ? routeConfig.pathId : defaultScenePath);
 
-            ActiveKernel = CreateKernel(isControl ? RegulationKernelType.FreeRoam : routeConfig.kernelType);
+            Terrain activeTerrain = Terrain.activeTerrain != null ? Terrain.activeTerrain : FindFirstObjectByType<Terrain>();
+            OpenWorldAtmosphereController owAtmosphere = FindFirstObjectByType<OpenWorldAtmosphereController>();
+            string loadedSceneName = SceneManager.GetActiveScene().name;
+            IsOpenWorldMode = (activeTerrain != null && owAtmosphere != null)
+                              || string.Equals(loadedSceneName, OpenWorldSceneName, StringComparison.OrdinalIgnoreCase);
+
+            Transform playerTransform;
+            Transform kernelStageRoot;
+
+            if (IsOpenWorldMode)
+            {
+                OpenWorldAtmosphere = owAtmosphere;
+                playerTransform = SetupOpenWorldStage(activeTerrain, owAtmosphere, effectivePath, out kernelStageRoot);
+            }
+            else
+            {
+                OpenWorldAtmosphere = null;
+                BuildBackdropAndLandmark();
+                playerTransform = SpawnPlayerAndFairy();
+                if (PlayerMotor != null)
+                {
+                    PlayerMotor.enableOpenWorldPhysics = false;
+                    PlayerMotor.GlideEnabled = false;
+                }
+
+                Atmosphere = gameObject.AddComponent<AtmosphereBlender>();
+                Atmosphere.Initialize(routeConfig != null ? routeConfig.atmosphere : null, mainCam, null);
+                kernelStageRoot = transform;
+            }
+
+            if (IsOpenWorldMode)
+            {
+                CleanupQuestHud();
+                if (QuestDirector != null)
+                {
+                    QuestDirector.Cleanup();
+                    SafeDestroy(QuestDirector);
+                    QuestDirector = null;
+                }
+
+                QuestDirector = gameObject.AddComponent<MainQuestDirector>();
+                ActiveKernel = QuestDirector;
+                // Attach HUD BEFORE QuestDirector.Initialize so Act I chapter banner & fairy intro dialogue are received cleanly
+                BindOpenWorldQuestHud(registry);
+            }
+            else
+            {
+                QuestDirector = null;
+                CleanupQuestHud();
+                ActiveKernel = CreateKernel(isControl ? RegulationKernelType.FreeRoam : routeConfig.kernelType);
+            }
+
             var context = new RegulationContext
             {
                 session = session,
                 route = routeConfig,
                 artCatalog = artCatalog,
-                stageRoot = transform,
+                stageRoot = kernelStageRoot,
                 playerTransform = playerTransform,
                 playerMotor = PlayerMotor,
                 cameraController = orbitCam,
                 mainCamera = mainCam,
                 flowerFairy = FlowerFairy,
                 atmosphere = Atmosphere,
+                openWorldAtmosphere = IsOpenWorldMode ? OpenWorldAtmosphere : null,
+                openWorldTerrain = IsOpenWorldMode ? activeTerrain : null,
+                vfxRig = IsOpenWorldMode ? VfxRig : null,
                 scenicMusic = registry != null ? registry.scenicMusic : null,
-                ShowFairyMessage = msg => onFairyMessage?.Invoke(msg),
+                ShowFairyMessage = IsOpenWorldMode
+                    ? (Action<string>)(_ => { })
+                    : (msg => onFairyMessage?.Invoke(msg)),
                 ShowReflectionModal = (prompt, opts, cb) => onReflectionRequested?.Invoke(prompt, opts, cb),
                 LogInteraction = (evType, targetId, detail) => session.LogEvent(evType, targetId, detail, true),
                 PlaySoftChime = PlaySoftChime
             };
 
             ActiveKernel.Initialize(context);
+
+            if (IsOpenWorldMode)
+            {
+                if (!isControl)
+                {
+                    BindOpenWorldMagicAndWheel(playerTransform, effectivePath, registry);
+                }
+                else
+                {
+                    CleanupMagicAndWheel();
+                    var strayMagic = playerTransform.GetComponent<EmotionMagicController>();
+                    if (strayMagic != null)
+                    {
+                        strayMagic.InputBlocked = true;
+                        strayMagic.ShutdownEffects();
+                    }
+                    MagicController = null;
+                }
+                QuestHud?.ForceRefreshNow();
+            }
+
             session.tasksTotal = ActiveKernel.TotalCount;
             session.tasksCompleted = ActiveKernel.CompletedCount;
             session.LogEvent("scene_enter", routeConfig != null ? routeConfig.sceneName : defaultScenePath.ToString(),
                 session.selectedPathId.ToString(), false);
 
             IsRunning = true;
+            SyncControlAndUiVisibility();
         }
 
         private void Update()
         {
-            if (!IsRunning || IsPaused || ActiveKernel == null) return;
+            if (!IsRunning || ActiveKernel == null) return;
+
+            SyncControlAndUiVisibility();
+            if (isPaused) return;
+
+            Keyboard kb = Keyboard.current;
+
+            // Open-World exclusive shortcuts: [Tab] Journey Journal & [Q] Wayfinding Pulse (strictly disabled in Control_FreeRoam)
+            if (IsOpenWorldMode && QuestDirector != null && !QuestDirector.IsControlMode && kb != null)
+            {
+                if (kb.tabKey.wasPressedThisFrame)
+                {
+                    if (IsJournalOpen || !QuestDirector.IsBlockingMovement)
+                    {
+                        QuestHud?.ToggleJournal();
+                        SyncControlAndUiVisibility();
+                    }
+                }
+                else if (kb.qKey.wasPressedThisFrame && !IsJournalOpen && !QuestDirector.IsBlockingMovement)
+                {
+                    QuestDirector.TriggerWayfindingPulse();
+                }
+            }
+
+            if (IsJournalOpen)
+            {
+                return;
+            }
 
             float dt = Time.deltaTime;
             ElapsedSeconds += dt;
             session.experienceElapsedSeconds = ElapsedSeconds;
 
-            bool blocked = ActiveKernel.IsBlockingMovement;
-            if (PlayerMotor != null) PlayerMotor.InputBlocked = blocked;
-            if (orbitCam != null) orbitCam.InputBlocked = blocked;
-
-            bool interactPressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+            bool interactPressed = kb != null && kb.eKey.wasPressedThisFrame;
             GameObject clicked = DetectMouseClickTarget();
 
             ActiveKernel.Tick(dt, interactPressed, clicked);
             session.tasksCompleted = ActiveKernel.CompletedCount;
             session.tasksTotal = ActiveKernel.TotalCount;
 
-            if (ElapsedSeconds >= TargetDurationSeconds)
+            if (IsOpenWorldMode && QuestDirector != null)
             {
+                // Dual-track pacing: NEVER auto-cut Formal mode at 180s; auto-conclude only at hard max duration (480s).
+                // Once QuestDirector.IsReadyForPostTestInvite becomes true (4 acts + >=180s Formal, or anytime Demo),
+                // the player can finish gracefully via the gentle top-right invite button.
+                if (QuestDirector.HasReachedHardMaxDuration)
+                {
+                    CompleteStage("hard_max_reached");
+                }
+            }
+            else if (ElapsedSeconds >= TargetDurationSeconds)
+            {
+                // Legacy 01-04 scenes retain exact original fixed timer behavior
                 CompleteStage("timer_reached");
             }
         }
@@ -134,6 +271,7 @@ namespace EmoReg
         {
             if (!IsRunning) return;
             IsRunning = false;
+            isPaused = false;
             session.endUtc = DateTime.UtcNow.ToString("o");
             session.experienceElapsedSeconds = ElapsedSeconds;
             if (ActiveKernel != null)
@@ -142,6 +280,9 @@ namespace EmoReg
                 session.tasksTotal = ActiveKernel.TotalCount;
             }
             session.LogEvent("scene_exit", routeConfig != null ? routeConfig.sceneName : "", reason, false);
+            CleanupQuestHud();
+            CleanupMagicAndWheel();
+            SyncControlAndUiVisibility();
             ActiveKernel?.Cleanup();
             onStageFinished?.Invoke();
         }
@@ -153,12 +294,284 @@ namespace EmoReg
                 return null;
             }
 
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
+                return null;
+            }
+
             Ray ray = mainCam.ScreenPointToRay(Mouse.current.position.ReadValue());
             if (Physics.Raycast(ray, out RaycastHit hit, 45f, ~0, QueryTriggerInteraction.Collide))
             {
                 return hit.collider != null ? hit.collider.gameObject : null;
             }
             return null;
+        }
+
+        private void SyncControlAndUiVisibility()
+        {
+            bool isControlMode = QuestDirector != null && QuestDirector.IsControlMode;
+            bool kernelBlocked = ActiveKernel != null && ActiveKernel.IsBlockingMovement;
+            bool journalBlocked = IsJournalOpen;
+            bool blocked = !IsRunning || isPaused || kernelBlocked || journalBlocked;
+            if (PlayerMotor != null) PlayerMotor.InputBlocked = blocked;
+            if (orbitCam != null)
+            {
+                orbitCam.InputBlocked = blocked;
+                if (blocked)
+                {
+                    orbitCam.SetDynamicFovBoost(0f);
+                }
+            }
+            if (MagicController != null) MagicController.InputBlocked = blocked || isControlMode;
+            if (WheelUI != null) WheelUI.SetVisible(IsRunning && !blocked && !isControlMode);
+            if (QuestHud != null)
+            {
+                if (isPaused && IsJournalOpen)
+                {
+                    QuestHud.SetJournalOpen(false);
+                }
+                QuestHud.SetHudVisible(IsRunning && !isPaused);
+            }
+        }
+
+        private Transform SetupOpenWorldStage(
+            Terrain terrain,
+            OpenWorldAtmosphereController owAtmosphere,
+            RegulationPathId effectivePath,
+            out Transform kernelStageRoot)
+        {
+            GetOpenWorldRegionSpawn(effectivePath, out Vector2 spawnXZ, out Vector2 lookTargetXZ);
+            bool preferDeck = effectivePath == RegulationPathId.Happy_CalmDown;
+            float groundY = SampleOpenWorldGroundHeight(terrain, spawnXZ, preferDeck);
+            Vector3 spawnPos = new Vector3(spawnXZ.x, groundY, spawnXZ.y);
+
+            Vector2 lookDelta = lookTargetXZ - spawnXZ;
+            float facingYaw = lookDelta.sqrMagnitude > 0.001f
+                ? Mathf.Atan2(lookDelta.x, lookDelta.y) * Mathf.Rad2Deg
+                : 0f;
+            Quaternion spawnRot = Quaternion.Euler(0f, facingYaw, 0f);
+
+            openWorldKernelRoot = new GameObject("OpenWorldKernelAnchor_" + effectivePath);
+            openWorldKernelRoot.transform.SetParent(transform, false);
+            openWorldKernelRoot.transform.SetPositionAndRotation(spawnPos, spawnRot);
+            kernelStageRoot = openWorldKernelRoot.transform;
+
+            // Reuse existing Hero_Placeholder from 05_OpenWorld_SylvaRealm or spawn cleanly if absent
+            GameObject playerGo = GameObject.Find("Hero_Placeholder");
+            if (playerGo == null)
+            {
+                playerGo = new GameObject("PlayerRig");
+                ArtSlotResolver.InstantiateSlot(
+                    artCatalog,
+                    ArtSlotIds.CharacterPlayer,
+                    playerGo.transform,
+                    Vector3.zero,
+                    Quaternion.identity,
+                    BuildMinimalTravelerFallback,
+                    out _);
+            }
+
+            var cc = playerGo.GetComponent<CharacterController>();
+            if (cc == null)
+            {
+                cc = playerGo.AddComponent<CharacterController>();
+                cc.height = 1.65f;
+                cc.radius = 0.34f;
+                cc.center = new Vector3(0f, 0.84f, 0f);
+                cc.stepOffset = 0.45f;
+                cc.slopeLimit = 45f;
+            }
+
+            // Disable CharacterController around teleport so Unity does not revert position
+            cc.enabled = false;
+            playerGo.transform.SetPositionAndRotation(spawnPos + Vector3.up * 0.08f, spawnRot);
+            Physics.SyncTransforms();
+            cc.enabled = true;
+
+            PlayerMotor = playerGo.GetComponent<ThirdPersonMotor>();
+            if (PlayerMotor == null) PlayerMotor = playerGo.AddComponent<ThirdPersonMotor>();
+            PlayerMotor.enableOpenWorldPhysics = true;
+            PlayerMotor.waterLevel = OpenWorldWaterLevel;
+            PlayerMotor.GlideEnabled = true;
+            PlayerMotor.BindCamera(orbitCam);
+
+            orbitCam.SetTarget(playerGo.transform, facingYaw);
+
+            HeroAnimator = playerGo.GetComponent<HeroAnimatorDriver>();
+            if (HeroAnimator == null) HeroAnimator = playerGo.GetComponentInChildren<HeroAnimatorDriver>(true);
+            if (HeroAnimator == null) HeroAnimator = playerGo.AddComponent<HeroAnimatorDriver>();
+            HeroAnimator.Bind(PlayerMotor, null);
+
+            FlowerFairy = FindFirstObjectByType<FlowerFairyController>();
+            Vector3 fairyStart = spawnPos + spawnRot * new Vector3(1.15f, 1.75f, 0.75f);
+            if (FlowerFairy == null)
+            {
+                var fairyGo = new GameObject("FlowerFairyCompanion");
+                FlowerFairy = fairyGo.AddComponent<FlowerFairyController>();
+                FlowerFairy.Initialize(artCatalog, fairyStart, FairyBehaviorMode.FollowPlayer);
+            }
+            else
+            {
+                FlowerFairy.EnsureInitialized(artCatalog, fairyStart, FairyBehaviorMode.FollowPlayer);
+            }
+            FlowerFairy.SetFollowTarget(playerGo.transform);
+
+            FoliageInteractionBridge foliageBridge = FoliageInteractionBridge.Instance != null
+                ? FoliageInteractionBridge.Instance
+                : FindFirstObjectByType<FoliageInteractionBridge>();
+            if (foliageBridge == null)
+            {
+                foliageBridge = gameObject.AddComponent<FoliageInteractionBridge>();
+            }
+            foliageBridge.playerTransform = playerGo.transform;
+
+            VfxRig = playerGo.GetComponent<EmotionResonanceVfxRig>();
+            if (VfxRig == null) VfxRig = FindFirstObjectByType<EmotionResonanceVfxRig>();
+            if (VfxRig == null) VfxRig = playerGo.AddComponent<EmotionResonanceVfxRig>();
+            VfxRig.Initialize(playerGo.transform, HeroAnimator != null ? HeroAnimator.StaffTipAnchor : null);
+
+            if (owAtmosphere != null)
+            {
+                owAtmosphere.followTarget = playerGo.transform;
+                float startProgress = effectivePath == RegulationPathId.Control_FreeRoam ? 0.5f : 0f;
+                owAtmosphere.SetRegulationOverride(effectivePath, startProgress);
+            }
+
+            return playerGo.transform;
+        }
+
+        private void BindOpenWorldQuestHud(AppConfigRegistry registry)
+        {
+            CleanupQuestHud();
+            var hudGo = new GameObject("AnimeQuestHudController");
+            hudGo.transform.SetParent(transform, false);
+            QuestHud = hudGo.AddComponent<AnimeQuestHudController>();
+            QuestHud.Initialize(
+                registry != null ? registry.chineseFont : null,
+                QuestDirector,
+                mainCam,
+                session,
+                () => CompleteStage("ready_finish"),
+                SyncControlAndUiVisibility);
+        }
+
+        private void CleanupQuestHud()
+        {
+            if (QuestHud != null)
+            {
+                QuestHud.SetHudVisible(false);
+                SafeDestroy(QuestHud.gameObject);
+                QuestHud = null;
+            }
+        }
+
+        private void BindOpenWorldMagicAndWheel(Transform playerTransform, RegulationPathId effectivePath, AppConfigRegistry registry)
+        {
+            MagicController = playerTransform.GetComponent<EmotionMagicController>();
+            if (MagicController == null) MagicController = gameObject.AddComponent<EmotionMagicController>();
+            MagicController.Initialize(
+                playerTransform,
+                PlayerMotor,
+                HeroAnimator,
+                VfxRig,
+                FlowerFairy,
+                ActiveKernel,
+                (evType, targetId, detail) => session.LogEvent(evType, targetId, detail, true),
+                PlaySoftChime,
+                effectivePath);
+            if (QuestDirector != null)
+            {
+                MagicController.SetMainQuestDirector(QuestDirector);
+            }
+
+            CleanupWheelUI();
+            var wheelGo = new GameObject("EmotionResonanceWheelUI");
+            wheelGo.transform.SetParent(transform, false);
+            WheelUI = wheelGo.AddComponent<EmotionResonanceWheelUI>();
+            WheelUI.Initialize(registry != null ? registry.chineseFont : null, MagicController);
+        }
+
+        private void CleanupMagicAndWheel()
+        {
+            if (MagicController != null)
+            {
+                MagicController.InputBlocked = true;
+                MagicController.ShutdownEffects();
+            }
+            CleanupWheelUI();
+        }
+
+        private void CleanupWheelUI()
+        {
+            if (WheelUI != null)
+            {
+                WheelUI.SetVisible(false);
+                if (Application.isPlaying) Destroy(WheelUI.gameObject);
+                else DestroyImmediate(WheelUI.gameObject);
+                WheelUI = null;
+            }
+        }
+
+        public static void GetOpenWorldRegionSpawn(RegulationPathId pathId, out Vector2 spawnXZ, out Vector2 lookTargetXZ)
+        {
+            switch (pathId)
+            {
+                case RegulationPathId.Happy_Maintain:
+                    spawnXZ = new Vector2(198f, 118f);
+                    lookTargetXZ = new Vector2(196f, 96f);
+                    break;
+                case RegulationPathId.Happy_CalmDown:
+                    spawnXZ = new Vector2(134f, 200f);
+                    lookTargetXZ = new Vector2(116f, 200f);
+                    break;
+                case RegulationPathId.Sad_ToCalm:
+                    spawnXZ = new Vector2(198f, 286f);
+                    lookTargetXZ = new Vector2(198f, 318f);
+                    break;
+                case RegulationPathId.Sad_ToPositive:
+                    spawnXZ = new Vector2(284f, 204f);
+                    lookTargetXZ = new Vector2(344f, 204f);
+                    break;
+                default:
+                    spawnXZ = new Vector2(200f, 190f);
+                    lookTargetXZ = new Vector2(200f, 208f);
+                    break;
+            }
+        }
+
+        public static float SampleOpenWorldGroundHeight(Terrain terrain, Vector2 xz, bool preferWalkableDeck = false)
+        {
+            float terrainY = terrain != null
+                ? terrain.SampleHeight(new Vector3(xz.x, 0f, xz.y)) + terrain.transform.position.y
+                : 0f;
+            if (!preferWalkableDeck) return terrainY;
+
+            float castStartY = Mathf.Max(terrainY, OpenWorldWaterLevel + 2.5f) + 4f;
+            RaycastHit[] hits = Physics.RaycastAll(
+                new Vector3(xz.x, castStartY, xz.y),
+                Vector3.down,
+                14f,
+                ~0,
+                QueryTriggerInteraction.Ignore);
+
+            float bestY = terrainY;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].collider == null) continue;
+                if (hits[i].normal.y >= 0.7f && hits[i].point.y > bestY && hits[i].point.y <= OpenWorldWaterLevel + 3.0f)
+                {
+                    bestY = hits[i].point.y;
+                }
+            }
+
+            if (bestY < OpenWorldWaterLevel + 0.45f &&
+                xz.x >= 109f && xz.x <= 139f &&
+                xz.y >= 196f && xz.y <= 204f)
+            {
+                bestY = OpenWorldWaterLevel + 0.72f;
+            }
+
+            return bestY;
         }
 
         private IRegulationKernel CreateKernel(RegulationKernelType kind) => kind switch
@@ -191,6 +604,12 @@ namespace EmoReg
             PlayerMotor = playerGo.AddComponent<ThirdPersonMotor>();
             PlayerMotor.BindCamera(orbitCam);
             orbitCam.SetTarget(playerGo.transform, 0f);
+
+            HeroAnimator = playerGo.GetComponentInChildren<HeroAnimatorDriver>(true);
+            if (HeroAnimator != null)
+            {
+                HeroAnimator.Bind(PlayerMotor, null);
+            }
 
             var fairyGo = new GameObject("FlowerFairyCompanion");
             FlowerFairy = fairyGo.AddComponent<FlowerFairyController>();
@@ -341,10 +760,12 @@ namespace EmoReg
 
         private void BuildAudio()
         {
-            sfxSource = gameObject.AddComponent<AudioSource>();
+            if (sfxSource == null) sfxSource = GetComponent<AudioSource>();
+            if (sfxSource == null) sfxSource = gameObject.AddComponent<AudioSource>();
             sfxSource.spatialBlend = 0f;
             sfxSource.volume = 0.22f;
 
+            if (chimeClip != null) return;
             const int samples = 11025;
             float[] wave = new float[samples];
             for (int i = 0; i < samples; i++)
@@ -369,10 +790,30 @@ namespace EmoReg
             return m;
         }
 
+        private static void SafeDestroy(UnityEngine.Object obj)
+        {
+            if (obj == null) return;
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
+        }
+
         private void OnDestroy()
         {
-            if (chimeClip != null) Destroy(chimeClip);
-            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
+            CleanupQuestHud();
+            CleanupMagicAndWheel();
+            if (QuestDirector != null)
+            {
+                QuestDirector.Cleanup();
+                QuestDirector = null;
+            }
+            if (openWorldKernelRoot != null)
+            {
+                SafeDestroy(openWorldKernelRoot);
+                openWorldKernelRoot = null;
+            }
+            SafeDestroy(chimeClip);
+            chimeClip = null;
+            foreach (Material m in ownedMaterials) SafeDestroy(m);
             ownedMaterials.Clear();
         }
     }

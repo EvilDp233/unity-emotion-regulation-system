@@ -1,0 +1,25 @@
+{
+ "ok": true,
+ "done": [
+  "SM_Broadleaf_A",
+  "SM_Broadleaf_B",
+  "SM_Broadleaf_C",
+  "SM_Conifer_A",
+  "SM_Conifer_B",
+  "SM_Conifer_C",
+  "SM_Flower_Blue",
+  "SM_Flower_Red",
+  "SM_Flower_White",
+  "SM_Flower_Yellow",
+  "SM_FlowerFairy",
+  "SM_GrassClump_Lush",
+  "SM_GrassClump_Tall",
+  "SM_GreatTree_Hero",
+  "SM_HangingLantern",
+  "SM_LakeFloatLantern",
+  "SM_ResonanceStaff"
+ ],
+ "engines": [
+  "BLENDER_EEVEE"
+ ]
+}

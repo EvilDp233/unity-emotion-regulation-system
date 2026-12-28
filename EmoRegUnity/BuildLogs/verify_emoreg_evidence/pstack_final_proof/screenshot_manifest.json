@@ -1,0 +1,168 @@
+﻿{
+    "run_id":  "pstack_final_proof",
+    "timestamp_utc":  "2026-12-27T12:48:29.3017121Z",
+    "total_shots":  16,
+    "bad_shots":  0,
+    "screenshots":  [
+                        {
+                            "file":  "M1_01_smallmagic_hero_sanctuary.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_01_smallmagic_hero_sanctuary.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3340523,
+                            "last_write":  "2026-12-27T12:41:38.1829964Z",
+                            "sha256":  "80FA7E513279482137DC6B557A8647EB1D57A42AE7EB36DCDBC60AD55D9F7B34",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_02_central_meadow_greattree.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_02_central_meadow_greattree.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3232726,
+                            "last_write":  "2026-12-27T12:41:39.2986634Z",
+                            "sha256":  "747949898F2776918B5D37ED25945018BCDCF4C0BDDB49615CFC4717FD89D889",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_03_dawn_valley_grass_flowers.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_03_dawn_valley_grass_flowers.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2965665,
+                            "last_write":  "2026-12-27T12:41:39.6553554Z",
+                            "sha256":  "2364037581302415A1F26BBE939FBCAF2224536A7FC276981C4F543EEFBA92F6",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_04_dusk_lake_pier_lanterns.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_04_dusk_lake_pier_lanterns.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2548384,
+                            "last_write":  "2026-12-27T12:41:40.1026728Z",
+                            "sha256":  "F6C53260B7F736924EEF8E794A5C7FFB6520D2628FD2CB6F86DF658A324C2E2A",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_05_rain_forest_conifers_sunbeams.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_05_rain_forest_conifers_sunbeams.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3135853,
+                            "last_write":  "2026-12-27T12:41:40.3550050Z",
+                            "sha256":  "1F11D34A1C76621C0F8DDB5CCE2D15315BA8B510D98794932FA7C518596CD62E",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_06_firefly_gorge_twilight_sunrise.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_06_firefly_gorge_twilight_sunrise.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3027078,
+                            "last_write":  "2026-12-27T12:41:40.6919577Z",
+                            "sha256":  "441D3FAACC6CD02F1E0CEC3C8FA4BCD8819886B54514BE238C9AA8CFBE4A324B",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_07_canopy_spherical_normals_closeup.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_07_canopy_spherical_normals_closeup.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3041580,
+                            "last_write":  "2026-12-27T12:41:41.0238545Z",
+                            "sha256":  "CD018D986D30706BC46AA8B13755D396BB8A24312F07232E8540C025EFA63259",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M1_08_hero_staff_fairy_closeup.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M1\\M1_08_hero_staff_fairy_closeup.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2862205,
+                            "last_write":  "2026-12-27T12:41:41.4674586Z",
+                            "sha256":  "B6FBB86B558F60E4579FE8C888E3DB13C1DDDF6C34C255A57447380B43E54889",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_01_gpu_grass_parting.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_01_gpu_grass_parting.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3191738,
+                            "last_write":  "2026-12-27T12:41:41.7848835Z",
+                            "sha256":  "0B686D8B03E6EF2708096486EDE2DA9E5894671F9814E84C112B2A7EB7D57E30",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_02_dusk_lake_wading_ripples.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_02_dusk_lake_wading_ripples.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2134879,
+                            "last_write":  "2026-12-27T12:41:42.1045697Z",
+                            "sha256":  "783548DB4AB8DFFA48346CB96C875BFE62C0572A0B1D246FA88CE9D7A41CB929",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_03_breath_sanctuary_wheel_ui.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_03_breath_sanctuary_wheel_ui.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3432001,
+                            "last_write":  "2026-12-27T12:41:38.8639070Z",
+                            "sha256":  "56D3CE9AC5DD9CC47DE8A7B69CF316BA9DE5C6DE6470ACB568864E65A0691048",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_04_zephyr_bloom_grass_wave.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_04_zephyr_bloom_grass_wave.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3542536,
+                            "last_write":  "2026-12-27T12:41:42.4751956Z",
+                            "sha256":  "1859F46D35E244E5A1367042CE6425887CA8A1BF70590477886A8629ABF9E8B2",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_05_sylva_glide_updraft.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_05_sylva_glide_updraft.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3725372,
+                            "last_write":  "2026-12-27T12:41:43.0789706Z",
+                            "sha256":  "003CAE5F123CD13A09E9561946AE1F5749FFEB5D9D0F84875CF50C1990DB7244",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_06_lumina_draw_ribbon.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_06_lumina_draw_ribbon.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3216893,
+                            "last_write":  "2026-12-27T12:41:43.4700375Z",
+                            "sha256":  "3244B312030C70FEC6AFFB7ABD9789B721F17C1088C8A93B652D842A5DF570F0",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_07_lantern_sway_and_secondary_physics.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_07_lantern_sway_and_secondary_physics.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  2916693,
+                            "last_write":  "2026-12-27T12:41:43.8141499Z",
+                            "sha256":  "6797E3C93D0B7575506BFC5F4D2521C4D716DEE762B0AEAB6D6D16E7410852CD",
+                            "resolution_ok":  true
+                        },
+                        {
+                            "file":  "M2_08_openworld_overview_upgraded.png",
+                            "full_path":  "E:\\Uni-Emo-Reg_Sys\\docs\\visual\\screenshots\\M2\\M2_08_openworld_overview_upgraded.png",
+                            "width":  1920,
+                            "height":  1080,
+                            "bytes":  3015824,
+                            "last_write":  "2026-12-27T12:41:44.0148970Z",
+                            "sha256":  "6BF075533BA60F951ED32F0E2A977971B819E141ED6E2776A378A9F7F3665F55",
+                            "resolution_ok":  true
+                        }
+                    ]
+}

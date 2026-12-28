@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28adf086bdcd23c41b5ac2ae4ee7fe3c, type: 3}
+  m_Name: Atmo_H2_DuskLake
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.AtmosphereProfile
+  profileName: H2_DuskLake
+  audioMood: 1
+  startSunColor: {r: 1, g: 0.66, b: 0.42, a: 1}
+  endSunColor: {r: 0.64, g: 0.74, b: 0.96, a: 1}
+  startSunIntensity: 1.45
+  endSunIntensity: 0.85
+  startSunEuler: {x: 22, y: 165, z: 0}
+  endSunEuler: {x: 12, y: 195, z: 0}
+  startSkyAmbient: {r: 0.82, g: 0.64, b: 0.66, a: 1}
+  endSkyAmbient: {r: 0.38, g: 0.48, b: 0.68, a: 1}
+  startEquatorAmbient: {r: 0.78, g: 0.84, b: 0.74, a: 1}
+  endEquatorAmbient: {r: 0.86, g: 0.9, b: 0.78, a: 1}
+  startGroundAmbient: {r: 0.36, g: 0.44, b: 0.34, a: 1}
+  endGroundAmbient: {r: 0.42, g: 0.5, b: 0.38, a: 1}
+  startBackgroundColor: {r: 0.84, g: 0.6, b: 0.52, a: 1}
+  endBackgroundColor: {r: 0.22, g: 0.3, b: 0.48, a: 1}
+  enableFog: 1
+  startFogColor: {r: 0.76, g: 0.58, b: 0.54, a: 1}
+  endFogColor: {r: 0.25, g: 0.34, b: 0.5, a: 1}
+  startFogDensity: 0.008
+  endFogDensity: 0.006
+  groundColor: {r: 0.24, g: 0.36, b: 0.32, a: 1}
+  pathColor: {r: 0.5, g: 0.41, b: 0.34, a: 1}
+  foliagePrimaryColor: {r: 0.2, g: 0.38, b: 0.34, a: 1}
+  foliageSecondaryColor: {r: 0.3, g: 0.44, b: 0.42, a: 1}
+  accentGlowColor: {r: 0.95, g: 0.74, b: 0.46, a: 1}
+  includeWaterPlane: 1
+  waterShallowColor: {r: 0.22, g: 0.44, b: 0.58, a: 1}
+  waterDeepColor: {r: 0.08, g: 0.14, b: 0.28, a: 1}
+  enablePetals: 0
+  enableRain: 0
+  enableFireflies: 1
+  particleColor: {r: 0.98, g: 0.84, b: 0.56, a: 0.75}

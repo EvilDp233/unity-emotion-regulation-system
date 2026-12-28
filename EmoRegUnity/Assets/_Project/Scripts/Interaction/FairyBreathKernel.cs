@@ -36,6 +36,8 @@ namespace EmoReg
         public int TotalCount => totalCycles;
         public bool IsCompleted => completedCycles >= totalCycles;
         public bool IsBlockingMovement => breathingActive;
+        public bool IsBreathingActive => breathingActive;
+        public float CurrentBreathExpansion { get; private set; }
         public Transform ActiveWaypoint => IsCompleted ? null : stationAnchor;
 
         public void Initialize(RegulationContext context)
@@ -45,8 +47,12 @@ namespace EmoReg
             completedCycles = 0;
             breathingActive = false;
             breathClock = 0f;
+            CurrentBreathExpansion = 0f;
 
-            Vector3 stationPos = new Vector3(0f, 0f, 11.5f);
+            Vector3 rawStationPos = ctx.openWorldTerrain != null
+                ? new Vector3(0f, 0f, 17.5f)
+                : new Vector3(0f, 0f, 11.5f);
+            Vector3 stationPos = ctx.ResolveSpawnLocalPosition(rawStationPos, 0f, preferWalkableDeck: true);
             GameObject lantern = ArtSlotResolver.InstantiateSlot(
                 ctx.artCatalog,
                 ArtSlotIds.PropMemoryLantern,
@@ -99,7 +105,7 @@ namespace EmoReg
             completedCycles++;
             breathClock = completedCycles * CycleSeconds;
             ctx.LogInteraction?.Invoke("breath_cycle", "flower_fairy", $"{completedCycles}/{totalCycles}");
-            ctx.atmosphere?.SetTargetProgress(Progress);
+            ctx.SetAtmosphereProgress(Progress);
             if (IsCompleted) FinishBreathing();
         }
 
@@ -118,6 +124,7 @@ namespace EmoReg
             if (cancelPressed)
             {
                 breathingActive = false;
+                CurrentBreathExpansion = 0f;
                 ctx.flowerFairy?.EndBreathGuidance(ctx.playerTransform);
                 ctx.cameraController?.ClearCameraOverride();
                 ctx.LogInteraction?.Invoke("breath_pause", "flower_fairy", $"{completedCycles}/{totalCycles}");
@@ -144,18 +151,23 @@ namespace EmoReg
                 phaseText = "呼气 · 随晚霞一起缓缓沉静";
             }
 
+            CurrentBreathExpansion = expansion;
             ctx.flowerFairy?.SetBreathState(expansion);
 
             if (ctx.flowerFairy != null && ctx.cameraController != null)
             {
                 Vector3 fairyPos = ctx.flowerFairy.transform.position;
-                Vector3 camPos = fairyPos + new Vector3(0f, 0.25f, -3.1f);
+                Vector3 backDir = ctx.stageRoot != null ? -ctx.stageRoot.forward : Vector3.back;
+                backDir.y = 0f;
+                if (backDir.sqrMagnitude < 0.001f) backDir = Vector3.back;
+                backDir.Normalize();
+                Vector3 camPos = fairyPos + backDir * 3.1f + Vector3.up * 0.25f;
                 Quaternion camRot = Quaternion.LookRotation((fairyPos + Vector3.up * 0.1f) - camPos);
                 ctx.cameraController.SetCameraOverride(camPos, camRot, 48f);
             }
 
             float continuousProgress = Mathf.Clamp01(breathClock / (totalCycles * CycleSeconds));
-            ctx.atmosphere?.SetTargetProgress(continuousProgress);
+            ctx.SetAtmosphereProgress(continuousProgress);
 
             int doneNow = Mathf.Min(totalCycles, Mathf.FloorToInt(breathClock / CycleSeconds));
             while (completedCycles < doneNow)
@@ -176,10 +188,11 @@ namespace EmoReg
         private void FinishBreathing()
         {
             breathingActive = false;
+            CurrentBreathExpansion = 0f;
             ctx.flowerFairy?.EndBreathGuidance(ctx.playerTransform);
             ctx.flowerFairy?.Celebrate();
             ctx.cameraController?.ClearCameraOverride();
-            ctx.atmosphere?.SetTargetProgress(1f);
+            ctx.SetAtmosphereProgress(1f);
             ctx.ShowFairyMessage?.Invoke(ctx.route.completeGuideLine);
         }
 
@@ -209,7 +222,12 @@ namespace EmoReg
         public void Cleanup()
         {
             ctx?.cameraController?.ClearCameraOverride();
-            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
+            foreach (Material m in ownedMaterials)
+            {
+                if (m == null) continue;
+                if (Application.isPlaying) Destroy(m);
+                else DestroyImmediate(m);
+            }
             ownedMaterials.Clear();
         }
 

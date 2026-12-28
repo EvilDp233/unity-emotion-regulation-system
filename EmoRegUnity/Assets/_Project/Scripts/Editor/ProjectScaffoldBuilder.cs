@@ -59,7 +59,7 @@ namespace EmoReg.EditorTools
                 string s3 = BuildRegulationScene("03_Sad_RainForest", RegulationPathId.Sad_ToCalm, atmoS1);
                 string s4 = BuildRegulationScene("04_Sad_FireflyGorge", RegulationPathId.Sad_ToPositive, atmoS2);
 
-                EditorBuildSettings.scenes = new[]
+                var buildScenes = new List<EditorBuildSettingsScene>
                 {
                     new EditorBuildSettingsScene(s0, true),
                     new EditorBuildSettingsScene(s1, true),
@@ -67,6 +67,12 @@ namespace EmoReg.EditorTools
                     new EditorBuildSettingsScene(s3, true),
                     new EditorBuildSettingsScene(s4, true)
                 };
+                const string openWorldScene = ScenesRoot + "/OpenWorld/05_OpenWorld_SylvaRealm.unity";
+                if (File.Exists(Path.GetFullPath(openWorldScene)))
+                {
+                    buildScenes.Add(new EditorBuildSettingsScene(openWorldScene, true));
+                }
+                EditorBuildSettings.scenes = buildScenes.ToArray();
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc18648ba48ada4392be52e0109d63f, type: 3}
+  m_Name: ArtCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.ArtCatalog
+  slots:
+  - slotId: companion.flower_fairy
+    description: "P0 Blender \u6797\u95F4\u82B1\u7CBE\u7075\uFF08\u542B Wing_L /
+      Wing_R \u9AA8\u9ABC\uFF09"
+    prefab: {fileID: 597589671298811881, guid: 25d814283dc8cf64282c6c7c01b289b9, type: 3}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: prop.glow_mote
+    description: "P0 Blender \u5FAE\u5149\u79CD\u5B50 / \u661F\u7C92"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: prop.memory_lantern
+    description: "P0 Blender \u8BB0\u5FC6\u82B1\u706F"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: prop.echo_pillar
+    description: "P0 Blender \u56DE\u58F0\u706F\u67F1\uFF08S2 \u8424\u706B\u5E7D\u8C37\uFF09"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: prop.scenic_stone
+    description: "P0 Blender \u9759\u5FC3\u89C2\u666F\u77F3\u53F0"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: landmark.dawn_valley
+    description: "P1 Blender H1 \u6668\u66E6\u82B1\u8C37\u62F1\u95E8"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: landmark.dusk_lake
+    description: "P1 Blender H2 \u66AE\u8272\u6E56\u7554\u6728\u6808\u9053\u4E0E\u706F\u53F0"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: landmark.rain_forest
+    description: "P1 Blender S1 \u96E8\u96FE\u77F3\u9636\u4E0E\u53E4\u706F\u9F9B"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: landmark.firefly_gorge
+    description: "P1 Blender S2 \u8424\u706B\u5E7D\u8C37\u5FAE\u5149\u62F1\u95E8"
+    prefab: {fileID: 0}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}
+  - slotId: character.player
+    description: "P2 \u53EF\u9009\u65C5\u4EBA\u4E3B\u89D2\uFF08\u672A\u7ED1\u5B9A\u65F6\u4F7F\u7528\u7A0B\u5E8F\u6781\u7B80\u65C5\u4EBA\u5360\u4F4D\uFF09"
+    prefab: {fileID: 7319548102986250043, guid: 2e986b4df1292474288bf0c95651b2d1, type: 3}
+    scaleMultiplier: {x: 1, y: 1, z: 1}
+    localOffset: {x: 0, y: 0, z: 0}

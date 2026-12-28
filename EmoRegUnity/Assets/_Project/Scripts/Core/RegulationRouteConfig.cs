@@ -18,8 +18,8 @@ namespace EmoReg
         public Color accentColor = new Color(0.84f, 0.65f, 0.30f, 1f);
 
         [Header("Timing & Task Target")]
-        public float formalDurationSeconds = 180f;
-        public float demoDurationSeconds = 60f;
+        public float formalDurationSeconds = 360f;
+        public float demoDurationSeconds = 120f;
         public int targetTaskCount = 6;
         public bool enableScenicOrbitOption = true;
 

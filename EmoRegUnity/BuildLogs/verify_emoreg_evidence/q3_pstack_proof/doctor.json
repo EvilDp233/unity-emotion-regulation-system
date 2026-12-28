@@ -1,0 +1,62 @@
+﻿{
+    "run_id":  "q3_pstack_proof",
+    "timestamp":  "2026-12-27T14:15:04.2301636Z",
+    "status":  "PASS",
+    "checks":  [
+                   {
+                       "name":  "unity_binary",
+                       "passed":  true,
+                       "detail":  "E:\\unity\\6000.3.23f1\\Editor\\Unity.exe (exists=True)"
+                   },
+                   {
+                       "name":  "project_version",
+                       "passed":  true,
+                       "detail":  "m_EditorVersion: 6000.3.23f1 | m_EditorVersionWithRevision: 6000.3.23f1 (09d2ecc7fb28)"
+                   },
+                   {
+                       "name":  "no_competing_unity_process",
+                       "passed":  true,
+                       "detail":  "running_unity_count=0"
+                   },
+                   {
+                       "name":  "six_scenes_present",
+                       "passed":  true,
+                       "detail":  "present=6/6 missing="
+                   },
+                   {
+                       "name":  "build_settings_includes_open_world",
+                       "passed":  true,
+                       "detail":  "EditorBuildSettings references 05_OpenWorld_SylvaRealm.unity=True"
+                   },
+                   {
+                       "name":  "core_config_assets",
+                       "passed":  true,
+                       "detail":  "missing="
+                   },
+                   {
+                       "name":  "blender_fbx_and_textures",
+                       "passed":  true,
+                       "detail":  "fbx=17/17, textures=4/4"
+                   },
+                   {
+                       "name":  "blender_asset_audit_json",
+                       "passed":  true,
+                       "detail":  "all_pass=True, fbx_count=17"
+                   },
+                   {
+                       "name":  "anime_sylva_19_pngs",
+                       "passed":  true,
+                       "detail":  "total=19/19 (portraits=4/4, frames=6/6, icons=9/9)"
+                   },
+                   {
+                       "name":  "screenshots_m1_m2_present",
+                       "passed":  true,
+                       "detail":  "M1=8/8, M2=8/8"
+                   },
+                   {
+                       "name":  "screenshots_q_14_present",
+                       "passed":  true,
+                       "detail":  "Q=14/14"
+                   }
+               ]
+}

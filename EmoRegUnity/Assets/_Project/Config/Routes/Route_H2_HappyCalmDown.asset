@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de97d289a86aaaf42b12307d35cc382c, type: 3}
+  m_Name: Route_H2_HappyCalmDown
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.RegulationRouteConfig
+  pathId: 1
+  displayName: "\u66AE\u8272\u6E56\u7554"
+  regulationGoalLabel: "\u9010\u6B65\u5E73\u590D\u60C5\u7EEA"
+  shortDescription: "\u5728\u6696\u6A59\u665A\u971E\u8FC7\u6E21\u81F3\u5B81\u9759\u66AE\u84DD\u7684\u6E56\u7554\uFF0C\u4E0E\u82B1\u7CBE\u7075\u540C\u6B65\u5B8C\u6210
+    4 \u8F6E 4-2-4 \u8282\u5F8B\u547C\u5438\u3002"
+  primaryEmotion: 0
+  kernelType: 1
+  sceneName: 02_Happy_DuskLake
+  landmarkSlotId: landmark.dusk_lake
+  accentColor: {r: 0.32, g: 0.45, b: 0.64, a: 1}
+  formalDurationSeconds: 360
+  demoDurationSeconds: 120
+  targetTaskCount: 4
+  enableScenicOrbitOption: 0
+  atmosphere: {fileID: 11400000, guid: 40df0324f62ebf046a3d4367df40b188, type: 2}
+  entryGuideLine: "\u665A\u98CE\u6E10\u6E10\u67D4\u548C\u4E86\u3002\u6CBF\u7740\u6808\u9053\u8D70\u5230\u6E56\u7554\u706F\u53F0\uFF0C\u548C\u6211\u4E00\u8D77\u505A\u56DB\u8F6E\u6DF1\u547C\u5438\u5427\u3002"
+  completeGuideLine: "\u56DB\u8F6E\u8282\u5F8B\u547C\u5438\u5DF2\u5B8C\u6210\uFF0C\u665A\u971E\u5DF2\u5316\u4F5C\u5B81\u9759\u7684\u975B\u84DD\u66AE\u8272\uFF0C\u795D\u4F60\u5185\u5FC3\u5E73\u548C\u5B89\u7A33\u3002"
+  progressGuideLines:
+  - "\u7559\u610F\u9633\u5149\u7A7F\u8FC7\u679D\u53F6\u7684\u989C\u8272\uFF0C\u8FD9\u4EFD\u8F7B\u677E\u503C\u5F97\u591A\u505C\u7559\u4E00\u4F1A\u513F\u3002"
+  - "\u6BCF\u4E00\u6B21\u5C0F\u5C0F\u7684\u6536\u96C6\uFF0C\u90FD\u662F\u5728\u5E2E\u8BB0\u5FC6\u7559\u4F4F\u6B64\u523B\u7684\u6E29\u6696\u3002"
+  - "\u4E0D\u6025\u4E0D\u8D76\uFF0C\u6309\u81EA\u5DF1\u6700\u8212\u670D\u7684\u6B65\u4F10\u524D\u884C\u5C31\u597D\u3002"
+  includeReflectionChoice: 0
+  reflectionPrompt: "\u6B64\u523B\uFF0C\u4F60\u60F3\u628A\u54EA\u4E00\u4EFD\u6E29\u6696\u5E26\u51FA\u82B1\u8C37\uFF1F"
+  reflectionChoices:
+  - "\u8BB0\u4F4F\u4ECA\u5929\u8BA9\u6211\u5634\u89D2\u4E0A\u626C\u7684\u5C0F\u4E8B"
+  - "\u628A\u8FD9\u4EFD\u8F7B\u76C8\u4E0E\u597D\u5947\u7559\u7ED9\u63A5\u4E0B\u6765\u7684\u65E5\u5B50"
+  resultFocusTitle: "\u5173\u6CE8\u6307\u6807\uFF1A\u79EF\u6781\u9AD8\u5524\u9192\uFF08PA\uFF09\u9002\u5EA6\u5E73\u7A33\u56DE\u843D"
+  resultFocusHint: "\u672C\u8DEF\u5F84\u65E8\u5728\u5E2E\u52A9\u9AD8\u5174\u594B\u72B6\u6001\u6E29\u548C\u6C89\u9759\uFF0C\u91CD\u70B9\u89C2\u5BDF
+    PA \u662F\u5426\u4ECE\u9AD8\u4F4D\u9002\u5EA6\u56DE\u843D\u81F3\u5E73\u7A33\u533A\u95F4\u3002"

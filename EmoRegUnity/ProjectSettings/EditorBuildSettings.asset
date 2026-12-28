@@ -4,6 +4,24 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/00_Bootstrap_Menu.unity
+    guid: c0a9e6b06249ce8419f9e985d3edc605
+  - enabled: 1
+    path: Assets/_Project/Scenes/01_Happy_DawnValley.unity
+    guid: ee66995160ee25d499f4ff26dc9f0898
+  - enabled: 1
+    path: Assets/_Project/Scenes/02_Happy_DuskLake.unity
+    guid: 109088d7e629fc247a4ea40398c1ffac
+  - enabled: 1
+    path: Assets/_Project/Scenes/03_Sad_RainForest.unity
+    guid: 863d071b586a7cf4e8738e0e68c631a5
+  - enabled: 1
+    path: Assets/_Project/Scenes/04_Sad_FireflyGorge.unity
+    guid: 7daa2c378293d6941ac9925c113a8073
+  - enabled: 1
+    path: Assets/_Project/Scenes/OpenWorld/05_OpenWorld_SylvaRealm.unity
+    guid: ebd68e36d86f0c145beb6502973ef531
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

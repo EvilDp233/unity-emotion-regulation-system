@@ -1,0 +1,360 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ba9642ca1694d94786e96932a15cf5f, type: 3}
+  m_Name: S2_OpenWorldBiomeProfile
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.OpenWorldBiomeProfile
+  zones:
+  - zoneName: CentralMeadow
+    pathId: 4
+    audioMood: 0
+    centerXZ: {x: 200, y: 200}
+    influenceRadius: 68
+    startSkybox: {fileID: 2100000, guid: 7416536dbe0334cfd888dd1beb75a9fb, type: 2}
+    endSkybox: {fileID: 2100000, guid: 7416536dbe0334cfd888dd1beb75a9fb, type: 2}
+    startState:
+      sunColor: {r: 1, g: 0.97, b: 0.9, a: 1}
+      sunIntensity: 1.28
+      sunEuler: {x: 38, y: 204, z: 0}
+      shadowStrength: 0.6
+      skyAmbient: {r: 0.6, g: 0.78, b: 0.98, a: 1}
+      equatorAmbient: {r: 0.72, g: 0.84, b: 0.88, a: 1}
+      groundAmbient: {r: 0.28, g: 0.46, b: 0.34, a: 1}
+      fogColor: {r: 0.706, g: 0.808, b: 0.941, a: 1}
+      fogDensity: 0.002
+      waterShallow: {r: 0.2, g: 0.75, b: 0.78, a: 0.84}
+      waterDeep: {r: 0.08, g: 0.32, b: 0.56, a: 0.96}
+      waterSkyReflect: {r: 0.74, g: 0.88, b: 0.99, a: 1}
+      waterCaustic: {r: 0.68, g: 0.96, b: 0.96, a: 1}
+      waterSunSparkle: 1.05
+      postExposure: 0.08
+      contrast: 7
+      saturation: 12
+      temperature: 4
+      tint: 1
+      bloomThreshold: 1.05
+      bloomIntensity: 0.4
+      vignetteIntensity: 0.11
+      petalsWeight: 0.35
+      windWeight: 0.85
+      duskMotesWeight: 0
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0
+      godRayAlpha: 0.65
+      lanternIntensityMultiplier: 0.6
+    endState:
+      sunColor: {r: 1, g: 0.97, b: 0.9, a: 1}
+      sunIntensity: 1.28
+      sunEuler: {x: 38, y: 204, z: 0}
+      shadowStrength: 0.6
+      skyAmbient: {r: 0.6, g: 0.78, b: 0.98, a: 1}
+      equatorAmbient: {r: 0.74, g: 0.86, b: 0.88, a: 1}
+      groundAmbient: {r: 0.3, g: 0.48, b: 0.34, a: 1}
+      fogColor: {r: 0.706, g: 0.808, b: 0.941, a: 1}
+      fogDensity: 0.0019
+      waterShallow: {r: 0.2, g: 0.75, b: 0.78, a: 0.84}
+      waterDeep: {r: 0.08, g: 0.32, b: 0.56, a: 0.96}
+      waterSkyReflect: {r: 0.74, g: 0.88, b: 0.99, a: 1}
+      waterCaustic: {r: 0.68, g: 0.96, b: 0.96, a: 1}
+      waterSunSparkle: 1.05
+      postExposure: 0.08
+      contrast: 7
+      saturation: 12
+      temperature: 4
+      tint: 1
+      bloomThreshold: 1.05
+      bloomIntensity: 0.4
+      vignetteIntensity: 0.11
+      petalsWeight: 0.35
+      windWeight: 0.85
+      duskMotesWeight: 0
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0
+      godRayAlpha: 0.65
+      lanternIntensityMultiplier: 0.6
+  - zoneName: DawnValley
+    pathId: 0
+    audioMood: 0
+    centerXZ: {x: 196, y: 108}
+    influenceRadius: 74
+    startSkybox: {fileID: 2100000, guid: 7416536dbe0334cfd888dd1beb75a9fb, type: 2}
+    endSkybox: {fileID: 2100000, guid: 7416536dbe0334cfd888dd1beb75a9fb, type: 2}
+    startState:
+      sunColor: {r: 1, g: 0.94, b: 0.82, a: 1}
+      sunIntensity: 1.32
+      sunEuler: {x: 32, y: 185, z: 0}
+      shadowStrength: 0.6
+      skyAmbient: {r: 0.6, g: 0.78, b: 0.98, a: 1}
+      equatorAmbient: {r: 0.72, g: 0.84, b: 0.88, a: 1}
+      groundAmbient: {r: 0.28, g: 0.46, b: 0.34, a: 1}
+      fogColor: {r: 0.706, g: 0.808, b: 0.941, a: 1}
+      fogDensity: 0.002
+      waterShallow: {r: 0.2, g: 0.75, b: 0.78, a: 0.84}
+      waterDeep: {r: 0.08, g: 0.32, b: 0.56, a: 0.96}
+      waterSkyReflect: {r: 0.74, g: 0.88, b: 0.99, a: 1}
+      waterCaustic: {r: 0.68, g: 0.96, b: 0.96, a: 1}
+      waterSunSparkle: 1.05
+      postExposure: 0.08
+      contrast: 7
+      saturation: 12
+      temperature: 8
+      tint: 1
+      bloomThreshold: 1.05
+      bloomIntensity: 0.4
+      vignetteIntensity: 0.11
+      petalsWeight: 0.75
+      windWeight: 0.9
+      duskMotesWeight: 0
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0
+      godRayAlpha: 0.75
+      lanternIntensityMultiplier: 0.6
+    endState:
+      sunColor: {r: 1, g: 0.96, b: 0.85, a: 1}
+      sunIntensity: 1.42
+      sunEuler: {x: 36, y: 198, z: 0}
+      shadowStrength: 0.6
+      skyAmbient: {r: 0.6, g: 0.78, b: 0.98, a: 1}
+      equatorAmbient: {r: 0.74, g: 0.86, b: 0.88, a: 1}
+      groundAmbient: {r: 0.3, g: 0.48, b: 0.34, a: 1}
+      fogColor: {r: 0.706, g: 0.808, b: 0.941, a: 1}
+      fogDensity: 0.0019
+      waterShallow: {r: 0.2, g: 0.75, b: 0.78, a: 0.84}
+      waterDeep: {r: 0.08, g: 0.32, b: 0.56, a: 0.96}
+      waterSkyReflect: {r: 0.74, g: 0.88, b: 0.99, a: 1}
+      waterCaustic: {r: 0.68, g: 0.96, b: 0.96, a: 1}
+      waterSunSparkle: 1.05
+      postExposure: 0.08
+      contrast: 7
+      saturation: 15
+      temperature: 10
+      tint: 1
+      bloomThreshold: 1.05
+      bloomIntensity: 0.48
+      vignetteIntensity: 0.11
+      petalsWeight: 1
+      windWeight: 1
+      duskMotesWeight: 0
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0
+      godRayAlpha: 1
+      lanternIntensityMultiplier: 0.6
+  - zoneName: DuskLake
+    pathId: 1
+    audioMood: 1
+    centerXZ: {x: 96, y: 200}
+    influenceRadius: 82
+    startSkybox: {fileID: 2100000, guid: 8b7dd0809c7c6498789fa32a61eaa6cb, type: 2}
+    endSkybox: {fileID: 2100000, guid: 2d796ced94d61438fbab81b194038162, type: 2}
+    startState:
+      sunColor: {r: 1, g: 0.66, b: 0.44, a: 1}
+      sunIntensity: 1.48
+      sunEuler: {x: 11, y: 266, z: 0}
+      shadowStrength: 0.56
+      skyAmbient: {r: 0.64, g: 0.5, b: 0.74, a: 1}
+      equatorAmbient: {r: 0.95, g: 0.64, b: 0.54, a: 1}
+      groundAmbient: {r: 0.28, g: 0.26, b: 0.34, a: 1}
+      fogColor: {r: 0.9, g: 0.65, b: 0.6, a: 1}
+      fogDensity: 0.0025
+      waterShallow: {r: 0.48, g: 0.5, b: 0.64, a: 0.86}
+      waterDeep: {r: 0.14, g: 0.2, b: 0.4, a: 0.96}
+      waterSkyReflect: {r: 0.98, g: 0.68, b: 0.56, a: 1}
+      waterCaustic: {r: 0.96, g: 0.78, b: 0.62, a: 1}
+      waterSunSparkle: 1.35
+      postExposure: 0.1
+      contrast: 8
+      saturation: 13
+      temperature: 12
+      tint: 5
+      bloomThreshold: 0.96
+      bloomIntensity: 0.52
+      vignetteIntensity: 0.15
+      petalsWeight: 0
+      windWeight: 0.2
+      duskMotesWeight: 0.8
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0
+      godRayAlpha: 0.18
+      lanternIntensityMultiplier: 1.15
+    endState:
+      sunColor: {r: 0.84, g: 0.66, b: 0.88, a: 1}
+      sunIntensity: 0.88
+      sunEuler: {x: 7, y: 272, z: 0}
+      shadowStrength: 0.42
+      skyAmbient: {r: 0.4, g: 0.44, b: 0.72, a: 1}
+      equatorAmbient: {r: 0.6, g: 0.52, b: 0.74, a: 1}
+      groundAmbient: {r: 0.2, g: 0.22, b: 0.32, a: 1}
+      fogColor: {r: 0.46, g: 0.46, b: 0.68, a: 1}
+      fogDensity: 0.0031
+      waterShallow: {r: 0.32, g: 0.44, b: 0.68, a: 0.88}
+      waterDeep: {r: 0.09, g: 0.14, b: 0.34, a: 0.97}
+      waterSkyReflect: {r: 0.74, g: 0.66, b: 0.9, a: 1}
+      waterCaustic: {r: 0.76, g: 0.84, b: 0.98, a: 1}
+      waterSunSparkle: 0.85
+      postExposure: 0.04
+      contrast: 6
+      saturation: 8
+      temperature: -8
+      tint: 7
+      bloomThreshold: 0.92
+      bloomIntensity: 0.56
+      vignetteIntensity: 0.18
+      petalsWeight: 0
+      windWeight: 0
+      duskMotesWeight: 1
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0
+      godRayAlpha: 0
+      lanternIntensityMultiplier: 1.75
+  - zoneName: RainForest
+    pathId: 2
+    audioMood: 2
+    centerXZ: {x: 198, y: 304}
+    influenceRadius: 78
+    startSkybox: {fileID: 2100000, guid: f2b5f3f20933f434e850db1b710542fd, type: 2}
+    endSkybox: {fileID: 2100000, guid: 7416536dbe0334cfd888dd1beb75a9fb, type: 2}
+    startState:
+      sunColor: {r: 0.74, g: 0.86, b: 0.96, a: 1}
+      sunIntensity: 0.86
+      sunEuler: {x: 50, y: 178, z: 0}
+      shadowStrength: 0.34
+      skyAmbient: {r: 0.52, g: 0.64, b: 0.76, a: 1}
+      equatorAmbient: {r: 0.6, g: 0.7, b: 0.76, a: 1}
+      groundAmbient: {r: 0.24, g: 0.34, b: 0.32, a: 1}
+      fogColor: {r: 0.64, g: 0.76, b: 0.84, a: 1}
+      fogDensity: 0.0068
+      waterShallow: {r: 0.24, g: 0.56, b: 0.64, a: 0.86}
+      waterDeep: {r: 0.1, g: 0.26, b: 0.42, a: 0.96}
+      waterSkyReflect: {r: 0.66, g: 0.76, b: 0.84, a: 1}
+      waterCaustic: {r: 0.54, g: 0.76, b: 0.82, a: 1}
+      waterSunSparkle: 0.35
+      postExposure: 0.02
+      contrast: 4
+      saturation: 2
+      temperature: -10
+      tint: 2
+      bloomThreshold: 1.05
+      bloomIntensity: 0.36
+      vignetteIntensity: 0.16
+      petalsWeight: 0
+      windWeight: 0
+      duskMotesWeight: 0
+      rainWeight: 1
+      mistWeight: 1
+      firefliesWeight: 0
+      godRayAlpha: 0
+      lanternIntensityMultiplier: 1.35
+    endState:
+      sunColor: {r: 1, g: 0.95, b: 0.82, a: 1}
+      sunIntensity: 1.3
+      sunEuler: {x: 40, y: 165, z: 0}
+      shadowStrength: 0.54
+      skyAmbient: {r: 0.6, g: 0.78, b: 0.92, a: 1}
+      equatorAmbient: {r: 0.72, g: 0.82, b: 0.76, a: 1}
+      groundAmbient: {r: 0.3, g: 0.44, b: 0.32, a: 1}
+      fogColor: {r: 0.76, g: 0.88, b: 0.9, a: 1}
+      fogDensity: 0.0032
+      waterShallow: {r: 0.24, g: 0.74, b: 0.76, a: 0.85}
+      waterDeep: {r: 0.09, g: 0.32, b: 0.54, a: 0.96}
+      waterSkyReflect: {r: 0.76, g: 0.88, b: 0.96, a: 1}
+      waterCaustic: {r: 0.72, g: 0.96, b: 0.94, a: 1}
+      waterSunSparkle: 0.95
+      postExposure: 0.1
+      contrast: 7
+      saturation: 11
+      temperature: 7
+      tint: 1
+      bloomThreshold: 0.98
+      bloomIntensity: 0.48
+      vignetteIntensity: 0.12
+      petalsWeight: 0.15
+      windWeight: 0.25
+      duskMotesWeight: 0
+      rainWeight: 0.06
+      mistWeight: 0.32
+      firefliesWeight: 0
+      godRayAlpha: 1.25
+      lanternIntensityMultiplier: 1.15
+  - zoneName: FireflyGorge
+    pathId: 3
+    audioMood: 3
+    centerXZ: {x: 304, y: 204}
+    influenceRadius: 82
+    startSkybox: {fileID: 2100000, guid: ca0da12eff927a0458b056ffa13e7a51, type: 2}
+    endSkybox: {fileID: 2100000, guid: 8b7dd0809c7c6498789fa32a61eaa6cb, type: 2}
+    startState:
+      sunColor: {r: 0.58, g: 0.74, b: 1, a: 1}
+      sunIntensity: 0.94
+      sunEuler: {x: 28, y: 68, z: 0}
+      shadowStrength: 0.42
+      skyAmbient: {r: 0.26, g: 0.38, b: 0.62, a: 1}
+      equatorAmbient: {r: 0.32, g: 0.42, b: 0.58, a: 1}
+      groundAmbient: {r: 0.16, g: 0.22, b: 0.3, a: 1}
+      fogColor: {r: 0.15, g: 0.24, b: 0.42, a: 1}
+      fogDensity: 0.003
+      waterShallow: {r: 0.16, g: 0.4, b: 0.62, a: 0.88}
+      waterDeep: {r: 0.06, g: 0.12, b: 0.28, a: 0.97}
+      waterSkyReflect: {r: 0.42, g: 0.58, b: 0.84, a: 1}
+      waterCaustic: {r: 0.42, g: 0.8, b: 0.86, a: 1}
+      waterSunSparkle: 0.7
+      postExposure: 0.1
+      contrast: 9
+      saturation: 12
+      temperature: -12
+      tint: 2
+      bloomThreshold: 0.82
+      bloomIntensity: 0.68
+      vignetteIntensity: 0.18
+      petalsWeight: 0
+      windWeight: 0
+      duskMotesWeight: 0
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 1
+      godRayAlpha: 0
+      lanternIntensityMultiplier: 1.55
+    endState:
+      sunColor: {r: 1, g: 0.78, b: 0.52, a: 1}
+      sunIntensity: 1.52
+      sunEuler: {x: 14, y: 268, z: 0}
+      shadowStrength: 0.52
+      skyAmbient: {r: 0.7, g: 0.62, b: 0.82, a: 1}
+      equatorAmbient: {r: 0.96, g: 0.72, b: 0.56, a: 1}
+      groundAmbient: {r: 0.34, g: 0.36, b: 0.34, a: 1}
+      fogColor: {r: 0.92, g: 0.74, b: 0.62, a: 1}
+      fogDensity: 0.0024
+      waterShallow: {r: 0.48, g: 0.64, b: 0.72, a: 0.86}
+      waterDeep: {r: 0.16, g: 0.26, b: 0.46, a: 0.96}
+      waterSkyReflect: {r: 0.98, g: 0.78, b: 0.6, a: 1}
+      waterCaustic: {r: 0.98, g: 0.88, b: 0.66, a: 1}
+      waterSunSparkle: 1.4
+      postExposure: 0.14
+      contrast: 8
+      saturation: 15
+      temperature: 14
+      tint: 4
+      bloomThreshold: 0.88
+      bloomIntensity: 0.62
+      vignetteIntensity: 0.12
+      petalsWeight: 0.25
+      windWeight: 0.45
+      duskMotesWeight: 0
+      rainWeight: 0
+      mistWeight: 0
+      firefliesWeight: 0.82
+      godRayAlpha: 1.15
+      lanternIntensityMultiplier: 1.25

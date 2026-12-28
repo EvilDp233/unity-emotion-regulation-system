@@ -13,6 +13,10 @@ namespace EmoReg
         public AudioClip scenicMusic;
         public RegulationRouteConfig[] routes;
 
+        [Header("Open World Integration")]
+        public bool preferOpenWorldScene = true;
+        public string openWorldSceneName = "05_OpenWorld_SylvaRealm";
+
         public RegulationRouteConfig GetRoute(RegulationPathId pathId)
         {
             if (routes != null)

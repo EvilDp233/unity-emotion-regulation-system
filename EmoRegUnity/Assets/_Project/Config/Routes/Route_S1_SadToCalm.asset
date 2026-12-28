@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de97d289a86aaaf42b12307d35cc382c, type: 3}
+  m_Name: Route_S1_SadToCalm
+  m_EditorClassIdentifier: Assembly-CSharp::EmoReg.RegulationRouteConfig
+  pathId: 2
+  displayName: "\u96E8\u96FE\u6DF1\u6797"
+  regulationGoalLabel: "\u56DE\u5F52\u5E73\u9759\u72B6\u6001"
+  shortDescription: "\u5728\u7EC6\u96E8\u8499\u8499\u7684\u9759\u8C27\u6797\u95F4\u6E29\u548C\u9A71\u6563
+    6 \u56E2\u67D4\u96FE\uFF0C\u611F\u53D7\u96E8\u52BF\u6E10\u6B47\u3001\u89C6\u91CE\u91CD\u5F52\u6E05\u6717\u3002"
+  primaryEmotion: 1
+  kernelType: 2
+  sceneName: 03_Sad_RainForest
+  landmarkSlotId: landmark.rain_forest
+  accentColor: {r: 0.18, g: 0.48, b: 0.46, a: 1}
+  formalDurationSeconds: 360
+  demoDurationSeconds: 120
+  targetTaskCount: 6
+  enableScenicOrbitOption: 0
+  atmosphere: {fileID: 11400000, guid: 1d3a1baedad6e7843b9bff92cb333fdb, type: 2}
+  entryGuideLine: "\u4E0D\u7528\u6025\u7740\u8D76\u8DEF\u3002\u5982\u679C\u613F\u610F\u7684\u8BDD\uFF0C\u53EF\u4EE5\u8F7B\u8F7B\u62E8\u5F00\u773C\u524D\u7684\u51E0\u56E2\u6797\u95F4\u67D4\u96FE\u3002"
+  completeGuideLine: "\u96FE\u6C14\u6563\u5F00\u4E86\uFF0C\u96E8\u58F0\u4E5F\u6E29\u67D4\u4E86\u8BB8\u591A\u3002\u5141\u8BB8\u81EA\u5DF1\u5728\u8FD9\u91CC\u5B89\u9759\u4F11\u606F\u4E00\u4F1A\u513F\u5427\u3002"
+  progressGuideLines:
+  - "\u6BCF\u9A71\u6563\u4E00\u56E2\u96FE\uFF0C\u6797\u5B50\u90FD\u4F1A\u6E05\u6717\u4E00\u70B9\u70B9\uFF0C\u547C\u5438\u4E5F\u53EF\u4EE5\u6162\u4E0B\u6765\u3002"
+  - "\u6B64\u523B\u4E0D\u5FC5\u5F3A\u8FEB\u81EA\u5DF1\u7ACB\u523B\u5F00\u5FC3\uFF0C\u5148\u8BA9\u5FC3\u6162\u6162\u5B89\u9759\u4E0B\u6765\u5C31\u597D\u3002"
+  - "\u4F60\u505A\u5F97\u5F88\u597D\uFF0C\u98CE\u58F0\u548C\u6811\u5F71\u6B63\u5728\u966A\u7740\u4F60\u3002"
+  includeReflectionChoice: 0
+  reflectionPrompt: "\u6B64\u523B\uFF0C\u4F60\u60F3\u628A\u54EA\u4E00\u4EFD\u6E29\u6696\u5E26\u51FA\u82B1\u8C37\uFF1F"
+  reflectionChoices:
+  - "\u8BB0\u4F4F\u4ECA\u5929\u8BA9\u6211\u5634\u89D2\u4E0A\u626C\u7684\u5C0F\u4E8B"
+  - "\u628A\u8FD9\u4EFD\u8F7B\u76C8\u4E0E\u597D\u5947\u7559\u7ED9\u63A5\u4E0B\u6765\u7684\u65E5\u5B50"
+  resultFocusTitle: "\u5173\u6CE8\u6307\u6807\uFF1A\u6D88\u6781\u60C5\u611F\uFF08NA\uFF09\u663E\u8457\u4E0B\u964D"
+  resultFocusHint: "\u672C\u8DEF\u5F84\u9762\u5411\u60B2\u4F24\u72B6\u6001\u4E0B\u7684\u8212\u7F13\u56DE\u5F52\uFF0C\u91CD\u70B9\u89C2\u5BDF\u4F53\u9A8C\u540E
+    NA \u5F97\u5206\u662F\u5426\u5448\u73B0\u4E0B\u964D\u8D8B\u52BF\u3002"

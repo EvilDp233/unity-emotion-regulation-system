@@ -52,7 +52,8 @@ namespace EmoReg
             {
                 float angle = (i + 0.5f) * Mathf.PI * 1.4f / moteCount - Mathf.PI * 0.7f;
                 float radius = 7.5f + (i % 2) * 3.8f;
-                Vector3 pos = new Vector3(Mathf.Sin(angle) * radius, 1.15f, Mathf.Cos(angle) * radius + 4.5f);
+                Vector3 rawPos = new Vector3(Mathf.Sin(angle) * radius, 1.15f, Mathf.Cos(angle) * radius + 4.5f);
+                Vector3 pos = ctx.ResolveSpawnLocalPosition(rawPos, 1.15f);
 
                 GameObject mote = ArtSlotResolver.InstantiateSlot(
                     ctx.artCatalog,
@@ -67,7 +68,7 @@ namespace EmoReg
                 motes.Add(mote);
             }
 
-            Vector3 lanternPos = new Vector3(0f, 0f, 15.5f);
+            Vector3 lanternPos = ctx.ResolveSpawnLocalPosition(new Vector3(0f, 0f, 15.5f), 0f);
             GameObject lantern = ArtSlotResolver.InstantiateSlot(
                 ctx.artCatalog,
                 ArtSlotIds.PropMemoryLantern,
@@ -81,7 +82,7 @@ namespace EmoReg
 
             if (ctx.route.enableScenicOrbitOption)
             {
-                Vector3 stonePos = new Vector3(-6.8f, 0f, 9.5f);
+                Vector3 stonePos = ctx.ResolveSpawnLocalPosition(new Vector3(-6.8f, 0f, 9.5f), 0f);
                 GameObject stone = ArtSlotResolver.InstantiateSlot(
                     ctx.artCatalog,
                     ArtSlotIds.PropScenicStone,
@@ -193,6 +194,32 @@ namespace EmoReg
             }
         }
 
+        public bool TryPullNearestMote(Vector3 fromPos, float maxRange, out Vector3 targetPos)
+        {
+            int best = -1;
+            float bestDist = maxRange;
+            for (int i = 0; i < motes.Count; i++)
+            {
+                if (motes[i] == null || !motes[i].activeSelf) continue;
+                float d = Vector3.Distance(fromPos, motes[i].transform.position);
+                if (d <= bestDist)
+                {
+                    bestDist = d;
+                    best = i;
+                }
+            }
+
+            if (best < 0)
+            {
+                targetPos = Vector3.zero;
+                return false;
+            }
+
+            targetPos = motes[best].transform.position;
+            CollectMote(best);
+            return true;
+        }
+
         private void CollectMote(int index)
         {
             if (index < 0 || index >= motes.Count || motes[index] == null || !motes[index].activeSelf) return;
@@ -200,7 +227,7 @@ namespace EmoReg
             collectedCount++;
             ctx.PlaySoftChime?.Invoke();
             ctx.flowerFairy?.Celebrate();
-            ctx.atmosphere?.SetTargetProgress(Progress);
+            ctx.SetAtmosphereProgress(Progress);
             ctx.LogInteraction?.Invoke("mote_collect", "mote_" + (index + 1), $"{collectedCount}/{motes.Count}");
 
             if (ctx.route.progressGuideLines != null && ctx.route.progressGuideLines.Length > 0 && collectedCount % 2 == 0)
@@ -232,7 +259,7 @@ namespace EmoReg
             ctx.LogInteraction?.Invoke("reflection_pick", "memory_lantern", picked);
             ctx.PlaySoftChime?.Invoke();
             ctx.flowerFairy?.Celebrate();
-            ctx.atmosphere?.SetTargetProgress(1f);
+            ctx.SetAtmosphereProgress(1f);
             ctx.ShowFairyMessage?.Invoke(ctx.route.completeGuideLine);
         }
 
@@ -259,8 +286,20 @@ namespace EmoReg
             scenicElapsed += dt;
             float t = Mathf.Clamp01(scenicElapsed / 15f);
             float angle = t * Mathf.PI * 2f;
-            Vector3 center = new Vector3(0f, 2f, 10f);
+            Vector3 center = ctx.openWorldTerrain != null && ctx.stageRoot != null
+                ? ctx.stageRoot.TransformPoint(new Vector3(0f, 0f, 10f))
+                : new Vector3(0f, 2f, 10f);
+            if (ctx.openWorldTerrain != null)
+            {
+                center.y = ctx.SampleGroundHeight(center, false) + 2.2f;
+            }
+
             Vector3 camPos = center + new Vector3(Mathf.Sin(angle) * 20f, 10.5f, Mathf.Cos(angle) * 20f);
+            if (ctx.openWorldTerrain != null)
+            {
+                float minCamY = ctx.SampleGroundHeight(camPos, false) + 3.0f;
+                if (camPos.y < minCamY) camPos.y = minCamY;
+            }
             Quaternion camRot = Quaternion.LookRotation(center - camPos);
             ctx.cameraController?.SetCameraOverride(camPos, camRot, 60f);
             ContextPrompt = $"晨光全景欣赏中 {Mathf.FloorToInt(scenicElapsed)} / 15 秒 · [ E ] 提前返回";
@@ -359,9 +398,20 @@ namespace EmoReg
 
         public void Cleanup()
         {
-            if (scenicAudio != null) { scenicAudio.Stop(); Destroy(scenicAudio); }
+            if (scenicAudio != null)
+            {
+                scenicAudio.Stop();
+                if (Application.isPlaying) Destroy(scenicAudio);
+                else DestroyImmediate(scenicAudio);
+                scenicAudio = null;
+            }
             ctx?.cameraController?.ClearCameraOverride();
-            foreach (Material m in ownedMaterials) if (m != null) Destroy(m);
+            foreach (Material m in ownedMaterials)
+            {
+                if (m == null) continue;
+                if (Application.isPlaying) Destroy(m);
+                else DestroyImmediate(m);
+            }
             ownedMaterials.Clear();
         }
 
